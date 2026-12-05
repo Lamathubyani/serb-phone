@@ -27,3 +27,9 @@
 - [x] Refine hardware, Arabic clock, native Notes presentation, and transitions
 - [x] Preserve the final private note with the brief's exact punctuation
 - [x] Verify all 14 apps, notifications, Notes, gestures, and desktop/mobile corners
+
+## Notes & Photos JSON wiring
+
+- [x] Wire Notes and Photos apps to `src/data/lost-phone-data.json` with byte-for-byte text and no internal metadata
+- [x] Map Faisal's Tuwaiqthon prize + Patent post as consecutive tiles for `PHOTO_2` and Saud's Latency talk for `PHOTO_3`; remove unused talk image; skip missing `PHOTO_1` and `PHOTO_4`
+- [ ] Upload `PHOTO_1` and `PHOTO_4` images once provided by the user

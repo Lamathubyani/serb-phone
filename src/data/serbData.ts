@@ -1,4 +1,7 @@
 import rawData from "./lost-phone-data.json";
+import faisalPatentAsset from "@/assets/faisal-patent-post.webp.asset.json";
+import faisalPrizeAsset from "@/assets/faisal-tuwaiqthon-prize.webp.asset.json";
+import saudLatencyAsset from "@/assets/saud-latency-talk.webp.asset.json";
 import type {
   AppId,
   DiscordChannel,
@@ -8,6 +11,8 @@ import type {
   ParsedHomeData,
   ParsedLockData,
   ParsedLostPhoneData,
+  ParsedNoteItem,
+  ParsedPhotoItem,
   ParsedWhatsAppChat,
   ParsedWhatsAppData,
   PhonePhotoItem,
@@ -17,6 +22,13 @@ import type {
   WhatsAppDayMessage,
   WhatsAppMember,
 } from "@/types/iphone";
+
+export const PHOTO_ASSET_MAP: Record<string, readonly string[]> = {
+  PHOTO_1: [],
+  PHOTO_2: [faisalPrizeAsset.url, faisalPatentAsset.url],
+  PHOTO_3: [saudLatencyAsset.url],
+  PHOTO_4: [],
+};
 
 const VALID_APP_IDS: readonly AppId[] = ["whatsapp", "discord", "notes", "photos", "files"];
 const RESERVED_WA_KEYS = new Set(["status", "order", "pinned", "chats", "src", "approx", "composed"]);
@@ -250,7 +262,40 @@ export function parseLostPhoneData(raw: unknown): ParsedLostPhoneData {
     chats,
   };
 
-  return { lock, home, whatsapp };
+  // Photos (map "file" field PHOTO_1..PHOTO_4; skip missing; ignore caption_for_designers & metadata)
+  const rawPhotos = Array.isArray(root["photos"]) ? root["photos"] : [];
+  const photos: ParsedPhotoItem[] = [];
+  rawPhotos.forEach((entry, sourceIndex) => {
+    if (!isRecord(entry)) return;
+    const file = readExactString(entry["file"]);
+    const urls = PHOTO_ASSET_MAP[file];
+    if (!urls || urls.length === 0) return;
+    const explicitId = readExactString(entry["id"]);
+    const baseId = explicitId.length > 0 ? explicitId : `${file}-${sourceIndex}`;
+    urls.forEach((url, subIndex) => {
+      photos.push({
+        id: urls.length > 1 ? `${baseId}-${subIndex}` : baseId,
+        file,
+        url,
+        sourceIndex,
+      });
+    });
+  });
+
+  // Notes (exact title + body byte-for-byte; ignore src & internal fields)
+  const rawNotes = Array.isArray(root["notes"]) ? root["notes"] : [];
+  const notes: ParsedNoteItem[] = [];
+  rawNotes.forEach((entry, index) => {
+    if (!isRecord(entry)) return;
+    const explicitId = readExactString(entry["id"]);
+    notes.push({
+      id: explicitId.length > 0 ? explicitId : `note-${index}`,
+      title: readExactString(entry["title"]),
+      body: readExactString(entry["body"]),
+    });
+  });
+
+  return { lock, home, whatsapp, photos, notes };
 }
 
 const data = rawData as LostPhoneData;
@@ -260,6 +305,8 @@ export const LOCK_DATA: ParsedLockData = PARSED_DATA.lock;
 export const LOCK_OWNER: string = LOCK_DATA.owner;
 export const HOME_DATA: ParsedHomeData = PARSED_DATA.home;
 export const WHATSAPP_DATA: ParsedWhatsAppData = PARSED_DATA.whatsapp;
+export const PHOTOS_DATA: ParsedPhotoItem[] = PARSED_DATA.photos;
+export const NOTES_DATA: ParsedNoteItem[] = PARSED_DATA.notes;
 
 export const DISCORD_SERVER_NAME: string = data.discordServerName ?? "سرب";
 export const DISCORD_CHANNELS: DiscordChannel[] = data.discordChannels ?? [];

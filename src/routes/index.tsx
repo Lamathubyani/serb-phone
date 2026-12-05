@@ -12,7 +12,7 @@ import { FinalRevealModal } from "@/components/iphone/FinalRevealModal";
 import { HomeScreen } from "@/components/iphone/HomeScreen";
 import { IphoneFrame } from "@/components/iphone/IphoneFrame";
 import { LockScreen } from "@/components/iphone/LockScreen";
-import { FINAL_NOTE, PHOTOS } from "@/data/serbData";
+import { FINAL_NOTE, NOTES_DATA, PHOTOS_DATA } from "@/data/serbData";
 import { useRiyadhClock } from "@/lib/riyadhClock";
 import type { AppId, PhoneLaunchTarget } from "@/types/iphone";
 
@@ -45,6 +45,8 @@ function SerbPhoneExperience() {
   const [visitedApps, setVisitedApps] = useState<AppId[]>([]);
   const [discordChannelId, setDiscordChannelId] = useState<string | undefined>(undefined);
   const [whatsappChatId, setWhatsappChatId] = useState<string | undefined>(undefined);
+  const [photoIndex, setPhotoIndex] = useState<number | undefined>(undefined);
+  const [noteTitle, setNoteTitle] = useState<string | undefined>(undefined);
   const [revealOpen, setRevealOpen] = useState(false);
   const [autoRevealed, setAutoRevealed] = useState(false);
 
@@ -55,10 +57,26 @@ function SerbPhoneExperience() {
     else if (target.appId === "discord") setDiscordChannelId(undefined);
     if (target.whatsappChatId !== undefined) setWhatsappChatId(target.whatsappChatId);
     else if (target.appId === "whatsapp") setWhatsappChatId(undefined);
+    if (target.photoIndex !== undefined) setPhotoIndex(target.photoIndex);
+    else if (target.appId === "photos") setPhotoIndex(undefined);
+    if (target.noteTitle !== undefined) setNoteTitle(target.noteTitle);
+    else if (target.appId === "notes") setNoteTitle(undefined);
     setActiveApp(target.appId);
     setRecentApps((prev) => [target.appId, ...prev.filter((id) => id !== target.appId)].slice(0, 5));
     setVisitedApps((prev) => (prev.includes(target.appId) ? prev : [...prev, target.appId]));
   }, []);
+
+  const openPhoto = useCallback(
+    (index: number) => openApp({ appId: "photos", photoIndex: index }),
+    [openApp]
+  );
+
+  const openNote = useCallback(
+    (title: string) => openApp({ appId: "notes", noteTitle: title }),
+    [openApp]
+  );
+  void openPhoto;
+  void openNote;
 
   const handleUnlock = useCallback(
     (target?: PhoneLaunchTarget) => {
@@ -96,9 +114,9 @@ function SerbPhoneExperience() {
       case "whatsapp":
         return <WhatsAppApp initialChatId={whatsappChatId} />;
       case "photos":
-        return <PhotosApp photos={PHOTOS} />;
+        return <PhotosApp photos={PHOTOS_DATA} initialPhotoIndex={photoIndex} />;
       case "notes":
-        return <NotesApp />;
+        return <NotesApp notes={NOTES_DATA} initialNoteTitle={noteTitle} />;
       case "files":
         return <FilesApp />;
       default:

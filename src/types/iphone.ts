@@ -98,10 +98,25 @@ export interface ParsedWhatsAppData {
   chats: ParsedWhatsAppChat[];
 }
 
+export interface ParsedPhotoItem {
+  id: string;
+  file: string;
+  url: string;
+  sourceIndex: number;
+}
+
+export interface ParsedNoteItem {
+  id: string;
+  title: string;
+  body: string;
+}
+
 export interface ParsedLostPhoneData {
   lock: ParsedLockData;
   home: ParsedHomeData;
   whatsapp: ParsedWhatsAppData;
+  photos: ParsedPhotoItem[];
+  notes: ParsedNoteItem[];
 }
 
 export type NoteFolder = string;
@@ -146,6 +161,8 @@ export interface PhoneLaunchTarget {
   appId: AppId;
   discordChannelId?: string;
   whatsappChatId?: string;
+  photoIndex?: number;
+  noteTitle?: string;
 }
 
 export interface BannerNotification {

@@ -22,6 +22,8 @@ describe("Serb Lost Phone Structural Rules", () => {
       order: [],
       chats: [],
     });
+    expect(parsed.photos).toEqual([]);
+    expect(parsed.notes).toEqual([]);
   });
 
   it("formats live Asia/Riyadh clock, Gregorian date, and Hijri islamic-umalqura date in Arabic-Indic digits", () => {
