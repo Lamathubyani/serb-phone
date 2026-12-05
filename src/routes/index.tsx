@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Layers, Lock, SquarePen } from "lucide-react";
@@ -12,14 +12,9 @@ import { FinalRevealModal } from "@/components/iphone/FinalRevealModal";
 import { HomeScreen } from "@/components/iphone/HomeScreen";
 import { IphoneFrame } from "@/components/iphone/IphoneFrame";
 import { LockScreen } from "@/components/iphone/LockScreen";
-import { NotificationBanner } from "@/components/iphone/NotificationBanner";
-import {
-  FINAL_NOTE,
-  LOCK_SCREEN_NOTIFICATIONS,
-  LOCK_SCREEN_TIME,
-  PHOTOS,
-} from "@/data/serbData";
-import type { AppId, BannerNotification, PhoneLaunchTarget } from "@/types/iphone";
+import { FINAL_NOTE, PHOTOS } from "@/data/serbData";
+import { useRiyadhClock } from "@/lib/riyadhClock";
+import type { AppId, PhoneLaunchTarget } from "@/types/iphone";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,6 +37,7 @@ export const Route = createFileRoute("/")({
 });
 
 function SerbPhoneExperience() {
+  const { timeStr, gregorianDate, hijriDate } = useRiyadhClock();
   const [isLocked, setIsLocked] = useState(true);
   const [activeApp, setActiveApp] = useState<AppId | null>(null);
   const [showSwitcher, setShowSwitcher] = useState(false);
@@ -49,32 +45,12 @@ function SerbPhoneExperience() {
   const [visitedApps, setVisitedApps] = useState<AppId[]>([]);
   const [discordChannelId, setDiscordChannelId] = useState<string | undefined>(undefined);
   const [whatsappChatId, setWhatsappChatId] = useState<string | undefined>(undefined);
-  const [banner, setBanner] = useState<BannerNotification | null>(null);
-  const [bannerShownOnce, setBannerShownOnce] = useState(false);
   const [revealOpen, setRevealOpen] = useState(false);
   const [autoRevealed, setAutoRevealed] = useState(false);
-
-  useEffect(() => {
-    if (isLocked || bannerShownOnce) return;
-    const firstNotif = LOCK_SCREEN_NOTIFICATIONS[0];
-    if (!firstNotif) return;
-    const showTimer = setTimeout(() => {
-      setBanner(firstNotif);
-      setBannerShownOnce(true);
-    }, 2800);
-    return () => clearTimeout(showTimer);
-  }, [isLocked, bannerShownOnce]);
-
-  useEffect(() => {
-    if (!banner) return;
-    const hideTimer = setTimeout(() => setBanner(null), 8500);
-    return () => clearTimeout(hideTimer);
-  }, [banner]);
 
   const openApp = useCallback((target: PhoneLaunchTarget) => {
     setIsLocked(false);
     setShowSwitcher(false);
-    setBanner(null);
     if (target.discordChannelId !== undefined) setDiscordChannelId(target.discordChannelId);
     else if (target.appId === "discord") setDiscordChannelId(undefined);
     if (target.whatsappChatId !== undefined) setWhatsappChatId(target.whatsappChatId);
@@ -133,7 +109,7 @@ function SerbPhoneExperience() {
   return (
     <main className="serb-stage-bg relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden p-0 min-[600px]:h-auto min-[600px]:min-h-dvh min-[600px]:px-3 min-[600px]:py-4">
       <IphoneFrame
-        timeStr={LOCK_SCREEN_TIME}
+        timeStr={timeStr}
         isLocked={isLocked}
         hasOpenApp={Boolean(activeApp) && !showSwitcher}
         onSwipeHome={handleSwipeHome}
@@ -150,7 +126,12 @@ function SerbPhoneExperience() {
         }}
       >
         {isLocked ? (
-          <LockScreen timeStr={LOCK_SCREEN_TIME} onUnlock={handleUnlock} />
+          <LockScreen
+            timeStr={timeStr}
+            gregorianDate={gregorianDate}
+            hijriDate={hijriDate}
+            onUnlock={handleUnlock}
+          />
         ) : showSwitcher ? (
           <AppSwitcher
             recentApps={recentApps}
@@ -169,14 +150,6 @@ function SerbPhoneExperience() {
             onOpenApp={openApp}
             visitedApps={visitedApps}
             onOpenReveal={() => setRevealOpen(true)}
-          />
-        )}
-
-        {!isLocked && (
-          <NotificationBanner
-            notification={banner}
-            onTap={(notif) => openApp(notif.target)}
-            onDismiss={() => setBanner(null)}
           />
         )}
       </IphoneFrame>

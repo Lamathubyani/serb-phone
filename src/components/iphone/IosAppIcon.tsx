@@ -4,6 +4,7 @@ interface IosAppIconProps {
   appId: AppId;
   size?: "sm" | "md" | "lg";
   badge?: number | undefined;
+  dotBadge?: boolean | undefined;
 }
 
 const SIZE_CLASS: Record<NonNullable<IosAppIconProps["size"]>, string> = {
@@ -12,7 +13,7 @@ const SIZE_CLASS: Record<NonNullable<IosAppIconProps["size"]>, string> = {
   lg: "h-16 w-16 rounded-[16px]",
 };
 
-export function IosAppIcon({ appId, size = "md", badge }: IosAppIconProps) {
+export function IosAppIcon({ appId, size = "md", badge, dotBadge }: IosAppIconProps) {
   const box = SIZE_CLASS[size];
 
   return (
@@ -23,11 +24,17 @@ export function IosAppIcon({ appId, size = "md", badge }: IosAppIconProps) {
         {renderGlyph(appId)}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-foreground/16 via-transparent to-hardware/15" />
       </div>
-      {badge !== undefined && badge > 0 && (
+      {badge !== undefined && badge > 0 ? (
         <span className="font-display absolute -top-1.5 -left-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-ios-red px-1 text-[11px] font-bold text-foreground shadow-md ring-1 ring-hardware/20 tabular-nums">
           {badge}
         </span>
-      )}
+      ) : dotBadge ? (
+        <span
+          data-testid={`badge-dot-${appId}`}
+          aria-hidden="true"
+          className="absolute -top-1 -left-1 h-3.5 w-3.5 rounded-full bg-ios-red shadow-md ring-2 ring-hardware/45"
+        />
+      ) : null}
     </div>
   );
 }

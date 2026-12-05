@@ -41,28 +41,67 @@ export interface DiscordChannel {
   messages: DiscordMessage[];
 }
 
-export interface WhatsAppMessage {
-  id: string;
-  sender: "saud" | "other";
-  senderName?: string;
-  senderColor?: string;
-  text?: string;
-  voiceDuration?: string;
-  timestamp: string;
-  read?: boolean;
+export interface LockNotificationItem {
+  from: string;
+  text: string;
+  t: string;
+  chat: string;
 }
 
-export interface WhatsAppChat {
+export interface ParsedLockData {
+  owner: string;
+  title: string;
+  sublineText: string;
+  wallpaperText: string;
+  notifications: LockNotificationItem[];
+}
+
+export interface ParsedHomeData {
+  activeApps: AppId[];
+  badgeApps: AppId[];
+  filesWidgetText: string;
+}
+
+export interface WhatsAppMember {
+  name: string;
+  role: string;
+}
+
+export interface WhatsAppDayMessage {
+  id: string;
+  from: string;
+  text: string;
+  t: string;
+  pinned: boolean;
+}
+
+export interface WhatsAppDay {
+  label: string;
+  messages: WhatsAppDayMessage[];
+}
+
+export interface ParsedWhatsAppChat {
   id: string;
   name: string;
-  subtitle: string;
-  isGroup?: boolean;
-  pinned?: boolean;
+  isGroup: boolean;
+  pinned: boolean;
   unread: number;
   lastTime: string;
-  avatarText: string;
-  avatarTone: string;
-  messages: WhatsAppMessage[];
+  previewText: string;
+  members: WhatsAppMember[];
+  days: WhatsAppDay[];
+}
+
+export interface ParsedWhatsAppData {
+  statusText: string;
+  order: string[];
+  chats: ParsedWhatsAppChat[];
+}
+
+export interface ParsedLostPhoneData {
+  lock: ParsedLockData;
+  home: ParsedHomeData;
+  whatsapp: ParsedWhatsAppData;
 }
 
 export type NoteFolder = string;
@@ -120,19 +159,14 @@ export interface BannerNotification {
 }
 
 export interface LostPhoneData {
-  lockScreen?: {
-    time?: string;
-    date?: string;
-    title?: string;
-    subtitle?: string;
-  };
-  notifications?: BannerNotification[];
-  whatsappChats?: WhatsAppChat[];
+  lock?: Record<string, unknown>;
+  home?: Record<string, unknown>;
+  whatsapp?: Record<string, unknown>;
   discordServerName?: string;
   discordChannels?: DiscordChannel[];
   teamMembers?: Record<string, TeamMember>;
   notes?: NoteItem[];
   finalNote?: NoteItem | null;
   photos?: PhonePhotoItem[];
-  files?: VirtualFileItem[];
+  files?: Array<Record<string, unknown>>;
 }

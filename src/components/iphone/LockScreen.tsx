@@ -1,24 +1,40 @@
 import { useRef, useState } from "react";
 import { Camera, Flashlight, LockOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  LOCK_SCREEN_DATE,
-  LOCK_SCREEN_NOTIFICATIONS,
-  LOCK_SCREEN_SUBTITLE,
-  LOCK_SCREEN_TITLE,
-} from "@/data/serbData";
-import type { PhoneLaunchTarget } from "@/types/iphone";
+import { LOCK_DATA } from "@/data/serbData";
+import type { ParsedLockData, PhoneLaunchTarget } from "@/types/iphone";
 import { IosAppIcon } from "./IosAppIcon";
 import { SerbWallpaper } from "./SerbWallpaper";
 
 interface LockScreenProps {
   timeStr: string;
+  gregorianDate: string;
+  hijriDate: string;
   onUnlock: (target?: PhoneLaunchTarget) => void;
+  lockData?: ParsedLockData;
 }
 
-export function LockScreen({ timeStr, onUnlock }: LockScreenProps) {
+export function LockScreen({
+  timeStr,
+  gregorianDate,
+  hijriDate,
+  onUnlock,
+  lockData = LOCK_DATA,
+}: LockScreenProps) {
   const [flashlightOn, setFlashlightOn] = useState(false);
-  const touchStart = useRef<number | null>(null);
+  const swipeStartY = useRef<number | null>(null);
+
+  const beginSwipe = (y: number | undefined) => {
+    swipeStartY.current = y ?? null;
+  };
+
+  const finishSwipe = (y: number | undefined) => {
+    if (swipeStartY.current !== null && y !== undefined && swipeStartY.current - y > 45) {
+      onUnlock();
+    }
+    swipeStartY.current = null;
+  };
+
   return (
     <div
       dir="rtl"
@@ -29,42 +45,80 @@ export function LockScreen({ timeStr, onUnlock }: LockScreenProps) {
         paddingLeft: "calc(var(--phone-left-inset) + 16px)",
         paddingRight: "calc(var(--phone-right-inset) + 16px)",
       }}
-      onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientY ?? null; }}
-      onTouchEnd={(event) => {
-        const end = event.changedTouches[0]?.clientY;
-        if (touchStart.current !== null && end !== undefined && touchStart.current - end > 45) onUnlock();
-        touchStart.current = null;
-      }}>
-      <SerbWallpaper variant="lock" />
+      onTouchStart={(event) => beginSwipe(event.touches[0]?.clientY)}
+      onTouchEnd={(event) => finishSwipe(event.changedTouches[0]?.clientY)}
+      onPointerDown={(event) => {
+        if (event.pointerType !== "touch") beginSwipe(event.clientY);
+      }}
+      onPointerUp={(event) => {
+        if (event.pointerType !== "touch") finishSwipe(event.clientY);
+      }}
+    >
+      <SerbWallpaper variant="lock" wallpaperText={lockData.wallpaperText} />
       <div className="relative z-10 flex flex-col items-center text-center">
         <LockOpen className="mb-2 h-4 w-4 text-foreground/75" strokeWidth={1.8} />
-        {LOCK_SCREEN_DATE && (
-          <p dir="auto" className="text-[16px] font-medium text-foreground/85">{LOCK_SCREEN_DATE}</p>
+        {gregorianDate && (
+          <p dir="auto" data-testid="lock-gregorian-date" className="text-[15px] font-medium text-foreground/90">
+            {gregorianDate}
+          </p>
+        )}
+        {hijriDate && (
+          <p dir="auto" data-testid="lock-hijri-date" className="mt-0.5 text-[12.5px] font-normal text-foreground/70">
+            {hijriDate}
+          </p>
         )}
         {timeStr && (
-          <time dir="auto" className="font-display mt-2 text-[88px] font-semibold leading-[1.12] tabular-nums">{timeStr}</time>
+          <time dir="auto" data-testid="lock-clock" className="font-display mt-1.5 text-[82px] font-semibold leading-[1.08] tabular-nums">
+            {timeStr}
+          </time>
         )}
-        {LOCK_SCREEN_TITLE && (
-          <h1 dir="auto" className="mt-2 text-[18px] font-semibold">{LOCK_SCREEN_TITLE}</h1>
+        {lockData.title.length > 0 && (
+          <h1 dir="auto" data-testid="lock-title" className="mt-2 whitespace-pre-wrap text-[22px] font-semibold leading-snug">
+            {lockData.title}
+          </h1>
         )}
-        {LOCK_SCREEN_SUBTITLE && (
-          <p dir="auto" className="mt-2 text-[13px] leading-6 text-foreground/70">{LOCK_SCREEN_SUBTITLE}</p>
+        {lockData.sublineText.length > 0 && (
+          <p dir="auto" data-testid="lock-subline" className="mt-1.5 whitespace-pre-wrap text-[13.5px] leading-6 text-foreground/75">
+            {lockData.sublineText}
+          </p>
         )}
       </div>
       <div className="no-scrollbar relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pb-3">
         <div className="flex flex-col gap-2">
-          {LOCK_SCREEN_NOTIFICATIONS.map((notif) => (
-            <Button variant="ios" size="unstyled" key={notif.id} onClick={() => onUnlock(notif.target)}
-              className="lock-notification flex min-h-[70px] w-full items-center gap-3 rounded-[22px] px-3 py-2.5 text-right transition active:scale-[0.98]">
-              <IosAppIcon appId={notif.appId} size="sm" />
+          {lockData.notifications.map((notif, index) => (
+            <Button
+              variant="ios"
+              size="unstyled"
+              key={`${notif.chat}-${index}`}
+              data-testid={`lock-notification-${index}`}
+              onClick={() =>
+                onUnlock(
+                  notif.chat.length > 0
+                    ? { appId: "whatsapp", whatsappChatId: notif.chat }
+                    : { appId: "whatsapp" }
+                )
+              }
+              className="lock-notification flex min-h-[68px] w-full items-center gap-3 rounded-[22px] px-3 py-2.5 text-right transition active:scale-[0.98]"
+            >
+              <IosAppIcon appId="whatsapp" size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span dir="auto" className="min-w-0 truncate text-[14px] font-semibold">{notif.title}</span>
-                  {notif.timeLabel && (
-                    <span dir="auto" className="shrink-0 text-[10px] text-foreground/50">{notif.timeLabel}</span>
+                  {notif.from.length > 0 && (
+                    <span dir="auto" className="min-w-0 whitespace-pre-wrap truncate text-[14px] font-semibold">
+                      {notif.from}
+                    </span>
+                  )}
+                  {notif.t.length > 0 && (
+                    <span dir="auto" className="shrink-0 whitespace-pre-wrap text-[10.5px] text-foreground/55">
+                      {notif.t}
+                    </span>
                   )}
                 </div>
-                <p dir="auto" className="mt-1 line-clamp-2 text-[12px] leading-[1.5] text-foreground/80">{notif.body}</p>
+                {notif.text.length > 0 && (
+                  <p dir="auto" className="mt-1 line-clamp-3 whitespace-pre-wrap text-[12px] leading-[1.5] text-foreground/85">
+                    {notif.text}
+                  </p>
+                )}
               </div>
             </Button>
           ))}
