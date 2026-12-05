@@ -1,429 +1,301 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Check, Lock, Pin } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
-  ChevronDown,
-  Hash,
-  Menu,
-  PlusCircle,
-  SendHorizontal,
-  Smile,
-  Users,
-  X,
-} from "lucide-react";
-import {
-  DISCORD_CHANNELS,
-  DISCORD_SERVER_NAME,
-  TEAM_LIST,
-  TEAM_MEMBERS,
-} from "@/data/serbData";
-import type { DiscordChannel, DiscordMessage } from "@/types/iphone";
+  DISCORD_DATA,
+  copyTextToClipboard,
+  type ParsedDiscordData,
+} from "@/lib/discordData";
+import { isFileOpened, type FileLink } from "@/lib/fileExperience";
 
 interface DiscordAppProps {
-  initialChannelId?: string | undefined;
+  serverId?: string | undefined;
+  channelId?: string | undefined;
+  data?: ParsedDiscordData;
+  onSelectRoute?: (link: FileLink) => void;
+  onOpenLockedFile?: () => void;
 }
 
-export function DiscordApp({ initialChannelId }: DiscordAppProps) {
-  const [channels, setChannels] = useState<DiscordChannel[]>(() =>
-    DISCORD_CHANNELS.map((c) => ({
-      ...c,
-      messages: c.messages.map((m) =>
-        m.reactions
-          ? { ...m, reactions: m.reactions.map((r) => ({ ...r })) }
-          : { ...m }
-      ),
-    }))
-  );
-  const [activeChannelId, setActiveChannelId] = useState<string | null>(
-    initialChannelId ?? DISCORD_CHANNELS[0]?.id ?? null
-  );
-  const [drawer, setDrawer] = useState<"none" | "channels" | "members">("none");
-  const [draft, setDraft] = useState("");
-  const scrollRef = useRef<HTMLDivElement>(null);
+const INVITE_ANCHOR_TEXT = "سجّل هنا 👇";
+
+export function DiscordApp({
+  serverId,
+  channelId,
+  data = DISCORD_DATA,
+  onSelectRoute,
+  onOpenLockedFile,
+}: DiscordAppProps) {
+  const [fileOpened, setFileOpened] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
-    if (initialChannelId) setActiveChannelId(initialChannelId);
-  }, [initialChannelId]);
-
-  const activeChannel: DiscordChannel | null =
-    channels.find((c) => c.id === activeChannelId) ?? channels[0] ?? null;
-
-  const categories = Array.from(new Set(channels.map((c) => c.category)));
+    const next = isFileOpened();
+    setFileOpened((prev) => (prev === next ? prev : next));
+  });
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [activeChannelId, activeChannel?.messages.length]);
-
-  const toggleReaction = (msgId: string, emoji: string) => {
-    if (!activeChannel) return;
-    setChannels((prev) =>
-      prev.map((ch) => {
-        if (ch.id !== activeChannel.id) return ch;
-        return {
-          ...ch,
-          messages: ch.messages.map((m) => {
-            if (m.id !== msgId) return m;
-            const list = m.reactions ?? [];
-            const exists = list.find((r) => r.emoji === emoji);
-            if (exists) {
-              return {
-                ...m,
-                reactions: list.map((r) =>
-                  r.emoji === emoji
-                    ? { ...r, reacted: !r.reacted, count: r.reacted ? r.count - 1 : r.count + 1 }
-                    : r
-                ),
-              };
-            }
-            return { ...m, reactions: [...list, { emoji, count: 1, reacted: true }] };
-          }),
-        };
-      })
-    );
-  };
-
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeChannel) return;
-    const text = draft.trim();
-    if (!text) return;
-    const newMsg: DiscordMessage = {
-      id: `user-${Date.now()}`,
-      authorId: "saud",
-      timestamp: "",
-      content: text,
+    const sync = () => setFileOpened(isFileOpened());
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+      clearTimeout(copyTimer.current);
     };
-    setChannels((prev) =>
-      prev.map((ch) =>
-        ch.id === activeChannel.id ? { ...ch, messages: [...ch.messages, newMsg] } : ch
-      )
-    );
-    setDraft("");
+  }, []);
+
+  const activeServer = data.servers.find((s) => s.id === serverId) ?? data.servers[0] ?? null;
+  const activeChannel =
+    activeServer?.channels.find((c) => c.id === channelId) ?? activeServer?.channels[0] ?? null;
+
+  useEffect(() => {
+    clearTimeout(copyTimer.current);
+    setCopied(false);
+  }, [activeServer?.id, activeChannel?.id]);
+
+  const handleCopyInvite = async (url: string) => {
+    const ok = await copyTextToClipboard(url);
+    if (!ok) return;
+    clearTimeout(copyTimer.current);
+    setCopied(true);
+    copyTimer.current = setTimeout(() => setCopied(false), 2000);
   };
+
+  const ownerInitial = Array.from(data.owner)[0] ?? "";
+  const invite =
+    activeServer && !activeServer.inviteDisabled && activeChannel?.copyInvite
+      ? activeChannel.copyInvite
+      : null;
+  const hasAnchorMessage = Boolean(
+    activeChannel?.unlockedMessages.some((msg) => msg === INVITE_ANCHOR_TEXT),
+  );
+
+  const renderInviteBlock = () =>
+    invite ? (
+      <div className="flex flex-col items-start gap-2 pr-10">
+        <Button
+          variant="ios"
+          size="unstyled"
+          data-testid="discord-copy-invite"
+          aria-label={invite.label}
+          onClick={() => void handleCopyInvite(invite.url)}
+          className="min-h-9 rounded-lg bg-discord-blurple px-4 py-2 text-[13px] font-semibold text-foreground transition hover:brightness-110 active:scale-[0.98]"
+        >
+          {copied ? (
+            <Check
+              size={16}
+              className="h-4 w-4 text-foreground"
+              data-testid="discord-copy-check"
+              aria-hidden="true"
+            />
+          ) : (
+            <span dir="auto">{invite.label}</span>
+          )}
+        </Button>
+        <a
+          href={invite.url}
+          target="_blank"
+          rel="noopener"
+          dir="ltr"
+          data-testid="discord-invite-url"
+          className="break-all text-xs text-ios-blue underline underline-offset-2"
+        >
+          {invite.url}
+        </a>
+      </div>
+    ) : null;
 
   return (
-    <div className="phone-safe-screen relative flex h-full w-full flex-col bg-discord-chat text-[#F2F3F5]">
-      {/* Top Discord Mobile Channel Header */}
-      <div className="flex items-center justify-between border-b border-black/25 bg-discord-sidebar px-3 py-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setDrawer(drawer === "channels" ? "none" : "channels")}
-            aria-label="قائمة القنوات"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#B5BAC1] transition hover:bg-white/10 hover:text-white"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <Hash className="h-4 w-4 shrink-0 text-[#80848E]" />
-          <div className="min-w-0">
-            <p dir="auto" className="font-display truncate text-[14px] font-bold leading-tight text-white">
-              {activeChannel ? activeChannel.name : DISCORD_SERVER_NAME}
-            </p>
-            {activeChannel && (
-              <p dir="auto" className="truncate text-[10.5px] text-[#949BA4]">
-                {DISCORD_SERVER_NAME}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setDrawer(drawer === "members" ? "none" : "members")}
-          aria-label="أعضاء السيرفر"
-          className="flex h-8 items-center gap-1 rounded-lg bg-white/5 px-2.5 text-[11.5px] font-medium text-[#DBDEE1] transition hover:bg-white/12"
-        >
-          <Users className="h-4 w-4" />
-          <span className="font-display tabular-nums">{TEAM_LIST.length}</span>
-        </button>
-      </div>
-
-      {/* Quick Channel Pills Bar */}
-      {channels.length > 0 && (
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-black/20 bg-discord-rail/70 px-3 py-1.5">
-          {channels.map((ch) => {
-            const active = ch.id === activeChannel?.id;
-            return (
-              <button
-                key={ch.id}
-                type="button"
-                onClick={() => setActiveChannelId(ch.id)}
-                dir="auto"
-                className={`font-display flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+    <div
+      dir="ltr"
+      data-testid="discord-app"
+      className="phone-safe-screen flex h-full w-full overflow-hidden bg-discord-chat text-foreground"
+    >
+      <nav className="no-scrollbar flex w-[54px] shrink-0 flex-col items-center gap-2.5 overflow-y-auto bg-discord-rail py-3">
+        {data.servers.map((server) => {
+          const active = server.id === activeServer?.id;
+          const initial = Array.from(server.name)[0] ?? "";
+          return (
+            <div key={server.id} className="relative flex w-full items-center justify-center">
+              {active && (
+                <span className="absolute left-0 h-7 w-1 rounded-r-full bg-foreground" />
+              )}
+              <Button
+                variant="ios"
+                size="unstyled"
+                data-testid={`discord-server-${server.id}`}
+                aria-label={server.name}
+                aria-current={active ? "page" : undefined}
+                onClick={() => {
+                  const firstChannel = server.channels[0]?.id;
+                  if (firstChannel) onSelectRoute?.({ server: server.id, channel: firstChannel });
+                }}
+                className={`h-10 w-10 text-[15px] font-bold transition ${
                   active
-                    ? "bg-discord-blurple text-white shadow-sm"
-                    : "bg-white/6 text-[#B5BAC1] hover:bg-white/12 hover:text-white"
+                    ? "rounded-[14px] bg-discord-blurple text-foreground"
+                    : "rounded-full bg-discord-sidebar text-foreground hover:rounded-[14px] hover:bg-discord-blurple/80"
                 }`}
               >
-                <span>#</span>
-                <span>{ch.name}</span>
-                {!active && ch.unread ? (
-                  <span className="mr-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ios-red px-1 text-[9.5px] font-bold text-white">
-                    {ch.unread}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Messages Feed */}
-      <div ref={scrollRef} className="no-scrollbar flex-1 space-y-3.5 overflow-y-auto px-3.5 py-3">
-        {activeChannel && (
-          <>
-            <div className="rounded-xl border border-white/6 bg-discord-sidebar/55 p-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-discord-rail ring-1 ring-white/10">
-                  <Hash className="h-5 w-5 text-[#B5BAC1]" />
-                </div>
-                <div className="min-w-0">
-                  <p dir="auto" className="font-display text-[14px] font-bold text-white">
-                    #{activeChannel.name}
-                  </p>
-                  {activeChannel.topic && (
-                    <p dir="auto" className="text-[11px] text-[#949BA4]">{activeChannel.topic}</p>
-                  )}
-                </div>
-              </div>
+                <span dir="auto">{initial}</span>
+              </Button>
             </div>
+          );
+        })}
+      </nav>
 
-            {activeChannel.messages.map((msg, idx) => {
-              const author = TEAM_MEMBERS[msg.authorId];
-              const prev = activeChannel.messages[idx - 1];
-              const grouped = Boolean(prev && prev.authorId === msg.authorId && !msg.replyTo);
-
-              return (
-                <div key={msg.id} className={grouped ? "pr-11 -mt-2" : ""}>
-                  {msg.replyTo && (
-                    <div className="mb-1 mr-9 flex items-center gap-1.5 text-[11px] text-[#949BA4]">
-                      <span className="h-2.5 w-4 rounded-tr-md border-t border-r border-[#4E5058]" />
-                      <span dir="auto" className="font-semibold text-[#DBDEE1]">{msg.replyTo.authorName}</span>
-                      <span dir="auto" className="truncate">{msg.replyTo.preview}</span>
-                    </div>
-                  )}
-
-                  <div className="flex items-start gap-2.5">
-                    {!grouped && (
-                      <div
-                        className={`relative mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${author?.avatarBg ?? "from-discord-blurple to-discord-rail"} text-[13px] font-bold text-white shadow-sm`}
+      <div dir="rtl" className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        {activeServer && (
+          <section className="flex max-h-[44%] shrink-0 flex-col border-b border-border bg-discord-sidebar">
+            <div className="border-b border-border px-3 py-2">
+              <h1 dir="auto" className="truncate text-[14px] font-bold text-foreground">
+                {activeServer.name}
+              </h1>
+            </div>
+            <div className="no-scrollbar flex flex-col gap-0.5 overflow-y-auto p-1.5">
+              {activeServer.channels.map((channel) => {
+                const selected = channel.id === activeChannel?.id;
+                const showLock = channel.lockGated && !fileOpened;
+                return (
+                  <Button
+                    key={channel.id}
+                    variant="ios"
+                    size="unstyled"
+                    data-testid={`discord-channel-${channel.id}`}
+                    aria-current={selected ? "page" : undefined}
+                    onClick={() =>
+                      onSelectRoute?.({ server: activeServer.id, channel: channel.id })
+                    }
+                    className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1 text-[13px] transition ${
+                      selected
+                        ? "bg-discord-input font-semibold text-foreground"
+                        : "text-muted-foreground hover:bg-discord-chat/60 hover:text-foreground"
+                    }`}
+                  >
+                    <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                      {showLock && (
+                        <Lock
+                          size={14}
+                          className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                          data-testid={`discord-channel-lock-${channel.id}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span dir="auto" className="min-w-0 truncate text-start whitespace-pre-line">
+                        {`# ${channel.name}`}
+                      </span>
+                    </span>
+                    {channel.badge && (
+                      <span
+                        dir="auto"
+                        data-testid={`discord-channel-badge-${channel.id}`}
+                        className="shrink-0 rounded-full bg-discord-blurple px-1.5 py-0.5 text-[10px] font-semibold text-foreground"
                       >
-                        {author?.initials ?? msg.authorId.slice(0, 1)}
-                        {author && (
-                          <span
-                            className={`absolute -bottom-0.5 -left-0.5 h-3 w-3 rounded-full border-2 border-discord-chat ${
-                              author.status === "online" ? "bg-[#23A55A]" : "bg-[#F0B232]"
-                            }`}
-                          />
-                        )}
-                      </div>
+                        {channel.badge}
+                      </span>
                     )}
+                  </Button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
-                    <div className="min-w-0 flex-1">
-                      {!grouped && (
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span dir="auto" className="text-[13.5px] font-bold text-white">{author?.name ?? msg.authorId}</span>
-                          {author?.roleBadge && (
-                            <span dir="auto" className="font-display rounded bg-discord-blurple/25 px-1.5 py-[1px] text-[9.5px] font-semibold text-[#C9CDFB]">
-                              {author.roleBadge}
-                            </span>
-                          )}
-                          {msg.timestamp && (
-                            <span dir="auto" className="text-[10.5px] text-[#949BA4]">{msg.timestamp}</span>
-                          )}
-                        </div>
-                      )}
+        {activeChannel && (
+          <section className="flex min-h-0 flex-1 flex-col bg-discord-chat">
+            <header className="shrink-0 border-b border-border px-3.5 py-2.5">
+              <p
+                dir="auto"
+                data-testid="discord-active-channel"
+                className="text-[14px] font-bold text-foreground whitespace-pre-line"
+              >
+                {`# ${activeChannel.name}`}
+              </p>
+              {activeChannel.topicText && (
+                <p
+                  dir="auto"
+                  data-testid="discord-channel-topic"
+                  className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground whitespace-pre-line"
+                >
+                  {activeChannel.topicText}
+                </p>
+              )}
+            </header>
 
-                      <p dir="auto" className="mt-0.5 text-[13px] leading-[1.6] text-[#DBDEE1]">{msg.content}</p>
-
-                      {msg.reactions && msg.reactions.length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {msg.reactions.map((r) => (
-                            <button
-                              key={r.emoji}
-                              type="button"
-                              onClick={() => toggleReaction(msg.id, r.emoji)}
-                              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11.5px] transition ${
-                                r.reacted
-                                  ? "border-discord-blurple bg-discord-blurple/25 text-white"
-                                  : "border-white/8 bg-discord-sidebar text-[#B5BAC1] hover:border-white/20"
-                              }`}
-                            >
-                              <span>{r.emoji}</span>
-                              <span className="font-display text-[11px] font-semibold tabular-nums">
-                                {r.count}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+            <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 py-3">
+              {activeChannel.pinnedText && (
+                <div className="flex items-start gap-2 rounded-lg border border-border bg-discord-sidebar p-3">
+                  <Pin
+                    className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    data-testid="discord-pin-icon"
+                    aria-hidden="true"
+                  />
+                  <p
+                    dir="auto"
+                    data-testid="discord-channel-pinned"
+                    className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-foreground whitespace-pre-line"
+                  >
+                    {activeChannel.pinnedText}
+                  </p>
                 </div>
-              );
-            })}
-          </>
+              )}
+
+              {activeChannel.lockGated && !fileOpened && activeChannel.lockedText && (
+                <Button
+                  variant="ios"
+                  size="unstyled"
+                  data-testid="discord-locked-text"
+                  onClick={() => onOpenLockedFile?.()}
+                  className="w-full justify-start rounded-lg border border-border bg-discord-sidebar p-3.5 text-start text-[13.5px] leading-relaxed text-foreground whitespace-pre-line transition hover:bg-discord-input"
+                >
+                  <span dir="auto" className="w-full whitespace-pre-line">
+                    {activeChannel.lockedText}
+                  </span>
+                </Button>
+              )}
+
+              {activeChannel.lockGated && fileOpened && (
+                <div className="flex flex-col gap-3.5" data-testid="discord-unlocked-feed">
+                  {activeChannel.unlockedMessages.map((msg, index) => (
+                    <Fragment key={index}>
+                      <div className="flex items-start gap-2.5">
+                        <div
+                          aria-hidden="true"
+                          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-discord-blurple text-[12px] font-bold text-foreground"
+                        >
+                          {ownerInitial}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          {data.owner && (
+                            <p
+                              dir="auto"
+                              data-testid="discord-message-author"
+                              className="text-[13px] font-bold text-foreground"
+                            >
+                              {data.owner}
+                            </p>
+                          )}
+                          <p
+                            dir="auto"
+                            data-testid="discord-unlocked-message"
+                            className="mt-0.5 text-[13.5px] leading-relaxed text-foreground whitespace-pre-line"
+                          >
+                            {msg}
+                          </p>
+                        </div>
+                      </div>
+                      {msg === INVITE_ANCHOR_TEXT && renderInviteBlock()}
+                    </Fragment>
+                  ))}
+                  {!hasAnchorMessage && renderInviteBlock()}
+                </div>
+              )}
+            </div>
+          </section>
         )}
       </div>
-
-      {/* Discord Composer */}
-      <form
-        onSubmit={handleSend}
-        className="mx-3 mt-1 flex items-center gap-2 rounded-full bg-discord-input px-3 py-2"
-      >
-        <PlusCircle className="h-5 w-5 shrink-0 text-[#B5BAC1]" />
-        <input
-          type="text"
-          dir="auto"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder={activeChannel ? `#${activeChannel.name}` : ""}
-          disabled={!activeChannel}
-          className="min-w-0 flex-1 bg-transparent text-[12.5px] text-white placeholder:text-[#949BA4] focus:outline-none"
-        />
-        <Smile className="h-4.5 w-4.5 shrink-0 text-[#B5BAC1]" />
-        {draft.trim() ? (
-          <button
-            type="submit"
-            aria-label="إرسال"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-discord-blurple text-white"
-          >
-            <SendHorizontal className="h-3.5 w-3.5 rotate-180" />
-          </button>
-        ) : null}
-      </form>
-
-      {/* Slide-over Server & Channels Drawer */}
-      {drawer === "channels" && (
-        <div
-          className="phone-safe-screen absolute inset-0 z-30 flex bg-black/60"
-          onClick={() => setDrawer("none")}
-        >
-          <div
-            className="flex h-full w-[84%] overflow-hidden bg-discord-sidebar shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Server Rail */}
-            <div className="flex w-14 flex-col items-center gap-3 bg-discord-rail py-3">
-              <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-discord-blurple/25 text-[14px] font-bold text-white ring-2 ring-discord-blurple">
-                <span>{DISCORD_SERVER_NAME.slice(0, 1)}</span>
-                <span className="absolute -right-2 h-6 w-1 rounded-l-full bg-white" />
-              </div>
-            </div>
-
-            {/* Channels List */}
-            <div className="no-scrollbar flex flex-1 flex-col overflow-y-auto p-3">
-              <div className="flex items-center justify-between border-b border-white/8 pb-2.5">
-                <div>
-                  <p dir="auto" className="font-display text-[15px] font-bold text-white">{DISCORD_SERVER_NAME}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDrawer("none")}
-                  className="rounded-lg p-1 text-[#949BA4] hover:bg-white/10 hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="mt-3 space-y-4">
-                {categories.map((cat) => (
-                  <div key={cat}>
-                    <div className="mb-1 flex items-center gap-1 text-[11px] font-bold text-[#949BA4]">
-                      <ChevronDown className="h-3 w-3" />
-                      <span dir="auto">{cat}</span>
-                    </div>
-                    <div className="space-y-0.5">
-                      {channels
-                        .filter((c) => c.category === cat)
-                        .map((ch) => (
-                          <button
-                            key={ch.id}
-                            type="button"
-                            onClick={() => {
-                              setActiveChannelId(ch.id);
-                              setDrawer("none");
-                            }}
-                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-right transition ${
-                              ch.id === activeChannel?.id
-                                ? "bg-white/12 text-white"
-                                : "text-[#949BA4] hover:bg-white/6 hover:text-[#DBDEE1]"
-                            }`}
-                          >
-                            <span dir="auto" className="font-display flex items-center gap-1.5 text-[13px] font-medium">
-                              <Hash className="h-3.5 w-3.5 text-[#80848E]" />
-                              {ch.name}
-                            </span>
-                            {ch.unread ? (
-                              <span className="font-display rounded-full bg-ios-red px-1.5 text-[10px] font-bold text-white">
-                                {ch.unread}
-                              </span>
-                            ) : null}
-                          </button>
-                        ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Slide-over Online Members Drawer */}
-      {drawer === "members" && (
-        <div
-          className="phone-safe-screen absolute inset-0 z-30 flex justify-end bg-black/60"
-          onClick={() => setDrawer("none")}
-        >
-          <div
-            className="no-scrollbar flex h-full w-[78%] flex-col overflow-y-auto bg-discord-sidebar p-3.5 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/8 pb-2.5">
-              <span dir="auto" className="text-[13.5px] font-bold text-white">
-                {DISCORD_SERVER_NAME} ({TEAM_LIST.length})
-              </span>
-              <button
-                type="button"
-                onClick={() => setDrawer("none")}
-                className="rounded-lg p-1 text-[#949BA4] hover:bg-white/10"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="mt-3 space-y-2.5">
-              {TEAM_LIST.map((member) => (
-                <div key={member.id} className="flex items-center gap-2.5 rounded-xl bg-white/4 p-2">
-                  <div
-                    className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${member.avatarBg} text-[13px] font-bold text-white`}
-                  >
-                    {member.initials}
-                    <span
-                      className={`absolute -bottom-0.5 -left-0.5 h-3 w-3 rounded-full border-2 border-discord-sidebar ${
-                        member.status === "online" ? "bg-[#23A55A]" : "bg-[#F0B232]"
-                      }`}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span dir="auto" className="text-[13px] font-bold text-white">{member.name}</span>
-                      {member.roleBadge && (
-                        <span dir="auto" className="font-display rounded bg-discord-blurple/25 px-1.5 text-[9.5px] font-semibold text-[#C9CDFB]">
-                          {member.roleBadge}
-                        </span>
-                      )}
-                    </div>
-                    {member.customStatus && (
-                      <p dir="auto" className="truncate text-[11px] text-[#949BA4]">{member.customStatus}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

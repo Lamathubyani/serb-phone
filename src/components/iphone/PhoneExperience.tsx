@@ -38,8 +38,13 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
         window.location.pathname + window.location.hash,
       );
     }
-    if (discordDestination) trackOpenedApp("discord");
-  }, [discordDestination]);
+    if (discordDestination) {
+      trackOpenedApp("discord");
+      setIsLocked(false);
+      setShowSwitcher(false);
+      setActiveApp("discord");
+    }
+  }, [discordDestination?.server, discordDestination?.channel]);
   const { timeStr, gregorianDate, hijriDate } = useRiyadhClock();
   const [isLocked, setIsLocked] = useState(!discordDestination);
   const [activeApp, setActiveApp] = useState<AppId | null>(discordDestination ? "discord" : null);
@@ -50,36 +55,54 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   const [whatsappChatId, setWhatsappChatId] = useState<string | undefined>(undefined);
   const [photoIndex, setPhotoIndex] = useState<number | undefined>(undefined);
   const [noteTitle, setNoteTitle] = useState<string | undefined>(undefined);
+  const [filesOpenLocked, setFilesOpenLocked] = useState(false);
   const [jumpToPinned, setJumpToPinned] = useState(false);
   const [revealOpen, setRevealOpen] = useState(false);
   const [autoRevealed, setAutoRevealed] = useState(false);
 
-  const openApp = useCallback((target: PhoneLaunchTarget) => {
-    trackOpenedApp(target.appId);
-    setJumpToPinned(target.whatsappPinned === true);
-    setIsLocked(false);
-    setShowSwitcher(false);
-    if (target.discordChannelId !== undefined) setDiscordChannelId(target.discordChannelId);
-    else if (target.appId === "discord") setDiscordChannelId(undefined);
-    if (target.whatsappChatId !== undefined) setWhatsappChatId(target.whatsappChatId);
-    else if (target.appId === "whatsapp") setWhatsappChatId(undefined);
-    if (target.photoIndex !== undefined) setPhotoIndex(target.photoIndex);
-    else if (target.appId === "photos") setPhotoIndex(undefined);
-    if (target.noteTitle !== undefined) setNoteTitle(target.noteTitle);
-    else if (target.appId === "notes") setNoteTitle(undefined);
-    setActiveApp(target.appId);
-    setRecentApps((prev) =>
-      [target.appId, ...prev.filter((id) => id !== target.appId)].slice(0, 5),
-    );
-    setVisitedApps((prev) => (prev.includes(target.appId) ? prev : [...prev, target.appId]));
-  }, []);
-
   const openDiscord = useCallback(
     (link: FileLink) => {
       trackOpenedApp("discord");
+      setIsLocked(false);
+      setShowSwitcher(false);
+      setActiveApp("discord");
+      setRecentApps((prev) =>
+        (["discord", ...prev.filter((id) => id !== "discord")] as AppId[]).slice(0, 5),
+      );
+      setVisitedApps((prev) => (prev.includes("discord") ? prev : [...prev, "discord" as const]));
       void navigate({ to: "/discord/$server/$channel", params: link });
     },
     [navigate],
+  );
+
+  const openApp = useCallback(
+    (target: PhoneLaunchTarget) => {
+      if (target.appId === "discord") {
+        openDiscord({
+          server: target.discordServerId ?? "serb",
+          channel: target.discordChannelId ?? "welcome",
+        });
+        return;
+      }
+      trackOpenedApp(target.appId);
+      setJumpToPinned(target.whatsappPinned === true);
+      setFilesOpenLocked(target.filesOpenLocked === true);
+      setIsLocked(false);
+      setShowSwitcher(false);
+      if (target.discordChannelId !== undefined) setDiscordChannelId(target.discordChannelId);
+      if (target.whatsappChatId !== undefined) setWhatsappChatId(target.whatsappChatId);
+      else if (target.appId === "whatsapp") setWhatsappChatId(undefined);
+      if (target.photoIndex !== undefined) setPhotoIndex(target.photoIndex);
+      else if (target.appId === "photos") setPhotoIndex(undefined);
+      if (target.noteTitle !== undefined) setNoteTitle(target.noteTitle);
+      else if (target.appId === "notes") setNoteTitle(undefined);
+      setActiveApp(target.appId);
+      setRecentApps((prev) =>
+        [target.appId, ...prev.filter((id) => id !== target.appId)].slice(0, 5),
+      );
+      setVisitedApps((prev) => (prev.includes(target.appId) ? prev : [...prev, target.appId]));
+    },
+    [openDiscord],
   );
 
   const openPhoto = useCallback(
@@ -126,21 +149,13 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   const renderActiveApp = () => {
     switch (activeApp) {
       case "discord":
-        return discordDestination ? (
-          <div
-            dir="rtl"
-            data-testid="discord-destination"
-            className="phone-safe-screen flex h-full flex-col bg-discord-chat text-foreground"
-          >
-            <div className="border-b border-border px-5 py-4">
-              <p dir="auto">{discordDestination.server}</p>
-              <p dir="auto" className="text-muted-foreground">
-                #{discordDestination.channel}
-              </p>
-            </div>
-          </div>
-        ) : (
-          <DiscordApp initialChannelId={discordChannelId} />
+        return (
+          <DiscordApp
+            serverId={discordDestination?.server ?? "serb"}
+            channelId={discordDestination?.channel ?? discordChannelId ?? "welcome"}
+            onSelectRoute={openDiscord}
+            onOpenLockedFile={() => openApp({ appId: "files", filesOpenLocked: true })}
+          />
         );
       case "whatsapp":
         return <WhatsAppApp initialChatId={whatsappChatId} initialPinned={jumpToPinned} />;
@@ -151,6 +166,7 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
       case "files":
         return (
           <FilesApp
+            initialOpen={filesOpenLocked}
             onOpenHint={(chat) =>
               openApp({ appId: "whatsapp", whatsappChatId: chat, whatsappPinned: true })
             }

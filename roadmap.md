@@ -38,3 +38,8 @@
 - [x] Build data-exact locked file, keypad, reveal, and persistent opening
 - [x] Connect pinned WhatsApp hint, Discord destination, app tracking, notification targets, and reset
 - [x] Verify all flows, existing tests, and unchanged populated JSON
+
+## Discord app
+- [x] Wire Discord servers, channels, topics, pinned messages, and lock/unlock announce flow to `lost-phone-data.json`
+- [x] Replace `/discord/:server/:channel` stub with dark mobile Discord UI and connect Home icon to `/discord/serb/welcome`
+- [x] Add Discord tests and verify end-to-end desktop/mobile flows

@@ -159,11 +159,13 @@ export interface VirtualFileItem {
 
 export interface PhoneLaunchTarget {
   appId: AppId;
+  discordServerId?: string;
   discordChannelId?: string;
   whatsappChatId?: string;
   whatsappPinned?: boolean;
   photoIndex?: number;
   noteTitle?: string;
+  filesOpenLocked?: boolean;
 }
 
 export interface BannerNotification {

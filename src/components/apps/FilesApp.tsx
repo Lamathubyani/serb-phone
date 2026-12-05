@@ -13,11 +13,20 @@ export { isFileOpened } from "@/lib/fileExperience";
 
 interface FilesAppProps {
   file?: LockedFile | null;
+  initialOpen?: boolean;
   onOpenHint?: (chat: string) => void;
   onOpenDiscord?: (link: FileLink) => void;
 }
-export function FilesApp({ file = LOCKED_FILE, onOpenHint, onOpenDiscord }: FilesAppProps) {
-  const [screen, setScreen] = useState<"list" | "code" | "feedback" | "reveal">("list");
+export function FilesApp({
+  file = LOCKED_FILE,
+  initialOpen = false,
+  onOpenHint,
+  onOpenDiscord,
+}: FilesAppProps) {
+  const [screen, setScreen] = useState<"list" | "code" | "feedback" | "reveal">(() => {
+    if (!initialOpen || !file) return "list";
+    return isFileOpened() ? "reveal" : "code";
+  });
   const [digits, setDigits] = useState("");
   const [feedback, setFeedback] = useState("");
   const [shake, setShake] = useState(false);
