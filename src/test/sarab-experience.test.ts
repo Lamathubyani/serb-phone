@@ -3,6 +3,7 @@ import {
   APP_META,
   CALENDAR_EVENTS,
   DISCORD_CHANNELS,
+  FINAL_NOTE,
   INITIAL_NOTES,
   INITIAL_REMINDERS,
   LOCK_SCREEN_NOTIFICATIONS,
@@ -64,6 +65,27 @@ describe("SARAB Interactive iPhone Specification Rules", () => {
     const momNotif = LOCK_SCREEN_NOTIFICATIONS.find((n) => n.title === "أمي ❤️");
     expect(momNotif?.body).toBe("سعود لا تنسى ترجع البيت، لا تخليني أنتظرك ❤️");
     expect(momNotif?.target).toEqual({ appId: "whatsapp", whatsappChatId: "mom" });
+  });
+
+  it("replaces the old final note with Saud's exact private Apple Notes entry", () => {
+    const finalNotes = INITIAL_NOTES.filter((note) => note.id === "things-worth-continuing");
+    expect(finalNotes).toHaveLength(1);
+    expect(finalNotes[0]).toBe(FINAL_NOTE);
+    expect(FINAL_NOTE.title).toBe("أشياء تستاهل نكمل عشانها");
+    expect(FINAL_NOTE.folder).toBe("مقفلة");
+    expect(FINAL_NOTE.locked).toBe(true);
+    expect(FINAL_NOTE.quote).toBeUndefined();
+    expect(FINAL_NOTE.paragraphs).toEqual([
+      "أحيانًا تبدأ السالفة بفكرة بسيطة، وبعدها تكتشف إنها صارت أكبر مما توقعت.",
+      "أجمل شيء مو إننا نعرف كل شيء، بل إننا نجرب، نغلط، نتعلم، ونلقى ناس عندهم نفس الفضول والحماس.",
+      "يمكن هذا أكثر شيء أحبه في سرب... كل شخص يجي بشيء مختلف، وبالنهاية نطلع بشيء ما كان أحد يتوقعه.",
+      "لسه قدامنا أشياء كثيرة نجربها 🐝",
+    ]);
+
+    const allNoteText = JSON.stringify(INITIAL_NOTES);
+    expect(allNoteText).not.toContain("رسالة سرية لمن يتصفح جوالي");
+    expect(allNoteText).not.toContain("بيني وبينك");
+    expect(allNoteText).not.toContain("أهلاً بك في كواليس سرب");
   });
 
   it("includes required Notes, Calendar events, and Reminders", () => {

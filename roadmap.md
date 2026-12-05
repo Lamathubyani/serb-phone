@@ -15,3 +15,8 @@
 - [x] Redesign Notes with iCloud folders, searchable note lists, personal Arabic content, and Apple-style toolbars
 - [x] Use SF Pro / SF Arabic system typography throughout the iPhone
 - [x] Verify desktop/mobile layouts, Arabic content, Notes, gestures, and existing apps in the live preview
+
+## Final private note replacement
+
+- [x] Replace the old final note and promotional reveal with Saud's new private Apple Notes entry
+- [x] Verify the exact Arabic text, removal of every old-note fragment, and the final reveal flow
