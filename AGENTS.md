@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture Decisions
+
+- **iPhone Experience Shell (`src/components/iphone/` + `src/components/apps/`):** Keep the hardware frame, wallpaper, lock/home screens, and 14 app modules separate from story data (`src/data/sarabData.ts`) so each simulated app stays modular and easy to evolve independently.
+- **Private Storage + Signed URL Read Function (`src/lib/sarab-gallery.functions.ts`):** Serve public SARAB gallery rows via a TanStack Start `createServerFn` that generates short-lived signed URLs for `sarab-gallery` private bucket objects, keeping visitor reads seamless while respecting the workspace's private-bucket security policy.
+- **Role-Gated Gallery Ownership (`public.user_roles`):** Gate gallery uploads, reordering, cover selection, and deletions behind `public.has_role(..., 'admin')` in both table and storage RLS policies, with verified-email owner assignment via an `auth.users` trigger.
