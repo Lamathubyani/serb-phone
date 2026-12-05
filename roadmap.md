@@ -20,3 +20,10 @@
 
 - [x] Replace the old final note and promotional reveal with Saud's new private Apple Notes entry
 - [x] Verify the exact Arabic text, removal of every old-note fragment, and the final reveal flow
+
+## Reference-based visual redesign
+
+- [x] Match the reference lock screen, wallpaper, Notes widget, app grid, and dock without rebuilding the apps
+- [x] Refine hardware, Arabic clock, native Notes presentation, and transitions
+- [x] Preserve the final private note with the brief's exact punctuation
+- [x] Verify all 14 apps, notifications, Notes, gestures, and desktop/mobile corners

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { BatteryFull, Music2, Signal, Wifi } from "lucide-react";
 
 const SCREEN_WIDTH = 393;
@@ -39,8 +40,8 @@ export function IphoneFrame({
   // Reserve room for the stage padding and controls so short viewports never crop the phone.
   useEffect(() => {
     const updateScale = () => {
-      const availableHeight = Math.max(280, window.innerHeight - 120);
-      const availableWidth = Math.max(280, window.innerWidth - 32);
+      const availableHeight = Math.max(120, window.innerHeight - 72);
+      const availableWidth = Math.max(120, window.innerWidth - 32);
       const nextScale = Math.min(
         1,
         availableHeight / PHONE_HEIGHT,
@@ -107,7 +108,7 @@ export function IphoneFrame({
       data-screen-height={SCREEN_HEIGHT}
     >
       <div
-        className="relative origin-center"
+        className="relative shrink-0 origin-center"
         style={{
           width: `${PHONE_WIDTH}px`,
           height: `${PHONE_HEIGHT}px`,
@@ -115,52 +116,52 @@ export function IphoneFrame({
         }}
       >
         {/* Action and volume buttons */}
-        <div className="absolute top-[132px] -left-[3px] h-[30px] w-[3px] rounded-l-sm bg-gradient-to-b from-white/35 via-white/15 to-black/40" />
-        <div className="absolute top-[186px] -left-[3px] h-[54px] w-[3px] rounded-l-sm bg-gradient-to-b from-white/35 via-white/15 to-black/40" />
-        <div className="absolute top-[252px] -left-[3px] h-[54px] w-[3px] rounded-l-sm bg-gradient-to-b from-white/35 via-white/15 to-black/40" />
+        <div className="absolute top-[132px] -left-[3px] h-[30px] w-[3px] rounded-l-sm hardware-button" />
+        <div className="absolute top-[186px] -left-[3px] h-[54px] w-[3px] rounded-l-sm hardware-button" />
+        <div className="absolute top-[252px] -left-[3px] h-[54px] w-[3px] rounded-l-sm hardware-button" />
 
         {/* Power / lock button */}
-        <button
+        <Button variant="ios" size="unstyled"
           type="button"
           onClick={onToggleLock}
           title="زر القفل / التشغيل"
           aria-label="زر القفل والتشغيل"
-          className="absolute top-[210px] -right-[3.5px] h-[82px] w-[3.5px] rounded-r-sm bg-gradient-to-b from-white/40 via-white/20 to-black/45 transition hover:brightness-125 active:translate-x-[-1px]"
+          className="absolute top-[210px] -right-[3.5px] h-[82px] w-[3.5px] rounded-r-sm hardware-button transition hover:brightness-125 active:translate-x-[-1px]"
         />
 
         {/* Symmetrical titanium chassis */}
         <div className="titanium-frame relative h-full w-full rounded-[60px] p-[10px]">
-          <div className="pointer-events-none absolute top-[72px] left-0 h-[3px] w-[10px] bg-white/12" />
-          <div className="pointer-events-none absolute top-[72px] right-0 h-[3px] w-[10px] bg-white/12" />
-          <div className="pointer-events-none absolute bottom-[72px] left-0 h-[3px] w-[10px] bg-white/12" />
-          <div className="pointer-events-none absolute bottom-[72px] right-0 h-[3px] w-[10px] bg-white/12" />
+          <div className="pointer-events-none absolute top-[72px] left-0 h-[3px] w-[10px] bg-foreground/12" />
+          <div className="pointer-events-none absolute top-[72px] right-0 h-[3px] w-[10px] bg-foreground/12" />
+          <div className="pointer-events-none absolute bottom-[72px] left-0 h-[3px] w-[10px] bg-foreground/12" />
+          <div className="pointer-events-none absolute bottom-[72px] right-0 h-[3px] w-[10px] bg-foreground/12" />
 
           {/* 393×852 OLED screen */}
-          <div className="relative h-full w-full overflow-hidden rounded-[50px] bg-background ring-[3px] ring-black">
+          <div className="relative h-full w-full overflow-hidden rounded-[50px] bg-background ring-[3px] ring-hardware">
             <div className="pointer-events-none absolute top-[5px] left-1/2 z-50 h-[3px] w-[44px] -translate-x-1/2 rounded-full bg-ios-surface-elevated" />
 
             {/* Status bar */}
             <div
               dir="ltr"
-              className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-[52px] items-center justify-between px-7 pt-2.5 text-[14px] font-semibold text-white"
+              className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-[52px] items-center justify-between px-7 pt-2.5 text-[14px] font-semibold text-foreground"
             >
-              <span className="font-display tracking-[-0.01em] tabular-nums">{timeStr}</span>
+              <span className="font-display tabular-nums">{isLocked ? "" : timeStr}</span>
               <div className="flex items-center gap-1.5">
                 <Signal className="h-3.5 w-3.5" />
                 <Wifi className="h-3.5 w-3.5" />
                 <div className="flex items-center gap-1">
-                  <span className="font-display text-[10.5px] font-semibold tabular-nums">84%</span>
+
                   <BatteryFull className="h-4.5 w-4.5" />
                 </div>
               </div>
             </div>
 
             {/* Dynamic Island */}
-            <button
+            <Button variant="ios" size="unstyled"
               type="button"
               onClick={onTapIsland}
               aria-label="Dynamic Island"
-              className={`absolute top-[11px] left-1/2 z-50 flex -translate-x-1/2 items-center justify-between rounded-full bg-black px-3 shadow-[0_2px_10px_rgba(0,0,0,0.65)] ring-1 ring-white/10 transition-all duration-300 ${
+              className={`absolute top-[11px] left-1/2 z-50 flex -translate-x-1/2 items-center justify-between rounded-full bg-hardware px-3 shadow-lg ring-1 ring-foreground/10 transition-all duration-300 ${
                 nowPlayingTitle ? "h-[36px] w-[188px]" : "h-[36px] w-[126px]"
               }`}
             >
@@ -178,13 +179,13 @@ export function IphoneFrame({
                 </>
               ) : (
                 <>
-                  <span className="h-2.5 w-2.5 rounded-full bg-ios-surface ring-1 ring-white/10" />
-                  <span className="relative h-3 w-3 rounded-full bg-ios-surface ring-1 ring-white/10">
+                  <span className="h-2.5 w-2.5 rounded-full bg-ios-surface ring-1 ring-foreground/10" />
+                  <span className="relative h-3 w-3 rounded-full bg-ios-surface ring-1 ring-foreground/10">
                     <span className="absolute top-0.5 right-0.5 h-1 w-1 rounded-full bg-sarab-cyan/50" />
                   </span>
                 </>
               )}
-            </button>
+            </Button>
 
             {/* Active application */}
             <div
@@ -208,7 +209,7 @@ export function IphoneFrame({
               title="اسحب للأعلى للخروج · اضغط مرتين لمبدل التطبيقات"
               className="absolute inset-x-0 bottom-0 z-50 flex h-8 cursor-grab touch-none items-end justify-center pb-2 active:cursor-grabbing"
             >
-              <div className="h-[5px] w-[134px] rounded-full bg-white/85 shadow-[0_1px_6px_rgba(0,0,0,0.6)] transition-all hover:bg-white" />
+              <div className="h-[5px] w-[134px] rounded-full bg-foreground/85 shadow-sm transition-all hover:bg-foreground" />
             </div>
           </div>
         </div>

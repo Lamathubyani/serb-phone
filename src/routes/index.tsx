@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Layers, Lock, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Layers, Lock, SquarePen } from "lucide-react";
 import { CalendarApp } from "@/components/apps/CalendarApp";
 import { CameraApp } from "@/components/apps/CameraApp";
 import { ClockApp } from "@/components/apps/ClockApp";
@@ -56,12 +57,12 @@ export const Route = createFileRoute("/")({
 });
 
 function formatRiyadhTime(date: Date): string {
-  return date.toLocaleTimeString("en-US", {
+  return date.toLocaleTimeString("ar-SA", {
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hour12: true,
     timeZone: "Asia/Riyadh",
-  });
+  }).replace(/\s*[صم]$/, "");
 }
 
 function SarabPhoneExperience() {
@@ -81,7 +82,7 @@ function SarabPhoneExperience() {
   const [autoRevealed, setAutoRevealed] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [nowPlayingTitle, setNowPlayingTitle] = useState<string | null>(null);
-  const [timeStr, setTimeStr] = useState("21:41");
+  const [timeStr, setTimeStr] = useState("٩:٤١");
 
   useEffect(() => {
     setTimeStr(formatRiyadhTime(new Date()));
@@ -265,41 +266,10 @@ function SarabPhoneExperience() {
         )}
       </IphoneFrame>
 
-      {/* Minimal Ambient Controls Bar Beneath the Phone */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11.5px] text-white/75">
-        <button
-          type="button"
-          onClick={() => {
-            setShowSwitcher(false);
-            setActiveApp(null);
-            setIsLocked((l) => !l);
-          }}
-          className="ios-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition hover:bg-white/15 hover:text-white"
-        >
-          <Lock className="h-3.5 w-3.5" />
-          <span>{isLocked ? "فتح الشاشة" : "شاشة القفل"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (isLocked) setIsLocked(false);
-            setShowSwitcher((s) => !s);
-          }}
-          className="ios-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition hover:bg-white/15 hover:text-white"
-        >
-          <Layers className="h-3.5 w-3.5" />
-          <span>مبدل التطبيقات</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setRevealOpen(true)}
-          className="ios-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sarab-cyan transition hover:bg-white/15"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>قصة سرب ({visitedApps.length}/14)</span>
-        </button>
+      <div className="mt-3 flex h-7 items-center justify-center gap-5 text-foreground/45">
+        <Button variant="ios" size="unstyled" aria-label={isLocked ? "فتح الشاشة" : "شاشة القفل"} title={isLocked ? "فتح الشاشة" : "شاشة القفل"} onClick={() => { setShowSwitcher(false); setActiveApp(null); setIsLocked((locked) => !locked); }} className="h-7 w-7 rounded-full hover:text-foreground"><Lock className="h-3.5 w-3.5" /></Button>
+        <Button variant="ios" size="unstyled" aria-label="مبدل التطبيقات" title="مبدل التطبيقات" onClick={() => { if (isLocked) setIsLocked(false); setShowSwitcher((shown) => !shown); }} className="h-7 w-7 rounded-full hover:text-foreground"><Layers className="h-3.5 w-3.5" /></Button>
+        <Button variant="ios" size="unstyled" aria-label="الملاحظة الأخيرة" title="الملاحظة الأخيرة" onClick={() => setRevealOpen(true)} className="h-7 w-7 rounded-full hover:text-foreground"><SquarePen className="h-3.5 w-3.5" /></Button>
       </div>
 
       <FinalRevealModal open={revealOpen} onClose={() => setRevealOpen(false)} />

@@ -17,6 +17,7 @@ import {
   Share,
   SquarePen,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { INITIAL_NOTES } from "@/data/sarabData";
 import type { NoteFolder, NoteItem } from "@/types/iphone";
 
@@ -109,14 +110,14 @@ export function NotesApp() {
     return (
       <div dir="rtl" className="flex h-full w-full flex-col bg-notes-paper pb-7 text-foreground">
         <header className="flex min-h-[50px] items-center justify-between px-3 pt-[50px]">
-          <button
+          <Button variant="ios" size="unstyled"
             type="button"
             onClick={() => setSelectedId(null)}
             className="inline-flex min-w-[92px] items-center gap-0.5 text-[15px] text-notes-gold"
           >
             <ChevronRight className="h-5 w-5" />
             <span className="max-w-[76px] truncate">{folderTitle}</span>
-          </button>
+          </Button>
           <span className="text-[11px] text-notes-muted">{activeNote.dateLabel}</span>
           <div className="flex min-w-[92px] items-center justify-end gap-1">
             <ToolbarIcon label="مشاركة الملاحظة">
@@ -145,18 +146,18 @@ export function NotesApp() {
                   aria-label="كلمة سر الملاحظة"
                   className="w-full rounded-lg border border-border bg-notes-surface px-3 py-2.5 text-center text-[14px] text-foreground outline-none placeholder:text-notes-muted focus:border-notes-gold"
                 />
-                <button
+                <Button variant="ios" size="unstyled"
                   type="submit"
                   className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-notes-gold py-2.5 text-[13px] font-semibold text-notes-paper"
                 >
                   <LockOpen className="h-4 w-4" />
                   <span>فتح الملاحظة</span>
-                </button>
+                </Button>
               </form>
             </div>
           ) : (
             <article className="space-y-4">
-              <h1 className="font-display text-[23px] font-semibold leading-[1.55] tracking-[-0.01em]">
+              <h1 className="font-display text-[23px] font-semibold leading-[1.55]">
                 {activeNote.title}
               </h1>
 
@@ -169,7 +170,7 @@ export function NotesApp() {
               {activeNote.checklist && (
                 <div className="space-y-0.5">
                   {activeNote.checklist.map((item) => (
-                    <button
+                    <Button variant="ios" size="unstyled"
                       key={item.id}
                       type="button"
                       onClick={() => toggleChecklist(activeNote.id, item.id)}
@@ -187,7 +188,7 @@ export function NotesApp() {
                       >
                         {item.text}
                       </span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
@@ -224,7 +225,7 @@ export function NotesApp() {
       <div dir="rtl" className="flex h-full w-full flex-col bg-notes-paper pb-7 text-foreground">
         <header className="px-4 pt-[50px]">
           <div className="flex h-10 items-center justify-between">
-            <button
+            <Button variant="ios" size="unstyled"
               type="button"
               onClick={() => {
                 setSelectedFolder(null);
@@ -234,13 +235,13 @@ export function NotesApp() {
             >
               <ChevronRight className="h-5 w-5" />
               <span>المجلدات</span>
-            </button>
+            </Button>
             <ToolbarIcon label="خيارات المجلد">
               <Ellipsis className="h-5 w-5" />
             </ToolbarIcon>
           </div>
           <div className="flex items-end justify-between px-1 pb-3 pt-2">
-            <h1 className="font-display text-[30px] font-bold leading-tight tracking-[-0.025em]">
+            <h1 className="font-display text-[30px] font-bold leading-tight">
               {folderTitle}
             </h1>
             <span className="pb-1 text-[12px] text-notes-muted">{visibleNotes.length} ملاحظات</span>
@@ -259,13 +260,13 @@ export function NotesApp() {
           </label>
         </header>
 
-        <div className="no-scrollbar mt-3 flex-1 overflow-y-auto border-t border-border">
+        <div className="no-scrollbar mt-3 flex-1 overflow-y-auto px-4">
           {visibleNotes.map((note) => (
-            <button
+            <Button variant="ios" size="unstyled"
               key={note.id}
               type="button"
               onClick={() => setSelectedId(note.id)}
-              className="block w-full border-b border-border px-5 py-3 text-right transition active:bg-notes-surface"
+              className="block w-full rounded-none border-b border-border bg-notes-surface px-4 py-3 text-right transition first:rounded-t-[10px] last:rounded-b-[10px] active:bg-notes-paper"
             >
               <span className="flex items-center gap-1.5 font-display text-[16px] font-semibold leading-6">
                 {note.locked &&
@@ -280,7 +281,7 @@ export function NotesApp() {
                 <span className="shrink-0 text-foreground/70">{note.dateLabel}</span>
                 <span className="truncate text-notes-muted">{note.preview}</span>
               </span>
-            </button>
+            </Button>
           ))}
           {visibleNotes.length === 0 && (
             <p className="px-5 py-12 text-center text-[14px] text-notes-muted">لا توجد نتائج</p>
@@ -303,31 +304,31 @@ export function NotesApp() {
   return (
     <div dir="rtl" className="flex h-full w-full flex-col bg-notes-paper pb-7 text-foreground">
       <header className="flex items-center justify-between px-5 pb-4 pt-[54px]">
-        <h1 className="font-display text-[32px] font-bold tracking-[-0.025em]">المجلدات</h1>
+        <h1 className="font-display text-[32px] font-bold">المجلدات</h1>
         <span className="self-start pt-2 text-[15px] text-notes-gold">تعديل</span>
       </header>
 
       <main className="no-scrollbar flex-1 overflow-y-auto">
         <h2 className="px-5 pb-2 font-display text-[14px] font-semibold text-notes-muted">iCloud</h2>
-        <div className="border-t border-border">
-          <button
+        <div className="mx-4 overflow-hidden rounded-[10px] bg-notes-surface">
+          <Button variant="ios" size="unstyled"
             type="button"
             onClick={() => openFolder("all")}
-            className="flex min-h-[52px] w-full items-center gap-3 border-b border-border px-5 text-right transition active:bg-notes-surface"
+            className="flex min-h-[52px] w-full items-center gap-3 border-b border-border px-4 text-right transition active:bg-notes-surface"
           >
             <Folder className="h-5 w-5 text-notes-gold" fill="currentColor" strokeWidth={1.4} />
             <span className="flex-1 text-[16px] font-medium">كل الملاحظات</span>
             <span className="text-[14px] tabular-nums text-notes-muted">{notes.length}</span>
             <ChevronLeft className="h-4 w-4 text-notes-muted" />
-          </button>
+          </Button>
           {FOLDERS.map((folder) => {
             const count = notes.filter((note) => note.folder === folder.id).length;
             return (
-              <button
+              <Button variant="ios" size="unstyled"
                 key={folder.id}
                 type="button"
                 onClick={() => openFolder(folder.id)}
-                className="flex min-h-[52px] w-full items-center gap-3 border-b border-border px-5 text-right transition active:bg-notes-surface"
+                className="flex min-h-[52px] w-full items-center gap-3 border-b border-border px-4 text-right transition active:bg-notes-surface"
               >
                 {folder.id === "مقفلة" ? (
                   <Lock className="h-5 w-5 text-notes-gold" strokeWidth={1.7} />
@@ -337,7 +338,7 @@ export function NotesApp() {
                 <span className="flex-1 text-[16px] font-medium">{folder.label}</span>
                 <span className="text-[14px] tabular-nums text-notes-muted">{count}</span>
                 <ChevronLeft className="h-4 w-4 text-notes-muted" />
-              </button>
+              </Button>
             );
           })}
         </div>

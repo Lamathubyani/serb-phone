@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { FINAL_NOTE } from "@/data/sarabData";
 
 interface FinalRevealModalProps {
@@ -25,18 +26,18 @@ export function FinalRevealModal({ open, onClose }: FinalRevealModalProps) {
         <header className="flex min-h-[54px] items-center justify-between border-b border-border px-5">
           <span className="w-8 text-[12px] text-notes-muted">iCloud</span>
           <time className="text-[12px] text-notes-muted">{FINAL_NOTE.dateLabel}</time>
-          <button
+          <Button variant="ios" size="unstyled"
             type="button"
             onClick={onClose}
             aria-label="إغلاق الملاحظة"
             className="flex h-8 w-8 items-center justify-center rounded-full text-notes-gold transition hover:bg-notes-surface"
           >
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </header>
 
         <article className="px-6 py-7 text-right">
-          <h2 className="font-display text-[23px] font-semibold leading-[1.55] tracking-[-0.01em]">
+          <h2 className="font-display text-[23px] font-semibold leading-[1.55]">
             {FINAL_NOTE.title}
           </h2>
           <div className="mt-5 space-y-4">

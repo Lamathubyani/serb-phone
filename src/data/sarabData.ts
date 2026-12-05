@@ -510,8 +510,8 @@ export const FINAL_NOTE: NoteItem = {
   paragraphs: [
     "أحيانًا تبدأ السالفة بفكرة بسيطة، وبعدها تكتشف إنها صارت أكبر مما توقعت.",
     "أجمل شيء مو إننا نعرف كل شيء، بل إننا نجرب، نغلط، نتعلم، ونلقى ناس عندهم نفس الفضول والحماس.",
-    "يمكن هذا أكثر شيء أحبه في سرب... كل شخص يجي بشيء مختلف، وبالنهاية نطلع بشيء ما كان أحد يتوقعه.",
-    "لسه قدامنا أشياء كثيرة نجربها 🐝",
+    "يمكن هذا أكثر شيء أحبه في سرب… كل شخص يجي بشيء مختلف، وبالنهاية نطلع بشيء ما كان أحد يتوقعه.",
+    "لسه قدامنا أشياء كثيرة نجربها",
   ],
 };
 
@@ -720,6 +720,24 @@ export const LOCK_SCREEN_NOTIFICATIONS: BannerNotification[] = [
     body: "لمى: عندي فكرة بتعجبكم لدفعة 8 — «ابنِ فكرتك في 30 دقيقة» 🔥",
     timeLabel: "قبل 3 د",
     target: { appId: "discord", discordChannelId: "event-planning" },
+  },
+  {
+    id: "notif-team",
+    appId: "whatsapp",
+    appLabel: "WhatsApp",
+    title: "فريق سرب 🐝",
+    body: "فدوى: القاعة جاهزة، باقي نجرب الشاشة قبل ما نبدأ.",
+    timeLabel: "قبل ٥ د",
+    target: { appId: "whatsapp", whatsappChatId: "sarab-team" },
+  },
+  {
+    id: "notif-ai",
+    appId: "discord",
+    appLabel: "Discord",
+    title: "SARAB · #ai-lab",
+    body: "معاذ: جربت النموذج على الأسئلة العربية… تعالوا شوفوا النتيجة 👀",
+    timeLabel: "قبل ٨ د",
+    target: { appId: "discord", discordChannelId: "ai-lab" },
   },
   {
     id: "notif-cal",
