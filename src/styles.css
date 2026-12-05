@@ -89,9 +89,11 @@
   --color-whatsapp-in: var(--whatsapp-in);
   --color-whatsapp-green: var(--whatsapp-green);
   --color-notes-paper: var(--notes-paper);
+  --color-notes-surface: var(--notes-surface);
+  --color-notes-muted: var(--notes-muted);
   --color-notes-gold: var(--notes-gold);
-  --font-sans: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-  --font-display: "Space Grotesk", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", "Geeza Pro", "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Arabic", "Geeza Pro", "Helvetica Neue", "Segoe UI", sans-serif;
 }
 
 :root {
@@ -133,7 +135,9 @@
   --whatsapp-out: oklch(0.37 0.095 162);
   --whatsapp-in: oklch(0.24 0.014 220);
   --whatsapp-green: oklch(0.68 0.17 154);
-  --notes-paper: oklch(0.16 0.01 80);
+  --notes-paper: oklch(0.15 0.008 80);
+  --notes-surface: oklch(0.22 0.01 80);
+  --notes-muted: oklch(0.66 0.015 80);
   --notes-gold: oklch(0.79 0.15 84);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -171,6 +175,9 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.551 0.027 264.364);
+  --notes-paper: oklch(0.14 0.008 80);
+  --notes-surface: oklch(0.21 0.01 80);
+  --notes-muted: oklch(0.68 0.015 80);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -196,7 +203,14 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 }
 

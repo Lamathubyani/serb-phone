@@ -7,3 +7,11 @@
 - [x] Build flagship apps: Discord (6 channels + Cohort 8 discussion), WhatsApp (`أمي ❤️`, `فريق سرب 🐝`), Photos (`ذكريات سرب 🐝` + lightbox zoom/swipe + owner gallery manager), Notes (4 notes + hidden discovery)
 - [x] Build remaining 10 apps: Calendar, Reminders, Camera, Clock, Music, Files, Settings, Weather, Maps, Mail + Final SARAB Reveal
 - [x] Add unit tests, verify build logs and live browser flows across desktop and mobile, and commit changes
+
+## Final UI refinements
+
+- [x] Refine the physical iPhone frame to a 393 × 852 screen with complete, responsive scaling
+- [x] Replace the final reveal with the exact supplied Arabic message and preserved line break
+- [x] Redesign Notes with iCloud folders, searchable note lists, personal Arabic content, and Apple-style toolbars
+- [x] Use SF Pro / SF Arabic system typography throughout the iPhone
+- [x] Verify desktop/mobile layouts, Arabic content, Notes, gestures, and existing apps in the live preview

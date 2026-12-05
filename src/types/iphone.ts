@@ -79,11 +79,13 @@ export interface WhatsAppChat {
   messages: WhatsAppMessage[];
 }
 
+export type NoteFolder = "سرب" | "دفعة 8" | "أفكار" | "شخصي" | "مقفلة";
+
 export interface NoteItem {
   id: string;
   title: string;
   dateLabel: string;
-  folder: "الملاحظات" | "مقفلة";
+  folder: NoteFolder;
   locked?: boolean;
   passcodeHint?: string;
   preview: string;
