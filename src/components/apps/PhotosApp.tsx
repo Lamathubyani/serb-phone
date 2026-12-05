@@ -6,23 +6,19 @@ import {
   Images,
   Info,
   MapPin,
-  Settings2,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import type { SarabPhotoItem } from "@/lib/sarab-gallery.functions";
-import { PhotoManagerSheet } from "./PhotoManagerSheet";
+import type { PhonePhotoItem } from "@/types/iphone";
 
 interface PhotosAppProps {
-  photos: SarabPhotoItem[];
-  initialOpenManager?: boolean;
+  photos: PhonePhotoItem[];
 }
 
-export function PhotosApp({ photos, initialOpenManager = false }: PhotosAppProps) {
+export function PhotosApp({ photos }: PhotosAppProps) {
   const [tab, setTab] = useState<"album" | "albums">("album");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [showInfo, setShowInfo] = useState(false);
-  const [showManager, setShowManager] = useState(initialOpenManager);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
 
@@ -32,10 +28,6 @@ export function PhotosApp({ photos, initialOpenManager = false }: PhotosAppProps
   zoomRef.current = zoom;
   const panRef = useRef(pan);
   panRef.current = pan;
-
-  useEffect(() => {
-    if (initialOpenManager) setShowManager(true);
-  }, [initialOpenManager]);
 
   // Native non-passive wheel zoom anchored to cursor
   useEffect(() => {
@@ -101,32 +93,23 @@ export function PhotosApp({ photos, initialOpenManager = false }: PhotosAppProps
   };
 
   return (
-    <div className="relative flex h-full w-full flex-col bg-black pt-12 pb-6 text-white">
+    <div className="phone-safe-screen relative flex h-full w-full flex-col bg-black text-white">
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-1 pb-2.5">
         <div>
           <h1 className="text-[22px] font-bold leading-tight">
-            {tab === "album" ? "ذكريات سرب 🐝" : "الألبومات"}
+            {tab === "album" ? "الصور" : "الألبومات"}
           </h1>
-          <p className="text-[11.5px] text-white/55">
-            {photos.length} صور حقيقية · محفوظة سحابياً
+          <p className="font-display text-[11.5px] text-white/55 tabular-nums">
+            {photos.length}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowManager(true)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-[11.5px] font-semibold text-white transition hover:bg-white/20"
-        >
-          <Settings2 className="h-3.5 w-3.5" />
-          <span>إدارة</span>
-        </button>
       </div>
 
       {/* Main Content */}
       <div className="no-scrollbar flex-1 overflow-y-auto px-3 pb-3">
         {tab === "album" ? (
           <div className="space-y-3">
-            {/* Featured Cover Hero inside Photos */}
             {coverPhoto && (
               <button
                 type="button"
@@ -144,56 +127,56 @@ export function PhotosApp({ photos, initialOpenManager = false }: PhotosAppProps
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                 <div className="absolute right-3.5 bottom-3 left-3.5">
-                  <span className="inline-block rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold backdrop-blur-md">
-                    غلاف الألبوم · ذكريات سرب 🐝
-                  </span>
-                  <p className="mt-1 text-[14.5px] font-bold text-white">{coverPhoto.title}</p>
-                  <p className="truncate text-[11px] text-white/75">{coverPhoto.caption}</p>
+                  <p dir="auto" className="mt-1 text-[14.5px] font-bold text-white">{coverPhoto.title}</p>
+                  {coverPhoto.caption && (
+                    <p dir="auto" className="truncate text-[11px] text-white/75">{coverPhoto.caption}</p>
+                  )}
                 </div>
               </button>
             )}
 
-            {/* Authentic 3-column iOS Photos Grid */}
-            <div className="grid grid-cols-3 gap-1">
-              {photos.map((photo, idx) => (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedIndex(idx);
-                    resetZoom();
-                  }}
-                  className="group relative aspect-square overflow-hidden rounded-[6px] bg-white/8"
-                >
-                  <img
-                    src={photo.url}
-                    alt={photo.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
-                  />
-                </button>
-              ))}
-            </div>
+            {photos.length > 0 && (
+              <div className="grid grid-cols-3 gap-1">
+                {photos.map((photo, idx) => (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedIndex(idx);
+                      resetZoom();
+                    }}
+                    className="group relative aspect-square overflow-hidden rounded-[6px] bg-white/8"
+                  >
+                    <img
+                      src={photo.url}
+                      alt={photo.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => setTab("album")}
-              className="flex flex-col text-right"
-            >
-              <div className="aspect-square w-full overflow-hidden rounded-2xl bg-white/10">
-                {coverPhoto ? (
+            {coverPhoto && (
+              <button
+                type="button"
+                onClick={() => setTab("album")}
+                className="flex flex-col text-right"
+              >
+                <div className="aspect-square w-full overflow-hidden rounded-2xl bg-white/10">
                   <img
                     src={coverPhoto.url}
-                    alt="ذكريات سرب"
+                    alt={coverPhoto.title}
                     className="h-full w-full object-cover"
                   />
-                ) : null}
-              </div>
-              <p className="mt-1.5 text-[13.5px] font-semibold text-white">ذكريات سرب 🐝</p>
-              <p className="text-[11.5px] text-white/55">{photos.length} عناصر</p>
-            </button>
+                </div>
+                <p className="mt-1.5 text-[13.5px] font-semibold text-white">الصور</p>
+                <p className="font-display text-[11.5px] text-white/55 tabular-nums">{photos.length}</p>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -224,7 +207,7 @@ export function PhotosApp({ photos, initialOpenManager = false }: PhotosAppProps
 
       {/* Full-Screen Photo Viewer with Swipe & Zoom */}
       {activePhoto && selectedIndex !== null && (
-        <div className="absolute inset-0 z-30 flex flex-col bg-black pt-12 pb-6 text-white">
+        <div className="phone-safe-screen absolute inset-0 z-30 flex flex-col bg-black text-white">
           {/* Top Bar */}
           <div className="flex items-center justify-between px-3 py-2">
             <button
@@ -302,8 +285,10 @@ export function PhotosApp({ photos, initialOpenManager = false }: PhotosAppProps
           <div className="space-y-2 px-4 pt-2">
             <div className="flex items-center justify-between">
               <div className="min-w-0">
-                <p className="truncate text-[13.5px] font-bold">{activePhoto.title}</p>
-                <p className="truncate text-[11.5px] text-white/65">{activePhoto.caption}</p>
+                <p dir="auto" className="truncate text-[13.5px] font-bold">{activePhoto.title}</p>
+                {activePhoto.caption && (
+                  <p dir="auto" className="truncate text-[11.5px] text-white/65">{activePhoto.caption}</p>
+                )}
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
@@ -331,18 +316,16 @@ export function PhotosApp({ photos, initialOpenManager = false }: PhotosAppProps
 
             {showInfo && (
               <div className="rounded-2xl border border-white/12 bg-white/8 p-3 text-[11.5px] text-white/85">
-                <div className="flex items-center gap-1.5 font-semibold text-sarab-cyan">
-                  <MapPin className="h-3.5 w-3.5" />
-                  <span>{activePhoto.location}</span>
-                </div>
+                {activePhoto.location && (
+                  <div className="flex items-center gap-1.5 font-semibold text-serb-cyan">
+                    <MapPin className="h-3.5 w-3.5" />
+                    <span dir="auto">{activePhoto.location}</span>
+                  </div>
+                )}
                 <div className="mt-1.5 flex items-center justify-between text-white/60">
-                  <span>
-                    {new Date(activePhoto.taken_at).toLocaleDateString("ar-SA", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </span>
+                  {(activePhoto.dateLabel || activePhoto.taken_at) && (
+                    <span dir="auto">{activePhoto.dateLabel ?? activePhoto.taken_at}</span>
+                  )}
                   {activePhoto.width && activePhoto.height && (
                     <span className="font-display tabular-nums">
                       {activePhoto.width} × {activePhoto.height} px
@@ -353,11 +336,6 @@ export function PhotosApp({ photos, initialOpenManager = false }: PhotosAppProps
             )}
           </div>
         </div>
-      )}
-
-      {/* Owner Gallery Manager Sheet */}
-      {showManager && (
-        <PhotoManagerSheet photos={photos} onClose={() => setShowManager(false)} />
       )}
     </div>
   );

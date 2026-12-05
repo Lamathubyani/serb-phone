@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { BatteryFull, Music2, Signal, Wifi } from "lucide-react";
+import { BatteryFull, Signal, Wifi } from "lucide-react";
 
 const SCREEN_WIDTH = 393;
 const SCREEN_HEIGHT = 852;
 const FRAME_PADDING = 10;
 const PHONE_WIDTH = SCREEN_WIDTH + FRAME_PADDING * 2;
 const PHONE_HEIGHT = SCREEN_HEIGHT + FRAME_PADDING * 2;
+const MOBILE_BREAKPOINT_PX = 600;
 
 interface IphoneFrameProps {
   timeStr: string;
   isLocked: boolean;
   hasOpenApp: boolean;
-  nowPlayingTitle: string | null;
   onSwipeHome: () => void;
   onOpenSwitcher: () => void;
   onToggleLock: () => void;
@@ -24,7 +24,6 @@ export function IphoneFrame({
   timeStr,
   isLocked,
   hasOpenApp,
-  nowPlayingTitle,
   onSwipeHome,
   onOpenSwitcher,
   onToggleLock,
@@ -33,13 +32,18 @@ export function IphoneFrame({
 }: IphoneFrameProps) {
   const [dragOffsetY, setDragOffsetY] = useState(0);
   const [scale, setScale] = useState(1);
+  const [isMobileFullscreen, setIsMobileFullscreen] = useState(false);
   const startYRef = useRef<number | null>(null);
   const lastTapRef = useRef<number>(0);
 
-  // Preserve the 393×852 (19.5:9) OLED screen and scale the complete chassis as one unit.
-  // Reserve room for the stage padding and controls so short viewports never crop the phone.
   useEffect(() => {
-    const updateScale = () => {
+    const updateViewport = () => {
+      const mobile = window.innerWidth < MOBILE_BREAKPOINT_PX;
+      setIsMobileFullscreen(mobile);
+      if (mobile) {
+        setScale(1);
+        return;
+      }
       const availableHeight = Math.max(120, window.innerHeight - 72);
       const availableWidth = Math.max(120, window.innerWidth - 32);
       const nextScale = Math.min(
@@ -50,9 +54,9 @@ export function IphoneFrame({
       setScale(Number(nextScale.toFixed(3)));
     };
 
-    updateScale();
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
   }, []);
 
   const handleHomeBarDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -99,9 +103,45 @@ export function IphoneFrame({
         }
       : undefined;
 
+  const homeIndicator = (
+    <div
+      onPointerDown={handleHomeBarDown}
+      onPointerMove={handleHomeBarMove}
+      onPointerUp={handleHomeBarUp}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") onSwipeHome();
+      }}
+      aria-label="اسحب للأعلى للعودة للشاشة الرئيسية"
+      title="اسحب للأعلى للخروج · اضغط مرتين لمبدل التطبيقات"
+      className="absolute inset-x-0 bottom-0 z-50 flex cursor-grab touch-none items-end justify-center pt-2 active:cursor-grabbing"
+      style={{ paddingBottom: "max(8px, env(safe-area-inset-bottom, 0px))" }}
+    >
+      <div className="h-[5px] w-[134px] rounded-full bg-foreground/85 shadow-sm transition-all hover:bg-foreground" />
+    </div>
+  );
+
+  if (isMobileFullscreen) {
+    return (
+      <div
+        className="relative h-dvh w-full overflow-hidden bg-background"
+        data-testid="iphone-fullscreen"
+      >
+        <div
+          className="relative h-full w-full overflow-hidden transition-[transform,border-radius] duration-150"
+          style={appTransform}
+        >
+          {children}
+        </div>
+        {homeIndicator}
+      </div>
+    );
+  }
+
   return (
     <div
-      className="relative flex shrink-0 items-center justify-center"
+      className="relative flex shrink-0 items-center justify-center max-[599px]:!h-dvh max-[599px]:!w-full"
       style={{ width: `${PHONE_WIDTH * scale}px`, height: `${PHONE_HEIGHT * scale}px` }}
       data-testid="iphone-frame"
       data-screen-width={SCREEN_WIDTH}
@@ -142,18 +182,14 @@ export function IphoneFrame({
 
             {/* Status bar */}
             <div
-              dir="ltr"
               className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-[52px] items-center justify-between px-7 pt-2.5 text-[14px] font-semibold text-foreground"
             >
-              <span className="font-display tabular-nums">{isLocked ? "" : timeStr}</span>
               <div className="flex items-center gap-1.5">
-                <Signal className="h-3.5 w-3.5" />
+                <BatteryFull className="h-4.5 w-4.5" />
                 <Wifi className="h-3.5 w-3.5" />
-                <div className="flex items-center gap-1">
-
-                  <BatteryFull className="h-4.5 w-4.5" />
-                </div>
+                <Signal className="h-3.5 w-3.5" />
               </div>
+              <span dir="auto" className="font-display tabular-nums">{isLocked ? "" : timeStr}</span>
             </div>
 
             {/* Dynamic Island */}
@@ -161,30 +197,12 @@ export function IphoneFrame({
               type="button"
               onClick={onTapIsland}
               aria-label="Dynamic Island"
-              className={`absolute top-[11px] left-1/2 z-50 flex -translate-x-1/2 items-center justify-between rounded-full bg-hardware px-3 shadow-lg ring-1 ring-foreground/10 transition-all duration-300 ${
-                nowPlayingTitle ? "h-[36px] w-[188px]" : "h-[36px] w-[126px]"
-              }`}
+              className="absolute top-[11px] left-1/2 z-50 flex h-[36px] w-[126px] -translate-x-1/2 items-center justify-between rounded-full bg-hardware px-3 shadow-lg ring-1 ring-foreground/10 transition-all duration-300"
             >
-              {nowPlayingTitle ? (
-                <>
-                  <span className="flex items-center gap-1.5 truncate text-[10px] font-medium text-sarab-coral">
-                    <Music2 className="h-3 w-3 shrink-0 animate-pulse" />
-                    <span className="max-w-[104px] truncate">{nowPlayingTitle}</span>
-                  </span>
-                  <span className="flex h-3 items-end gap-[2px]">
-                    <span className="h-2 w-[2px] animate-bounce rounded-full bg-sarab-cyan" />
-                    <span className="h-3 w-[2px] animate-pulse rounded-full bg-sarab-violet" />
-                    <span className="h-1.5 w-[2px] animate-bounce rounded-full bg-sarab-coral" />
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="h-2.5 w-2.5 rounded-full bg-ios-surface ring-1 ring-foreground/10" />
-                  <span className="relative h-3 w-3 rounded-full bg-ios-surface ring-1 ring-foreground/10">
-                    <span className="absolute top-0.5 right-0.5 h-1 w-1 rounded-full bg-sarab-cyan/50" />
-                  </span>
-                </>
-              )}
+              <span className="h-2.5 w-2.5 rounded-full bg-ios-surface ring-1 ring-foreground/10" />
+              <span className="relative h-3 w-3 rounded-full bg-ios-surface ring-1 ring-foreground/10">
+                <span className="absolute top-0.5 right-0.5 h-1 w-1 rounded-full bg-serb-cyan/50" />
+              </span>
             </Button>
 
             {/* Active application */}
@@ -196,21 +214,7 @@ export function IphoneFrame({
             </div>
 
             {/* Home indicator gesture area */}
-            <div
-              onPointerDown={handleHomeBarDown}
-              onPointerMove={handleHomeBarMove}
-              onPointerUp={handleHomeBarUp}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") onSwipeHome();
-              }}
-              aria-label="اسحب للأعلى للعودة للشاشة الرئيسية"
-              title="اسحب للأعلى للخروج · اضغط مرتين لمبدل التطبيقات"
-              className="absolute inset-x-0 bottom-0 z-50 flex h-8 cursor-grab touch-none items-end justify-center pb-2 active:cursor-grabbing"
-            >
-              <div className="h-[5px] w-[134px] rounded-full bg-foreground/85 shadow-sm transition-all hover:bg-foreground" />
-            </div>
+            {homeIndicator}
           </div>
         </div>
       </div>

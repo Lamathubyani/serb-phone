@@ -1,11 +1,15 @@
 import { useRef, useState } from "react";
 import { Camera, Flashlight, LockOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import sarabCube from "@/assets/sarab-cube.png.asset.json";
-import { LOCK_SCREEN_NOTIFICATIONS } from "@/data/sarabData";
+import {
+  LOCK_SCREEN_DATE,
+  LOCK_SCREEN_NOTIFICATIONS,
+  LOCK_SCREEN_SUBTITLE,
+  LOCK_SCREEN_TITLE,
+} from "@/data/serbData";
 import type { PhoneLaunchTarget } from "@/types/iphone";
 import { IosAppIcon } from "./IosAppIcon";
-import { SarabWallpaper } from "./SarabWallpaper";
+import { SerbWallpaper } from "./SerbWallpaper";
 
 interface LockScreenProps {
   timeStr: string;
@@ -16,23 +20,36 @@ export function LockScreen({ timeStr, onUnlock }: LockScreenProps) {
   const [flashlightOn, setFlashlightOn] = useState(false);
   const touchStart = useRef<number | null>(null);
   return (
-    <div dir="rtl" className="phone-lock relative flex h-full w-full flex-col overflow-hidden px-4 pb-9 pt-[64px] text-foreground select-none"
+    <div
+      dir="rtl"
+      className="phone-lock relative flex h-full w-full flex-col overflow-hidden text-foreground select-none"
+      style={{
+        paddingTop: "calc(var(--phone-top-inset) + 12px)",
+        paddingBottom: "calc(var(--phone-bottom-inset) + 12px)",
+        paddingLeft: "calc(var(--phone-left-inset) + 16px)",
+        paddingRight: "calc(var(--phone-right-inset) + 16px)",
+      }}
       onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientY ?? null; }}
       onTouchEnd={(event) => {
         const end = event.changedTouches[0]?.clientY;
         if (touchStart.current !== null && end !== undefined && touchStart.current - end > 45) onUnlock();
         touchStart.current = null;
       }}>
-      <SarabWallpaper variant="lock" />
+      <SerbWallpaper variant="lock" />
       <div className="relative z-10 flex flex-col items-center text-center">
         <LockOpen className="mb-2 h-4 w-4 text-foreground/75" strokeWidth={1.8} />
-        <p className="text-[16px] font-medium text-foreground/85">السبت، ٥ ديسمبر · ٢٥ جمادى الآخرة</p>
-        <time dir="ltr" className="font-display mt-2 text-[88px] font-semibold leading-[1.12] tabular-nums">{timeStr}</time>
-        <div className="mt-2 flex items-center gap-2">
-          <img src={sarabCube.url} alt="سرب" className="h-7 w-7 object-contain" />
-          <h1 className="text-[18px] font-semibold">هذا جوال سعود</h1>
-        </div>
-        <p className="mt-2 text-[13px] leading-6 text-foreground/70">إذا لقيتوه، أنا غالبًا مع فريق سرب في طويق.</p>
+        {LOCK_SCREEN_DATE && (
+          <p dir="auto" className="text-[16px] font-medium text-foreground/85">{LOCK_SCREEN_DATE}</p>
+        )}
+        {timeStr && (
+          <time dir="auto" className="font-display mt-2 text-[88px] font-semibold leading-[1.12] tabular-nums">{timeStr}</time>
+        )}
+        {LOCK_SCREEN_TITLE && (
+          <h1 dir="auto" className="mt-2 text-[18px] font-semibold">{LOCK_SCREEN_TITLE}</h1>
+        )}
+        {LOCK_SCREEN_SUBTITLE && (
+          <p dir="auto" className="mt-2 text-[13px] leading-6 text-foreground/70">{LOCK_SCREEN_SUBTITLE}</p>
+        )}
       </div>
       <div className="no-scrollbar relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pb-3">
         <div className="flex flex-col gap-2">
@@ -42,10 +59,12 @@ export function LockScreen({ timeStr, onUnlock }: LockScreenProps) {
               <IosAppIcon appId={notif.appId} size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate text-[14px] font-semibold">{notif.title}</span>
-                  <span className="shrink-0 text-[10px] text-foreground/50">{notif.timeLabel}</span>
+                  <span dir="auto" className="min-w-0 truncate text-[14px] font-semibold">{notif.title}</span>
+                  {notif.timeLabel && (
+                    <span dir="auto" className="shrink-0 text-[10px] text-foreground/50">{notif.timeLabel}</span>
+                  )}
                 </div>
-                <p className="mt-1 line-clamp-2 text-[12px] leading-[1.5] text-foreground/80">{notif.body}</p>
+                <p dir="auto" className="mt-1 line-clamp-2 text-[12px] leading-[1.5] text-foreground/80">{notif.body}</p>
               </div>
             </Button>
           ))}
@@ -56,8 +75,8 @@ export function LockScreen({ timeStr, onUnlock }: LockScreenProps) {
           title="المصباح" className={`lock-shortcut h-12 w-12 rounded-full ${flashlightOn ? "bg-foreground text-background" : "text-foreground"}`}>
           <Flashlight className="h-5 w-5" />
         </Button>
-        <Button variant="ios" size="unstyled" onClick={() => onUnlock()} aria-label="فتح جوال سعود" className="px-2 py-3 text-[12px] text-foreground/65">اسحب لفوق للفتح</Button>
-        <Button variant="ios" size="unstyled" onClick={() => onUnlock({ appId: "camera" })} aria-label="فتح الكاميرا" title="الكاميرا" className="lock-shortcut h-12 w-12 rounded-full text-foreground">
+        <Button variant="ios" size="unstyled" onClick={() => onUnlock()} aria-label="فتح الشاشة" className="px-2 py-3 text-[12px] text-foreground/65">اسحب لفوق للفتح</Button>
+        <Button variant="ios" size="unstyled" type="button" aria-label="الكاميرا" title="الكاميرا" className="lock-shortcut h-12 w-12 rounded-full text-foreground">
           <Camera className="h-5 w-5" />
         </Button>
       </div>

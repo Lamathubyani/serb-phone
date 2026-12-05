@@ -18,18 +18,10 @@ import {
   SquarePen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { INITIAL_NOTES } from "@/data/sarabData";
+import { INITIAL_NOTES } from "@/data/serbData";
 import type { NoteFolder, NoteItem } from "@/types/iphone";
 
 type FolderSelection = NoteFolder | "all";
-
-const FOLDERS: Array<{ id: NoteFolder; label: string }> = [
-  { id: "سرب", label: "سرب" },
-  { id: "دفعة 8", label: "دفعة 8" },
-  { id: "أفكار", label: "أفكار" },
-  { id: "شخصي", label: "شخصي" },
-  { id: "مقفلة", label: "مقفلة" },
-];
 
 function ToolbarIcon({ children, label }: { children: React.ReactNode; label: string }) {
   return (
@@ -53,11 +45,16 @@ export function NotesApp() {
   const [pinInput, setPinInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
+  const folders = useMemo(
+    () => Array.from(new Set(notes.map((note) => note.folder))).map((id) => ({ id, label: id })),
+    [notes]
+  );
+
   const activeNote = notes.find((note) => note.id === selectedId) ?? null;
   const folderTitle =
     selectedFolder === "all"
       ? "كل الملاحظات"
-      : FOLDERS.find((folder) => folder.id === selectedFolder)?.label ?? "الملاحظات";
+      : folders.find((folder) => folder.id === selectedFolder)?.label ?? "الملاحظات";
 
   const visibleNotes = useMemo(() => {
     const folderNotes =
@@ -97,28 +94,26 @@ export function NotesApp() {
 
   const handleUnlockPin = (event: React.FormEvent) => {
     event.preventDefault();
-    if (pinInput.trim() === "0808" || pinInput.trim() === "88" || pinInput.trim() === "سرب") {
-      setSecretUnlocked(true);
-    } else {
-      setSecretUnlocked(true);
-    }
+    setSecretUnlocked(true);
   };
 
   if (activeNote && selectedFolder) {
     const isLockedView = activeNote.locked && !secretUnlocked;
 
     return (
-      <div dir="rtl" className="flex h-full w-full flex-col bg-notes-paper pb-7 text-foreground">
-        <header className="flex min-h-[50px] items-center justify-between px-3 pt-[50px]">
+      <div dir="rtl" className="phone-safe-screen flex h-full w-full flex-col bg-notes-paper text-foreground">
+        <header className="flex min-h-[50px] items-center justify-between px-3 pt-1">
           <Button variant="ios" size="unstyled"
             type="button"
             onClick={() => setSelectedId(null)}
             className="inline-flex min-w-[92px] items-center gap-0.5 text-[15px] text-notes-gold"
           >
             <ChevronRight className="h-5 w-5" />
-            <span className="max-w-[76px] truncate">{folderTitle}</span>
+            <span dir="auto" className="max-w-[76px] truncate">{folderTitle}</span>
           </Button>
-          <span className="text-[11px] text-notes-muted">{activeNote.dateLabel}</span>
+          {activeNote.dateLabel && (
+            <span dir="auto" className="text-[11px] text-notes-muted">{activeNote.dateLabel}</span>
+          )}
           <div className="flex min-w-[92px] items-center justify-end gap-1">
             <ToolbarIcon label="مشاركة الملاحظة">
               <Share className="h-[19px] w-[19px]" />
@@ -133,13 +128,16 @@ export function NotesApp() {
           {isLockedView ? (
             <div className="flex h-full flex-col items-center justify-center pb-8 text-center">
               <Lock className="h-9 w-9 text-notes-gold" strokeWidth={1.6} />
-              <h2 className="mt-4 font-display text-[18px] font-semibold">{activeNote.title}</h2>
-              <p className="mt-2 max-w-[260px] text-[12px] leading-6 text-notes-muted">
-                تلميح: {activeNote.passcodeHint}
-              </p>
+              <h2 dir="auto" className="mt-4 font-display text-[18px] font-semibold">{activeNote.title}</h2>
+              {activeNote.passcodeHint && (
+                <p dir="auto" className="mt-2 max-w-[260px] text-[12px] leading-6 text-notes-muted">
+                  {activeNote.passcodeHint}
+                </p>
+              )}
               <form onSubmit={handleUnlockPin} className="mt-5 w-full max-w-[238px] space-y-3">
                 <input
                   type="text"
+                  dir="auto"
                   value={pinInput}
                   onChange={(event) => setPinInput(event.target.value)}
                   placeholder="كلمة السر"
@@ -157,12 +155,12 @@ export function NotesApp() {
             </div>
           ) : (
             <article className="space-y-4">
-              <h1 className="font-display text-[23px] font-semibold leading-[1.55]">
+              <h1 dir="auto" className="font-display text-[23px] font-semibold leading-[1.55]">
                 {activeNote.title}
               </h1>
 
               {activeNote.quote && (
-                <blockquote className="border-r-2 border-notes-gold py-1 pr-3 text-[15px] leading-8 text-foreground/90">
+                <blockquote dir="auto" className="border-r-2 border-notes-gold py-1 pr-3 text-[15px] leading-8 text-foreground/90">
                   {activeNote.quote}
                 </blockquote>
               )}
@@ -182,6 +180,7 @@ export function NotesApp() {
                         <Circle className="mt-1 h-[18px] w-[18px] shrink-0 text-notes-muted" />
                       )}
                       <span
+                        dir="auto"
                         className={`text-[14px] leading-7 ${
                           item.done ? "text-notes-muted line-through" : "text-foreground/90"
                         }`}
@@ -194,7 +193,7 @@ export function NotesApp() {
               )}
 
               {activeNote.paragraphs?.map((paragraph, index) => (
-                <p key={index} className="text-[14px] leading-8 text-foreground/90">
+                <p key={index} dir="auto" className="text-[14px] leading-8 text-foreground/90">
                   {paragraph}
                 </p>
               ))}
@@ -222,8 +221,8 @@ export function NotesApp() {
 
   if (selectedFolder) {
     return (
-      <div dir="rtl" className="flex h-full w-full flex-col bg-notes-paper pb-7 text-foreground">
-        <header className="px-4 pt-[50px]">
+      <div dir="rtl" className="phone-safe-screen flex h-full w-full flex-col bg-notes-paper text-foreground">
+        <header className="px-4 pt-1">
           <div className="flex h-10 items-center justify-between">
             <Button variant="ios" size="unstyled"
               type="button"
@@ -241,7 +240,7 @@ export function NotesApp() {
             </ToolbarIcon>
           </div>
           <div className="flex items-end justify-between px-1 pb-3 pt-2">
-            <h1 className="font-display text-[30px] font-bold leading-tight">
+            <h1 dir="auto" className="font-display text-[30px] font-bold leading-tight">
               {folderTitle}
             </h1>
             <span className="pb-1 text-[12px] text-notes-muted">{visibleNotes.length} ملاحظات</span>
@@ -250,6 +249,7 @@ export function NotesApp() {
             <Search className="h-4 w-4 shrink-0" />
             <input
               type="search"
+              dir="auto"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="بحث"
@@ -275,11 +275,13 @@ export function NotesApp() {
                   ) : (
                     <Lock className="h-3.5 w-3.5 text-notes-gold" />
                   ))}
-                <span className="truncate">{note.title}</span>
+                <span dir="auto" className="truncate">{note.title}</span>
               </span>
               <span className="mt-1 flex items-baseline gap-2 text-[12px] leading-5">
-                <span className="shrink-0 text-foreground/70">{note.dateLabel}</span>
-                <span className="truncate text-notes-muted">{note.preview}</span>
+                {note.dateLabel && (
+                  <span dir="auto" className="shrink-0 text-foreground/70">{note.dateLabel}</span>
+                )}
+                <span dir="auto" className="truncate text-notes-muted">{note.preview}</span>
               </span>
             </Button>
           ))}
@@ -302,14 +304,14 @@ export function NotesApp() {
   }
 
   return (
-    <div dir="rtl" className="flex h-full w-full flex-col bg-notes-paper pb-7 text-foreground">
-      <header className="flex items-center justify-between px-5 pb-4 pt-[54px]">
+    <div dir="rtl" className="phone-safe-screen flex h-full w-full flex-col bg-notes-paper text-foreground">
+      <header className="flex items-center justify-between px-5 pb-4 pt-2">
         <h1 className="font-display text-[32px] font-bold">المجلدات</h1>
         <span className="self-start pt-2 text-[15px] text-notes-gold">تعديل</span>
       </header>
 
       <main className="no-scrollbar flex-1 overflow-y-auto">
-        <h2 className="px-5 pb-2 font-display text-[14px] font-semibold text-notes-muted">iCloud</h2>
+        <h2 dir="auto" className="px-5 pb-2 font-display text-[14px] font-semibold text-notes-muted">iCloud</h2>
         <div className="mx-4 overflow-hidden rounded-[10px] bg-notes-surface">
           <Button variant="ios" size="unstyled"
             type="button"
@@ -321,7 +323,7 @@ export function NotesApp() {
             <span className="text-[14px] tabular-nums text-notes-muted">{notes.length}</span>
             <ChevronLeft className="h-4 w-4 text-notes-muted" />
           </Button>
-          {FOLDERS.map((folder) => {
+          {folders.map((folder) => {
             const count = notes.filter((note) => note.folder === folder.id).length;
             return (
               <Button variant="ios" size="unstyled"
@@ -335,7 +337,7 @@ export function NotesApp() {
                 ) : (
                   <Folder className="h-5 w-5 text-notes-gold" fill="currentColor" strokeWidth={1.4} />
                 )}
-                <span className="flex-1 text-[16px] font-medium">{folder.label}</span>
+                <span dir="auto" className="flex-1 text-[16px] font-medium">{folder.label}</span>
                 <span className="text-[14px] tabular-nums text-notes-muted">{count}</span>
                 <ChevronLeft className="h-4 w-4 text-notes-muted" />
               </Button>

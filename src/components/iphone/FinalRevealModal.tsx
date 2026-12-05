@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FINAL_NOTE } from "@/data/sarabData";
+import { FINAL_NOTE } from "@/data/serbData";
 
 interface FinalRevealModalProps {
   open: boolean;
@@ -8,7 +8,7 @@ interface FinalRevealModalProps {
 }
 
 export function FinalRevealModal({ open, onClose }: FinalRevealModalProps) {
-  if (!open) return null;
+  if (!open || !FINAL_NOTE) return null;
 
   return (
     <div
@@ -24,8 +24,8 @@ export function FinalRevealModal({ open, onClose }: FinalRevealModalProps) {
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex min-h-[54px] items-center justify-between border-b border-border px-5">
-          <span className="w-8 text-[12px] text-notes-muted">iCloud</span>
-          <time className="text-[12px] text-notes-muted">{FINAL_NOTE.dateLabel}</time>
+          <span dir="auto" className="w-8 text-[12px] text-notes-muted">iCloud</span>
+          <time dir="auto" className="text-[12px] text-notes-muted">{FINAL_NOTE.dateLabel}</time>
           <Button variant="ios" size="unstyled"
             type="button"
             onClick={onClose}
@@ -37,12 +37,12 @@ export function FinalRevealModal({ open, onClose }: FinalRevealModalProps) {
         </header>
 
         <article className="px-6 py-7 text-right">
-          <h2 className="font-display text-[23px] font-semibold leading-[1.55]">
+          <h2 dir="auto" className="font-display text-[23px] font-semibold leading-[1.55]">
             {FINAL_NOTE.title}
           </h2>
           <div className="mt-5 space-y-4">
             {FINAL_NOTE.paragraphs?.map((paragraph) => (
-              <p key={paragraph} className="text-[15px] leading-8 text-foreground/90">
+              <p key={paragraph} dir="auto" className="text-[15px] leading-8 text-foreground/90">
                 {paragraph}
               </p>
             ))}

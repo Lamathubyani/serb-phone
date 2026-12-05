@@ -1,20 +1,6 @@
-export type AppId =
-  | "discord"
-  | "whatsapp"
-  | "photos"
-  | "camera"
-  | "notes"
-  | "calendar"
-  | "reminders"
-  | "clock"
-  | "music"
-  | "files"
-  | "settings"
-  | "weather"
-  | "maps"
-  | "mail";
+export type AppId = "whatsapp" | "discord" | "notes" | "photos" | "files";
 
-export type TeamMemberId = "saud" | "lama" | "lamia" | "fadwa" | "muath" | "fasil";
+export type TeamMemberId = string;
 
 export interface TeamMember {
   id: TeamMemberId;
@@ -49,7 +35,7 @@ export interface DiscordMessage {
 export interface DiscordChannel {
   id: string;
   name: string;
-  category: "المجتمع" | "الفريق" | "المختبر";
+  category: string;
   topic: string;
   unread?: number;
   messages: DiscordMessage[];
@@ -79,7 +65,7 @@ export interface WhatsAppChat {
   messages: WhatsAppMessage[];
 }
 
-export type NoteFolder = "سرب" | "دفعة 8" | "أفكار" | "شخصي" | "مقفلة";
+export type NoteFolder = string;
 
 export interface NoteItem {
   id: string;
@@ -94,31 +80,33 @@ export interface NoteItem {
   quote?: string;
 }
 
-export interface CalendarEventItem {
+export interface PhonePhotoItem {
   id: string;
-  day: number;
-  monthLabel: string;
+  url: string;
   title: string;
-  time: string;
-  location: string;
-  tone: "violet" | "cyan" | "coral" | "green" | "amber";
-  notes: string;
+  caption?: string;
+  location?: string;
+  dateLabel?: string;
+  taken_at?: string;
+  width?: number;
+  height?: number;
+  is_cover?: boolean;
 }
 
-export interface ReminderItem {
+export interface VirtualFileItem {
   id: string;
-  title: string;
-  due: string;
-  list: "سرب" | "اليوم";
-  priority?: "high" | "normal";
-  done: boolean;
+  name: string;
+  folder: string;
+  size: string;
+  kind?: "doc" | "image";
+  previewUrl?: string;
+  summary?: string;
 }
 
 export interface PhoneLaunchTarget {
   appId: AppId;
   discordChannelId?: string;
   whatsappChatId?: string;
-  openPhotoManager?: boolean;
 }
 
 export interface BannerNotification {
@@ -129,4 +117,22 @@ export interface BannerNotification {
   body: string;
   timeLabel: string;
   target: PhoneLaunchTarget;
+}
+
+export interface LostPhoneData {
+  lockScreen?: {
+    time?: string;
+    date?: string;
+    title?: string;
+    subtitle?: string;
+  };
+  notifications?: BannerNotification[];
+  whatsappChats?: WhatsAppChat[];
+  discordServerName?: string;
+  discordChannels?: DiscordChannel[];
+  teamMembers?: Record<string, TeamMember>;
+  notes?: NoteItem[];
+  finalNote?: NoteItem | null;
+  photos?: PhonePhotoItem[];
+  files?: VirtualFileItem[];
 }

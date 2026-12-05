@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
-import { APP_META } from "@/data/sarabData";
+import { APP_META } from "@/data/serbData";
 import type { AppId } from "@/types/iphone";
 import { IosAppIcon } from "./IosAppIcon";
-import { SarabWallpaper } from "./SarabWallpaper";
+import { SerbWallpaper } from "./SerbWallpaper";
 
 interface AppSwitcherProps {
   recentApps: AppId[];
@@ -19,12 +19,12 @@ export function AppSwitcher({
 }: AppSwitcherProps) {
   return (
     <div
-      className="relative flex h-full w-full flex-col justify-between overflow-hidden pt-16 pb-8 text-white"
+      className="phone-safe-screen relative flex h-full w-full flex-col justify-between overflow-hidden text-white"
       onClick={onClose}
     >
-      <SarabWallpaper dimmed variant="home" />
+      <SerbWallpaper dimmed variant="home" />
 
-      <div className="relative z-10 flex items-center justify-between px-6">
+      <div className="relative z-10 flex items-center justify-between px-6 pt-3">
         <h2 className="text-[15px] font-semibold text-white/90">التطبيقات المفتوحة</h2>
         <button
           type="button"
@@ -55,7 +55,7 @@ export function AppSwitcher({
                 <div className="flex items-center justify-between px-1">
                   <div className="flex items-center gap-2">
                     <IosAppIcon appId={appId} size="sm" />
-                    <span className="text-[13px] font-semibold">{meta.label}</span>
+                    <span dir="auto" className="text-[13px] font-semibold">{meta.label}</span>
                   </div>
                   <button
                     type="button"
@@ -79,10 +79,7 @@ export function AppSwitcher({
                     <IosAppIcon appId={appId} size="md" />
                   </div>
                   <div>
-                    <p className="text-[16px] font-bold text-white">{meta.previewTitle}</p>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-white/75">
-                      {meta.previewSub}
-                    </p>
+                    <p dir="auto" className="text-[16px] font-bold text-white">{meta.label}</p>
                   </div>
                   <div className="h-1.5 w-16 self-center rounded-full bg-white/30" />
                 </button>

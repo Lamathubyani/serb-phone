@@ -8,12 +8,10 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "../components/ui/sonner";
-import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -40,9 +38,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -80,17 +75,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "SARAB | سرب — استكشف جوال سعود" },
+      { title: "سرب | Serb" },
       {
         name: "description",
-        content:
-          "تجربة تفاعلية داخل جوال سعود، قائد مجتمع سرب للذكاء الاصطناعي — اكتشف القصص والنقاشات والذكريات.",
+        content: "سرب | Serb",
       },
-      { property: "og:title", content: "SARAB | سرب — استكشف جوال سعود" },
+      { property: "og:title", content: "سرب | Serb" },
       {
         property: "og:description",
-        content:
-          "تجربة تفاعلية داخل جوال سعود، قائد مجتمع سرب للذكاء الاصطناعي — اكتشف القصص والنقاشات والذكريات.",
+        content: "سرب | Serb",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -125,23 +118,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const router = useRouter();
-
-  useEffect(() => {
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") {
-        queryClient.invalidateQueries({ queryKey: ["sarab-photos"] });
-        queryClient.invalidateQueries({ queryKey: ["sarab-admin-status"] });
-      } else {
-        queryClient.setQueryData(["sarab-admin-status"], { isAdmin: false, email: null });
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>

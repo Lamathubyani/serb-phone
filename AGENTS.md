@@ -31,9 +31,7 @@ use the editor.
 
 ## Architecture Decisions
 
-- **iPhone Experience Shell (`src/components/iphone/` + `src/components/apps/`):** Keep the hardware frame, wallpaper, lock/home screens, and 14 app modules separate from story data (`src/data/sarabData.ts`) so each simulated app stays modular and easy to evolve independently.
-- **Private Storage + Signed URL Read Function (`src/lib/sarab-gallery.functions.ts`):** Serve public SARAB gallery rows via a TanStack Start `createServerFn` that generates short-lived signed URLs for `sarab-gallery` private bucket objects, keeping visitor reads seamless while respecting the workspace's private-bucket security policy.
-- **Role-Gated Gallery Ownership (`public.user_roles`):** Gate gallery uploads, reordering, cover selection, and deletions behind `public.has_role(..., 'admin')` in both table and storage RLS policies, with verified-email owner assignment via an `auth.users` trigger.
-
-- **Fixed-format device scaling:** Keep the inner chassis non-shrinking and scale it as a single unit inside its measured wrapper, so flex layout never scales the hardware twice.
-- **Phone appearance tokens:** Keep wallpaper, hardware, glass, widget, and illustrated app-icon colors in the global semantic theme, so the simulated screens stay visually consistent.
+- **Static Local Data Source (`src/data/lost-phone-data.json` + `src/data/serbData.ts`):** Load all phone content exclusively from local JSON with empty-state defaults and no backend, auth, analytics, or external CDNs.
+- **iPhone Experience Shell (`src/components/iphone/` + `src/components/apps/`):** Keep the hardware frame, wallpaper, lock/home screens, and 5 app modules (WhatsApp, Discord, Notes, Photos, Files) separate from data so each simulated app stays modular.
+- **Responsive Mobile Full-Screen vs Desktop Frame:** Render full-screen without device frame, dynamic island, or side buttons below 600px while respecting safe-area insets; keep the fixed-format scaled chassis on desktop only.
+- **Phone appearance tokens:** Keep wallpaper, hardware, glass, widget, and illustrated app-icon colors in the global semantic theme (`src/styles.css`), so the simulated screens stay visually consistent.

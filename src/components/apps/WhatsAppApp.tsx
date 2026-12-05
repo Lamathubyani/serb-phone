@@ -11,7 +11,7 @@ import {
   SendHorizontal,
   Video,
 } from "lucide-react";
-import { WHATSAPP_CHATS } from "@/data/sarabData";
+import { WHATSAPP_CHATS } from "@/data/serbData";
 import type { WhatsAppChat, WhatsAppMessage } from "@/types/iphone";
 
 interface WhatsAppAppProps {
@@ -52,13 +52,13 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
       id: `wa-${Date.now()}`,
       sender: "saud",
       text: draft.trim(),
-      timestamp: "الآن",
+      timestamp: "",
       read: true,
     };
     setChats((prev) =>
       prev.map((c) =>
         c.id === activeChat.id
-          ? { ...c, unread: 0, lastTime: "الآن", messages: [...c.messages, msg] }
+          ? { ...c, unread: 0, messages: [...c.messages, msg] }
           : c
       )
     );
@@ -67,7 +67,7 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
 
   if (activeChat) {
     return (
-      <div className="flex h-full w-full flex-col bg-whatsapp-bg pt-12 pb-6 text-white">
+      <div className="phone-safe-screen flex h-full w-full flex-col bg-whatsapp-bg text-white">
         {/* Chat Header */}
         <div className="flex items-center justify-between border-b border-white/8 bg-[#1B242B] px-3 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
@@ -85,8 +85,10 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
               {activeChat.avatarText}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[14px] font-bold leading-tight">{activeChat.name}</p>
-              <p className="truncate text-[10.5px] text-white/60">{activeChat.subtitle}</p>
+              <p dir="auto" className="truncate text-[14px] font-bold leading-tight">{activeChat.name}</p>
+              {activeChat.subtitle && (
+                <p dir="auto" className="truncate text-[10.5px] text-white/60">{activeChat.subtitle}</p>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-2.5 text-ios-blue">
@@ -97,10 +99,6 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
 
         {/* Messages Canvas */}
         <div className="no-scrollbar flex-1 space-y-2.5 overflow-y-auto px-3 py-3">
-          <div className="mx-auto w-fit rounded-lg bg-white/8 px-3 py-1 text-[10.5px] text-white/65">
-            اليوم
-          </div>
-
           {activeChat.messages.map((msg) => {
             const isSaud = msg.sender === "saud";
             return (
@@ -116,7 +114,7 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
                   }`}
                 >
                   {msg.senderName && (
-                    <p className={`mb-0.5 text-[11px] font-bold ${msg.senderColor ?? "text-sarab-cyan"}`}>
+                    <p dir="auto" className={`mb-0.5 text-[11px] font-bold ${msg.senderColor ?? "text-serb-cyan"}`}>
                       {msg.senderName}
                     </p>
                   )}
@@ -150,23 +148,25 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
                             />
                           ))}
                         </div>
-                        <span className="font-display text-[10px] text-white/70 tabular-nums">
+                        <span dir="auto" className="font-display text-[10px] text-white/70 tabular-nums">
                           {msg.voiceDuration} · {msg.text}
                         </span>
                       </div>
                     </div>
                   ) : (
-                    <p className="text-[13px] leading-[1.55]">{msg.text}</p>
+                    <p dir="auto" className="text-[13px] leading-[1.55]">{msg.text}</p>
                   )}
 
-                  <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-white/60">
-                    <span>{msg.timestamp}</span>
-                    {isSaud && (
-                      <CheckCheck
-                        className={`h-3.5 w-3.5 ${msg.read ? "text-[#53BDEB]" : "text-white/50"}`}
-                      />
-                    )}
-                  </div>
+                  {(msg.timestamp || isSaud) && (
+                    <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-white/60">
+                      {msg.timestamp && <span dir="auto">{msg.timestamp}</span>}
+                      {isSaud && (
+                        <CheckCheck
+                          className={`h-3.5 w-3.5 ${msg.read ? "text-[#53BDEB]" : "text-white/50"}`}
+                        />
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -181,6 +181,7 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
         >
           <input
             type="text"
+            dir="auto"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="رسالة..."
@@ -206,11 +207,11 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
 
   // Chats List View
   return (
-    <div className="flex h-full w-full flex-col bg-[#0F171C] pt-12 pb-6 text-white">
+    <div className="phone-safe-screen flex h-full w-full flex-col bg-[#0F171C] text-white">
       <div className="px-4 pt-2 pb-2.5">
         <div className="flex items-center justify-between">
           <h1 className="text-[24px] font-bold">الدردشات</h1>
-          <span className="rounded-full bg-whatsapp-green/20 px-2.5 py-0.5 text-[11px] font-semibold text-whatsapp-green">
+          <span dir="auto" className="rounded-full bg-whatsapp-green/20 px-2.5 py-0.5 text-[11px] font-semibold text-whatsapp-green">
             WhatsApp
           </span>
         </div>
@@ -220,6 +221,7 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
           <Search className="h-4 w-4 text-white/45" />
           <input
             type="text"
+            dir="auto"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="بحث في المحادثات..."
@@ -250,17 +252,20 @@ export function WhatsAppApp({ initialChatId }: WhatsAppAppProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-[14.5px] font-bold text-white">{chat.name}</span>
-                  <span
-                    className={`shrink-0 text-[11px] ${
-                      chat.unread > 0 ? "font-semibold text-whatsapp-green" : "text-white/45"
-                    }`}
-                  >
-                    {chat.lastTime}
-                  </span>
+                  <span dir="auto" className="truncate text-[14.5px] font-bold text-white">{chat.name}</span>
+                  {chat.lastTime && (
+                    <span
+                      dir="auto"
+                      className={`shrink-0 text-[11px] ${
+                        chat.unread > 0 ? "font-semibold text-whatsapp-green" : "text-white/45"
+                      }`}
+                    >
+                      {chat.lastTime}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-0.5 flex items-center justify-between gap-2">
-                  <p className="truncate text-[12.5px] text-white/65">
+                  <p dir="auto" className="truncate text-[12.5px] text-white/65">
                     {lastMsg?.sender === "saud" ? "أنت: " : lastMsg?.senderName ? `${lastMsg.senderName}: ` : ""}
                     {lastMsg?.text ?? ""}
                   </p>

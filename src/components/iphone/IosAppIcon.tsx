@@ -82,22 +82,6 @@ function renderGlyph(appId: AppId) {
         </div>
       );
 
-    case "camera":
-      return (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-icon-silver to-icon-metal">
-          <svg viewBox="0 0 64 64" className="h-[74%] w-[74%]" aria-hidden="true">
-            <path
-              d="M12 21h9l3.5-5h15L43 21h9a4 4 0 0 1 4 4v23a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V25a4 4 0 0 1 4-4z"
-              fill="var(--icon-charcoal)"
-            />
-            <circle cx="32" cy="36" r="10.5" fill="var(--icon-graphite)" stroke="var(--icon-silver)" strokeWidth="2.5" />
-            <circle cx="32" cy="36" r="6" fill="var(--icon-lens)" />
-            <circle cx="29.5" cy="33.5" r="2" fill="var(--icon-sky)" opacity="0.7" />
-            <circle cx="46" cy="27" r="2.2" fill="var(--petal-yellow)" />
-          </svg>
-        </div>
-      );
-
     case "notes":
       return (
         <div className="flex h-full w-full flex-col bg-icon-notes-paper">
@@ -110,111 +94,12 @@ function renderGlyph(appId: AppId) {
         </div>
       );
 
-    case "calendar":
-      return (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-icon-paper text-icon-ink">
-          <span className="text-[8.5px] font-bold text-icon-alert leading-none">
-            السبت
-          </span>
-          <span className="font-display text-[26px] font-light leading-none text-icon-ink mt-0.5 tabular-nums">
-            ٥
-          </span>
-        </div>
-      );
-
-    case "reminders":
-      return (
-        <div className="flex h-full w-full flex-col justify-center gap-[5px] bg-icon-paper px-2.5">
-          {[
-            { dot: "bg-icon-link" },
-            { dot: "bg-icon-alert" },
-            { dot: "bg-icon-orange" },
-          ].map((row, idx) => (
-            <div key={idx} className="flex items-center gap-1.5">
-              <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${row.dot}`} />
-              <span className="h-[2.5px] flex-1 rounded-full bg-icon-rule" />
-            </div>
-          ))}
-        </div>
-      );
-
-    case "clock":
-      return (
-        <div className="flex h-full w-full items-center justify-center bg-icon-charcoal">
-          <svg viewBox="0 0 64 64" className="h-[84%] w-[84%]" aria-hidden="true">
-            <circle cx="32" cy="32" r="27" fill="var(--icon-paper)" />
-            <line x1="32" y1="32" x2="32" y2="15" stroke="var(--icon-ink)" strokeWidth="3" strokeLinecap="round" />
-            <line x1="32" y1="32" x2="44" y2="38" stroke="var(--icon-ink)" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="32" y1="32" x2="21" y2="41" stroke="var(--icon-orange)" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx="32" cy="32" r="2.6" fill="var(--icon-orange)" />
-          </svg>
-        </div>
-      );
-
-    case "music":
-      return (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-icon-music-top to-icon-music-base">
-          <svg viewBox="0 0 24 24" className="h-[58%] w-[58%] fill-icon-paper" aria-hidden="true">
-            <path d="M19 3v12.55A3.5 3.5 0 1 1 17 12.4V7.3l-8 1.6v7.65A3.5 3.5 0 1 1 7 13.4V6.2c0-.48.34-.9.82-.98l10-2A1 1 0 0 1 19 4.2V3z" />
-          </svg>
-        </div>
-      );
-
     case "files":
       return (
         <div className="flex h-full w-full items-center justify-center bg-icon-paper">
           <svg viewBox="0 0 64 64" className="h-[74%] w-[74%]" aria-hidden="true">
             <path d="M10 18a5 5 0 0 1 5-5h11l5 5h18a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V18z" fill="var(--icon-folder)" />
             <rect x="10" y="23" width="44" height="29" rx="5" fill="var(--icon-sky)" />
-          </svg>
-        </div>
-      );
-
-    case "settings":
-      return (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-icon-rule to-icon-steel">
-          <svg viewBox="0 0 64 64" className="h-[76%] w-[76%]" aria-hidden="true">
-            <circle cx="32" cy="32" r="21" fill="none" stroke="var(--icon-gear)" strokeWidth="6" strokeDasharray="6 4" />
-            <circle cx="32" cy="32" r="14" fill="var(--icon-gear-inner)" stroke="var(--icon-silver)" strokeWidth="2.5" />
-            <circle cx="32" cy="32" r="6" fill="var(--icon-metal)" />
-          </svg>
-        </div>
-      );
-
-    case "weather":
-      return (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-icon-weather-top via-icon-weather-mid to-icon-weather-base">
-          <svg viewBox="0 0 64 64" className="h-[76%] w-[76%]" aria-hidden="true">
-            <circle cx="40" cy="23" r="10.5" fill="var(--petal-yellow)" />
-            <path
-              d="M19 46h25a9 9 0 0 0 1.4-17.9A12 12 0 0 0 22 25.5a9.5 9.5 0 0 0-3 20.5z"
-              fill="var(--icon-paper)"
-              opacity="0.95"
-            />
-          </svg>
-        </div>
-      );
-
-    case "maps":
-      return (
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-icon-map-paper">
-          <div className="absolute inset-0 icon-map-background" />
-          <div className="absolute inset-y-0 left-[44%] w-2.5 bg-icon-paper" />
-          <div className="absolute inset-x-0 top-[46%] h-2.5 bg-icon-paper" />
-          <div className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-petal-blue shadow-md ring-2 ring-foreground">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-icon-paper" aria-hidden="true">
-              <path d="M12 3l7 16-7-3.5L5 19 12 3z" />
-            </svg>
-          </div>
-        </div>
-      );
-
-    case "mail":
-      return (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-icon-mail-top to-icon-mail-base">
-          <svg viewBox="0 0 64 64" className="h-[68%] w-[68%]" aria-hidden="true">
-            <rect x="8" y="16" width="48" height="32" rx="4" fill="var(--icon-paper)" />
-            <path d="M10 18l22 17 22-17" fill="none" stroke="var(--icon-mail-base)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
       );
