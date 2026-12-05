@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { BannerNotification } from "@/types/iphone";
 import { IosAppIcon } from "./IosAppIcon";
 
@@ -8,20 +9,18 @@ interface NotificationBannerProps {
   onDismiss: () => void;
 }
 
-export function NotificationBanner({
-  notification,
-  onTap,
-  onDismiss,
-}: NotificationBannerProps) {
+export function NotificationBanner({ notification, onTap, onDismiss }: NotificationBannerProps) {
   if (!notification) return null;
 
   return (
     <div
-      className="animate-ios-notif pointer-events-auto absolute inset-x-3 z-40"
-      style={{ top: "calc(var(--phone-top-inset) + 4px)" }}
+      className="file-notification-position animate-ios-notif pointer-events-auto absolute inset-x-3 z-40"
+      data-testid="file-notification"
     >
-      <div className="flex items-center gap-2.5 rounded-[22px] border border-white/18 bg-[oklch(0.16_0.022_276_/_92%)] p-2.5 shadow-[0_18px_40px_rgba(0,0,0,0.72)] backdrop-blur-2xl">
-        <button
+      <div className="lock-notification flex items-center gap-2.5 rounded-[22px] p-2.5 backdrop-blur-2xl">
+        <Button
+          variant="ios"
+          size="unstyled"
           type="button"
           onClick={() => onTap(notification)}
           className="flex min-w-0 flex-1 items-center gap-2.5 text-right"
@@ -29,28 +28,43 @@ export function NotificationBanner({
           <IosAppIcon appId={notification.appId} size="sm" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <span dir="auto" className="truncate text-[12.5px] font-bold text-white">
-                {notification.appLabel} — {notification.title}
-              </span>
+              {notification.appLabel && (
+                <span dir="auto" className="text-[12.5px] font-bold text-foreground">
+                  {notification.appLabel}
+                </span>
+              )}
+              {notification.title && (
+                <span
+                  dir="auto"
+                  className="whitespace-pre-wrap text-[12.5px] font-bold text-foreground"
+                >
+                  {notification.title}
+                </span>
+              )}
               {notification.timeLabel && (
-                <span dir="auto" className="shrink-0 text-[10.5px] text-white/60">
+                <span dir="auto" className="shrink-0 text-[10.5px] text-muted-foreground">
                   {notification.timeLabel}
                 </span>
               )}
             </div>
-            <p dir="auto" className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-white/90">
+            <p
+              dir="auto"
+              className="mt-0.5 whitespace-pre-wrap break-words text-[11.5px] leading-snug text-foreground"
+            >
               {notification.body}
             </p>
           </div>
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ios"
+          size="unstyled"
           type="button"
           aria-label="إغلاق الإشعار"
           onClick={onDismiss}
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/70 transition hover:bg-white/20 hover:text-white"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground transition hover:bg-foreground/20 hover:text-foreground"
         >
           <X className="h-3.5 w-3.5" />
-        </button>
+        </Button>
       </div>
     </div>
   );

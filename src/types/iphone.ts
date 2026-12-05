@@ -161,6 +161,7 @@ export interface PhoneLaunchTarget {
   appId: AppId;
   discordChannelId?: string;
   whatsappChatId?: string;
+  whatsappPinned?: boolean;
   photoIndex?: number;
   noteTitle?: string;
 }

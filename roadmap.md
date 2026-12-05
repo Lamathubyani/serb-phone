@@ -33,3 +33,8 @@
 - [x] Wire Notes and Photos apps to `src/data/lost-phone-data.json` with byte-for-byte text and no internal metadata
 - [x] Map Faisal's Tuwaiqthon prize + Patent post as consecutive tiles for `PHOTO_2` and Saud's Latency talk for `PHOTO_3`; remove unused talk image; skip missing `PHOTO_1` and `PHOTO_4`
 - [ ] Upload `PHOTO_1` and `PHOTO_4` images once provided by the user
+
+## Locked Files flow
+- [x] Build data-exact locked file, keypad, reveal, and persistent opening
+- [x] Connect pinned WhatsApp hint, Discord destination, app tracking, notification targets, and reset
+- [x] Verify all flows, existing tests, and unchanged populated JSON

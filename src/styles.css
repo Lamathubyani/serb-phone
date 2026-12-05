@@ -516,3 +516,13 @@
   padding-left: var(--phone-left-inset);
   padding-right: var(--phone-right-inset);
 }
+
+@keyframes file-code-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+.file-code-shake { animation: file-code-shake 400ms ease-in-out; }
+@keyframes file-line-fade { from { opacity: 0; } to { opacity: 1; } }
+.file-reveal-line { animation: file-line-fade 300ms ease-out both; }
+.file-notification-position { top: calc(var(--phone-top-inset) + 4px); }

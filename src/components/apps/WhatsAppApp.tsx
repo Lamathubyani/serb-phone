@@ -21,6 +21,7 @@ import { WhatsAppMembersView } from "./WhatsAppMembersView";
 
 interface WhatsAppAppProps {
   initialChatId?: string | undefined;
+  initialPinned?: boolean;
   data?: ParsedWhatsAppData;
   owner?: string;
 }
@@ -54,6 +55,7 @@ function cloneChats(chats: ParsedWhatsAppChat[]): ParsedWhatsAppChat[] {
 
 export function WhatsAppApp({
   initialChatId,
+  initialPinned = false,
   data = WHATSAPP_DATA,
   owner = LOCK_OWNER,
 }: WhatsAppAppProps) {
@@ -80,6 +82,17 @@ export function WhatsAppApp({
   }, [initialChatId]);
 
   const activeChat = chats.find((c) => c.id === activeChatId) ?? null;
+
+  useEffect(() => {
+    if (!initialPinned || !activeChat) return;
+    const pinned = activeChat.days.flatMap(day => day.messages).find(message => message.pinned);
+    if (!pinned) return;
+    const timer = setTimeout(() => {
+      messageElements.current.get(pinned.id)?.scrollIntoView?.({ block: "center" });
+      setHighlightedMsgId(pinned.id);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [initialPinned, activeChatId, initialChatId]);
 
   const filteredChats = chats.filter(
     (c) =>

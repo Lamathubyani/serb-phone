@@ -35,3 +35,5 @@ use the editor.
 - **iPhone Experience Shell (`src/components/iphone/` + `src/components/apps/`):** Keep the hardware frame, wallpaper, lock/home screens, and 5 app modules (WhatsApp, Discord, Notes, Photos, Files) separate from data so each simulated app stays modular.
 - **Responsive Mobile Full-Screen vs Desktop Frame:** Render full-screen without device frame, dynamic island, or side buttons below 600px while respecting safe-area insets; keep the fixed-format scaled chassis on desktop only.
 - **Phone appearance tokens:** Keep wallpaper, hardware, glass, widget, and illustrated app-icon colors in the global semantic theme (`src/styles.css`), so the simulated screens stay visually consistent.
+- **Shared phone routing:** Render the same PhoneExperience shell from the index and Discord destination routes so deep links retain phone framing and existing app hooks.
+- **Locked file session:** Parse only public display fields in fileExperience; keep file-open persistence, attempt counting, and notification scheduling independent of app mounts so navigation does not restart them.

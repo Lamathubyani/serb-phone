@@ -165,7 +165,7 @@ export function parseLostPhoneData(raw: unknown): ParsedLostPhoneData {
   const waPinned = rawWa?.["pinned"];
   const chatMap = new Map<string, Record<string, unknown>>();
 
-  const rawChats = rawWa?.["chats"];
+  const rawChats = rawWa?.["chats"] ?? root["chats"];
   if (Array.isArray(rawChats)) {
     for (const entry of rawChats) {
       if (!isRecord(entry)) continue;
@@ -298,7 +298,7 @@ export function parseLostPhoneData(raw: unknown): ParsedLostPhoneData {
   return { lock, home, whatsapp, photos, notes };
 }
 
-const data = rawData as LostPhoneData;
+const data = rawData as unknown as LostPhoneData;
 
 export const PARSED_DATA: ParsedLostPhoneData = parseLostPhoneData(rawData);
 export const LOCK_DATA: ParsedLockData = PARSED_DATA.lock;

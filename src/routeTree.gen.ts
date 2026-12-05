@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DiscordServerChannelRouteImport } from './routes/discord.$server.$channel'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiscordServerChannelRoute = DiscordServerChannelRouteImport.update({
+  id: '/discord/$server/$channel',
+  path: '/discord/$server/$channel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/discord/$server/$channel': typeof DiscordServerChannelRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/discord/$server/$channel': typeof DiscordServerChannelRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/discord/$server/$channel': typeof DiscordServerChannelRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/discord/$server/$channel'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/discord/$server/$channel'
+  id: '__root__' | '/' | '/discord/$server/$channel'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DiscordServerChannelRoute: typeof DiscordServerChannelRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/discord/$server/$channel': {
+      id: '/discord/$server/$channel'
+      path: '/discord/$server/$channel'
+      fullPath: '/discord/$server/$channel'
+      preLoaderRoute: typeof DiscordServerChannelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DiscordServerChannelRoute: DiscordServerChannelRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
