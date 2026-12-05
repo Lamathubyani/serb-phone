@@ -105,6 +105,21 @@ describe("Discord app", () => {
     expect(execCommand).toHaveBeenCalledWith("copy");
     expect(screen.getByTestId("discord-copy-check")).toBeInTheDocument();
     expect(copyBtn.textContent).toBe("");
+
+    // Falls back to opening copyInvite.url in a new tab when both clipboard and execCommand fail
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      value: vi.fn().mockReturnValue(false),
+    });
+    await act(async () => {
+      fireEvent.click(copyBtn);
+    });
+    expect(openSpy).toHaveBeenCalledWith(announce.unlocked.copyInvite.url, "_blank", "noopener");
+    expect(copyBtn.textContent).toBe(announce.unlocked.copyInvite.label);
   });
 
   it("renders every serb and holberton channel name exactly and respects badges and routes", () => {

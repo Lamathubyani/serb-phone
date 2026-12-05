@@ -4,9 +4,9 @@ const RIYADH_TZ = "Asia/Riyadh";
 
 const timeFormatter = new Intl.DateTimeFormat("ar-SA-u-nu-arab", {
   timeZone: RIYADH_TZ,
-  hour: "2-digit",
+  hour: "numeric",
   minute: "2-digit",
-  hour12: false,
+  hourCycle: "h12",
 });
 
 const gregorianFormatter = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab", {
@@ -30,8 +30,11 @@ export interface RiyadhClockDisplay {
 }
 
 export function formatRiyadhClock(date: Date): RiyadhClockDisplay {
+  const parts = timeFormatter.formatToParts(date);
+  const hour = parts.find((p) => p.type === "hour")?.value ?? "";
+  const minute = parts.find((p) => p.type === "minute")?.value ?? "";
   return {
-    timeStr: timeFormatter.format(date),
+    timeStr: `${hour}:${minute}`,
     gregorianDate: gregorianFormatter.format(date),
     hijriDate: hijriFormatter.format(date),
   };

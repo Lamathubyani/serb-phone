@@ -101,6 +101,8 @@ export function parseLockedFile(raw: unknown): LockedFile | null {
 export const LOCKED_FILE = parseLockedFile(rawData);
 
 // These helpers are called only from effects and event handlers, never during SSR.
+const openedAppsMemory = new Set<AppId>();
+
 export function isFileOpened(): boolean {
   try {
     return typeof window !== "undefined" && localStorage.getItem("serb.fileOpened") === "1";
@@ -111,17 +113,18 @@ export function isFileOpened(): boolean {
 export function getOpenedApps(): AppId[] {
   try {
     const value: unknown = JSON.parse(sessionStorage.getItem("serb.openedApps") ?? "[]");
-    return Array.isArray(value) ? value.filter(app) : [];
+    if (Array.isArray(value)) return Array.from(new Set([...openedAppsMemory, ...value.filter(app)]));
   } catch {
-    return [];
+    /* Fall back to in-memory tracking. */
   }
+  return Array.from(openedAppsMemory);
 }
 export function trackOpenedApp(id: AppId): void {
+  openedAppsMemory.add(id);
   try {
-    sessionStorage.setItem(
-      "serb.openedApps",
-      JSON.stringify([...new Set([...getOpenedApps(), id])]),
-    );
+    const value: unknown = JSON.parse(sessionStorage.getItem("serb.openedApps") ?? "[]");
+    const stored = Array.isArray(value) ? value.filter(app) : [];
+    sessionStorage.setItem("serb.openedApps", JSON.stringify([...new Set([...stored, id])]));
   } catch {
     /* Storage can be unavailable in private browsing. */
   }
@@ -189,11 +192,20 @@ export function markFileOpened(file: LockedFile) {
 export function resetFileExperience() {
   try {
     localStorage.removeItem("serb.fileOpened");
+  } catch {
+    /* No localStorage to reset. */
+  }
+  try {
     sessionStorage.removeItem("serb.openedApps");
+  } catch {
+    /* No sessionStorage to reset. */
+  }
+  try {
     sessionStorage.removeItem("serb.fileWrongAttempts");
   } catch {
-    /* No storage to reset. */
+    /* No sessionStorage to reset. */
   }
+  openedAppsMemory.clear();
   wrongAttempts = 0;
   scheduled = false;
   clearTimeout(showTimer);

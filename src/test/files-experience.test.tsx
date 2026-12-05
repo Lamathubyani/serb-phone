@@ -166,4 +166,24 @@ describe("Locked Files flow", () => {
     render(<FilesApp file={null} />);
     expect(screen.queryByTestId("locked-file-item")).not.toBeInTheDocument();
   });
+  it("keeps working when localStorage and sessionStorage throw", () => {
+    const block = () => {
+      throw new DOMException("Blocked", "SecurityError");
+    };
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(block);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(block);
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(block);
+
+    expect(isFileOpened()).toBe(false);
+    trackOpenedApp("whatsapp");
+    expect(getOpenedApps()).toEqual(["whatsapp"]);
+
+    const view = render(<FilesApp />);
+    open();
+    code("0041");
+    advance(1100);
+    expect(screen.getByTestId("file-reveal")).toBeInTheDocument();
+    expect(isFileOpened()).toBe(false);
+    view.unmount();
+  });
 });

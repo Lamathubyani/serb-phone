@@ -106,6 +106,7 @@ export function PhotosApp({ photos = PHOTOS_DATA, initialPhotoIndex, ref }: Phot
                   src={photo.url}
                   alt=""
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
                 />
               </button>
@@ -152,6 +153,8 @@ export function PhotosApp({ photos = PHOTOS_DATA, initialPhotoIndex, ref }: Phot
               data-photo-file={activePhoto.file}
               src={activePhoto.url}
               alt=""
+              loading="lazy"
+              decoding="async"
               draggable={false}
               className="max-h-full max-w-full object-contain"
             />

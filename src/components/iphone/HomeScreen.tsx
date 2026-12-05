@@ -8,12 +8,12 @@ const DOCK_CANDIDATES: readonly AppId[] = ["whatsapp", "discord", "notes", "phot
 
 interface HomeScreenProps {
   onOpenApp: (target: PhoneLaunchTarget) => void;
-  visitedApps: AppId[];
+  visitedApps?: AppId[];
   onOpenReveal: () => void;
   homeData?: ParsedHomeData;
 }
 
-export function HomeScreen({ onOpenApp, visitedApps, homeData = HOME_DATA }: HomeScreenProps) {
+export function HomeScreen({ onOpenApp, homeData = HOME_DATA }: HomeScreenProps) {
   const activeApps = homeData.activeApps;
   const dockApps = DOCK_CANDIDATES.filter((appId) => activeApps.includes(appId));
 
@@ -72,7 +72,6 @@ export function HomeScreen({ onOpenApp, visitedApps, homeData = HOME_DATA }: Hom
             </Button>
           ))}
         </div>
-        <span className="sr-only">{visitedApps.length} / {activeApps.length}</span>
       </div>
       {dockApps.length > 0 && (
         <div className="relative z-10 mx-3 shrink-0">

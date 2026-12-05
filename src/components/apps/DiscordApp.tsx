@@ -58,7 +58,10 @@ export function DiscordApp({
 
   const handleCopyInvite = async (url: string) => {
     const ok = await copyTextToClipboard(url);
-    if (!ok) return;
+    if (!ok) {
+      window.open(url, "_blank", "noopener");
+      return;
+    }
     clearTimeout(copyTimer.current);
     setCopied(true);
     copyTimer.current = setTimeout(() => setCopied(false), 2000);

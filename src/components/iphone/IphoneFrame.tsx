@@ -116,7 +116,11 @@ export function IphoneFrame({
       aria-label="اسحب للأعلى للعودة للشاشة الرئيسية"
       title="اسحب للأعلى للخروج · اضغط مرتين لمبدل التطبيقات"
       className="absolute inset-x-0 bottom-0 z-50 flex cursor-grab touch-none items-end justify-center pt-2 active:cursor-grabbing"
-      style={{ paddingBottom: "max(8px, env(safe-area-inset-bottom, 0px))" }}
+      style={{
+        paddingBottom: "max(8px, env(safe-area-inset-bottom, 0px))",
+        paddingLeft: "env(safe-area-inset-left, 0px)",
+        paddingRight: "env(safe-area-inset-right, 0px)",
+      }}
     >
       <div className="h-[5px] w-[134px] rounded-full bg-foreground/85 shadow-sm transition-all hover:bg-foreground" />
     </div>
@@ -183,6 +187,11 @@ export function IphoneFrame({
             {/* Status bar */}
             <div
               className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-[52px] items-center justify-between px-7 pt-2.5 text-[14px] font-semibold text-foreground"
+              style={{
+                paddingTop: "max(10px, env(safe-area-inset-top, 0px))",
+                paddingLeft: "max(28px, env(safe-area-inset-left, 0px))",
+                paddingRight: "max(28px, env(safe-area-inset-right, 0px))",
+              }}
             >
               <div className="flex items-center gap-1.5">
                 <BatteryFull className="h-4.5 w-4.5" />
