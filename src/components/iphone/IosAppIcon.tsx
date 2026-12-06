@@ -34,9 +34,10 @@ export function IosAppIcon({ appId, size = "md", badge, dotBadge }: IosAppIconPr
       ) : dotBadge ? (
         <span
           data-testid={`badge-dot-${appId}`}
-          aria-hidden="true"
-          className="absolute -top-1 -left-1 h-3.5 w-3.5 rounded-full bg-ios-red shadow-md ring-2 ring-hardware/45"
-        />
+          className="font-display absolute -top-1.5 -left-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-ios-red px-1 text-[11px] font-bold text-foreground shadow-md ring-1 ring-hardware/20 tabular-nums"
+        >
+          1
+        </span>
       ) : null}
     </div>
   );
