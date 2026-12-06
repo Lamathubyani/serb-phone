@@ -21,7 +21,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { LOCK_OWNER, WHATSAPP_DATA } from "@/data/serbData";
 import { sortWhatsAppChats } from "@/lib/whatsappOrder";
-import { arabicDigits, formatMessageTime } from "@/lib/messageTime";
+import { arabicDigits, formatMessageTime, formatMessageTime24 } from "@/lib/messageTime";
+import { LOCKED_FILE } from "@/lib/fileExperience";
 import { unreadCount } from "@/lib/unread";
 import {
   INCOMING_CALL,
@@ -359,7 +360,9 @@ export function WhatsAppApp({
                             <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-foreground/55">
                               {message.t && (
                                 <time dir="auto" data-testid="whatsapp-message-time">
-                                  {formatMessageTime(message.t)}
+                                  {message.pinned && activeChat.id === LOCKED_FILE?.hint.chat
+                                    ? formatMessageTime24(message.t)
+                                    : formatMessageTime(message.t)}
                                 </time>
                               )}
                               {outgoing && (
