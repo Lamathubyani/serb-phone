@@ -78,7 +78,7 @@ describe("Notes and Photos JSON rendering fidelity", () => {
     expect(screen.getByTestId("note-detail-body").textContent).toBe(expectedBody);
   });
 
-  it("maps PHOTO_2 (two consecutive Faisal tiles, prize first) and PHOTO_3 (Saud), skips PHOTO_1 and PHOTO_4, hides caption_for_designers, supports swipe and openPhoto(index)", () => {
+  it("maps PHOTO_2 (two consecutive Faisal tiles, prize first) and PHOTO_3 (Saud), maps PHOTO_1 (two meeting tiles) and PHOTO_5, skips PHOTO_4, hides caption_for_designers, supports swipe and openPhoto(index)", () => {
     const fixture = {
       photos: [
         {
@@ -90,6 +90,7 @@ describe("Notes and Photos JSON rendering fidelity", () => {
         { file: "PHOTO_2", caption_for_designers: "INTERNAL_CAPTION_2" },
         { file: "PHOTO_3", caption_for_designers: "INTERNAL_CAPTION_3" },
         { file: "PHOTO_4", caption_for_designers: "INTERNAL_CAPTION_4" },
+        { file: "PHOTO_5", caption_for_designers: "INTERNAL_CAPTION_5" },
       ],
     };
 
@@ -99,16 +100,22 @@ describe("Notes and Photos JSON rendering fidelity", () => {
 
     // PHOTO_1 and PHOTO_4 skipped; PHOTO_2 expands to 2 consecutive tiles (prize first), followed by PHOTO_3
     const tiles = screen.getAllByTestId(/^photo-tile-/);
-    expect(tiles).toHaveLength(3);
+    expect(tiles).toHaveLength(6);
     expect(tiles.map((t) => t.getAttribute("data-photo-file"))).toEqual([
+      "PHOTO_1",
+      "PHOTO_1",
       "PHOTO_2",
       "PHOTO_2",
       "PHOTO_3",
+      "PHOTO_5",
     ]);
     expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual([
+      PHOTO_ASSET_MAP["PHOTO_1"]?.[0],
+      PHOTO_ASSET_MAP["PHOTO_1"]?.[1],
       PHOTO_ASSET_MAP["PHOTO_2"]?.[0],
       PHOTO_ASSET_MAP["PHOTO_2"]?.[1],
       PHOTO_ASSET_MAP["PHOTO_3"]?.[0],
+      PHOTO_ASSET_MAP["PHOTO_5"]?.[0],
     ]);
     expect(document.body.textContent).not.toContain("INTERNAL_CAPTION");
     expect(document.body.textContent).not.toContain("Riyadh");
@@ -116,7 +123,7 @@ describe("Notes and Photos JSON rendering fidelity", () => {
 
     // Expose openPhoto(0) -> opens full-screen viewer at first PHOTO_2 tile (Tuwaiqthon prize)
     act(() => {
-      photosRef.current?.openPhoto(0);
+      photosRef.current?.openPhoto(2);
     });
     expect(screen.getByTestId("photo-viewer")).toBeInTheDocument();
     expect(screen.getByTestId("photo-viewer-img").getAttribute("src")).toBe(

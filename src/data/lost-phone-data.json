@@ -3,8 +3,14 @@
     "version": "1.0",
     "built": "2026-12-05",
     "story_now": "2026-12-06 (الأحد)",
-    "sources": ["lost-phone-script.md v3", "lost-phone-story-material.md", "lost-phone-decisions.md"],
-    "placeholders": ["PHOTO_1..PHOTO_4 (الصور تترفع في Lovable)"],
+    "sources": [
+      "lost-phone-script.md v3",
+      "lost-phone-story-material.md",
+      "lost-phone-decisions.md"
+    ],
+    "placeholders": [
+      "PHOTO_1..PHOTO_4 (الصور تترفع في Lovable)"
+    ],
     "schema_changes": [
       "files[0].reveal.cta انشال: الملف بدون أزرار (11.2/7)، وسطر التسجيل رابط داخلي (link)",
       "انضاف: lock.wallpaper، وwhatsapp.status، وmembers.role، وfiles[0].afterOpen، وwidget، وdiscord",
@@ -81,7 +87,10 @@
     "stackSameChat": true
   },
   "filesList": {
-    "order": ["Stratum", "لا تفتح"],
+    "order": [
+      "Stratum",
+      "لا تفتح"
+    ],
     "folders": [
       {
         "name": "Stratum",
@@ -92,7 +101,13 @@
     ]
   },
   "home": {
-    "activeApps": ["whatsapp", "notes", "photos", "files", "discord"],
+    "activeApps": [
+      "whatsapp",
+      "notes",
+      "photos",
+      "files",
+      "discord"
+    ],
     "decorativeApps": "non-clickable, chosen in design",
     "badge": "files",
     "widget": "files[0].widget",
@@ -103,7 +118,12 @@
       "text": "ولله كفو ينطح كفو لين ما يبقى من الكفو كففوووووو",
       "src": "§1 سعود / جملته الدايمة"
     },
-    "order": ["group-event8", "mom", "lama", "muath"]
+    "order": [
+      "group-event8",
+      "mom",
+      "lama",
+      "muath"
+    ]
   },
   "chats": [
     {
@@ -357,7 +377,10 @@
       "id": "mom",
       "name": "أمي",
       "type": "private",
-      "members": ["سعود", "أمي"],
+      "members": [
+        "سعود",
+        "أمي"
+      ],
       "days": [
         {
           "label": "",
@@ -420,7 +443,10 @@
       "id": "lama",
       "name": "لمى",
       "type": "private",
-      "members": ["سعود", "لمى"],
+      "members": [
+        "سعود",
+        "لمى"
+      ],
       "days": [
         {
           "label": "27 أكتوبر",
@@ -556,7 +582,10 @@
       "id": "muath",
       "name": "معاذ",
       "type": "private",
-      "members": ["سعود", "معاذ"],
+      "members": [
+        "سعود",
+        "معاذ"
+      ],
       "days": [
         {
           "label": "29 أكتوبر",
@@ -771,6 +800,11 @@
       "file": "PHOTO_4",
       "caption_for_designers": "Graph view (أسماء الملفات مخفية)",
       "src": "§1 سعود / Stratum وأوبسيديان، المرحلة 3"
+    },
+    {
+      "file": "PHOTO_5",
+      "caption_for_designers": "يوم الأكل العالمي على طاولتنا",
+      "src": "§1 اليومي / يوم الأكل العالمي · قرار سعود 12-06 (11.22)"
     }
   ],
   "files": [
@@ -828,7 +862,12 @@
       },
       "afterOpen": {
         "delaySeconds": 2,
-        "priority": ["whatsapp", "discord", "notes", "photos"],
+        "priority": [
+          "whatsapp",
+          "discord",
+          "notes",
+          "photos"
+        ],
         "onlyIfNotOpened": true,
         "notifications": [
           {
@@ -984,7 +1023,11 @@
         "id": "holberton",
         "name": "Holberton School",
         "invite": null,
-        "categories": ["General Infos", "Community", "Campus - 🇸🇦 Saudi Arabia"],
+        "categories": [
+          "General Infos",
+          "Community",
+          "Campus - 🇸🇦 Saudi Arabia"
+        ],
         "channels": [
           {
             "id": "welcome",
