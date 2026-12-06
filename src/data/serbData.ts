@@ -5,6 +5,7 @@ import saudLatencyAsset from "@/assets/saud-latency-talk.webp.asset.json";
 import eveningMeeting1 from "@/assets/photos/evening-first-meeting-1.webp";
 import eveningMeeting2 from "@/assets/photos/evening-first-meeting-2.webp";
 import worldFoodDay from "@/assets/photos/world-food-day.webp";
+import muathSession from "@/assets/photos/muath-community-session.webp";
 import type {
   AppId,
   DiscordChannel,
@@ -32,6 +33,7 @@ export const PHOTO_ASSET_MAP: Record<string, readonly string[]> = {
   PHOTO_3: [saudLatencyAsset.url],
   PHOTO_4: [],
   PHOTO_5: [worldFoodDay],
+  PHOTO_6: [muathSession],
 };
 
 const VALID_APP_IDS: readonly AppId[] = ["whatsapp", "discord", "notes", "photos", "files"];

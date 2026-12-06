@@ -83,10 +83,10 @@ describe("Realism pass 4", () => {
   });
   it("counts and displays only images, skipping absent slots", () => {
     const photos = [...PHOTOS_DATA, { id: "missing", file: "PHOTO_1", url: "", sourceIndex: 0 }];
-    expect(photosWithImages(photos)).toHaveLength(6);
+    expect(photosWithImages(photos)).toHaveLength(7);
     render(<PhotosApp photos={photos} />);
-    expect(screen.getByTestId("photos-count").textContent).toBe("٦ صور");
-    expect(screen.getAllByTestId(/^photo-tile-/)).toHaveLength(6);
+    expect(screen.getByTestId("photos-count").textContent).toBe("٧ صور");
+    expect(screen.getAllByTestId(/^photo-tile-/)).toHaveLength(7);
   });
   it("closes the image viewer with a downward swipe", () => {
     render(<PhotosApp initialPhotoIndex={0} />);
