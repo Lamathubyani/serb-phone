@@ -147,7 +147,7 @@ export function LockScreen({
             <time
               dir="auto"
               data-testid="lock-clock"
-              className="font-display mt-1.5 text-[82px] font-semibold leading-[1.08] tabular-nums"
+              className="lock-clock font-display mt-1.5 text-[82px] font-semibold leading-[1.08] tabular-nums"
             >
               {timeStr}
             </time>
@@ -166,7 +166,7 @@ export function LockScreen({
           )}
         </div>
       </div>
-      <div className="no-scrollbar relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pb-3">
+      <div className="lock-notification-list no-scrollbar relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pb-3">
         <div className="flex flex-col gap-2">
           {groups.map((group, groupIndex) => {
             const top = group[0];

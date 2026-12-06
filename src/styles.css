@@ -880,3 +880,20 @@
   --app-art-shadow: 0 2px 5px oklch(0 0 0 / 16%);
 }
 .ios-icon-artwork { box-shadow: var(--app-art-shadow); }
+
+/* Short screens (iPhone Safari with its address bar, iPhone SE): keep every home row
+   clear of the dock and keep the lock notifications above the wallpaper logo. */
+@media (max-height: 720px) and (max-width: 599px) {
+  .home-page { padding-top: 4px; }
+  .files-medium-widget { min-height: 72px; margin-bottom: 12px; padding: 10px 12px; }
+  .home-icon-grid { row-gap: 14px; }
+  .home-search-pill { display: none; }
+  .home-dock { padding-top: 10px; padding-bottom: 10px; }
+}
+@media (max-height: 820px) and (max-width: 599px) {
+  .lock-clock { font-size: 62px; margin-top: 0; }
+  .lost-mode-card { margin-top: 6px; padding-top: 7px; padding-bottom: 7px; }
+  .lock-notification { min-height: 58px; padding-top: 7px; padding-bottom: 7px; }
+  .lock-logo-gap { height: 13%; }
+  [data-wallpaper="lock"] { background-position: center calc(100% + 4vh); }
+}

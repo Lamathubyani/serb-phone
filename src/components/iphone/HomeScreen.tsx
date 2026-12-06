@@ -97,7 +97,7 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
         <Button
           variant="ios"
           size="unstyled"
-          className="ios-dock decorative-app flex items-center gap-1 rounded-full px-3 py-1 text-[12px]"
+          className="home-search-pill ios-dock decorative-app flex items-center gap-1 rounded-full px-3 py-1 text-[12px]"
           aria-label="بحث"
         >
           <Search className="h-3 w-3" />
@@ -105,7 +105,7 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
         </Button>
       </div>
       <div className="relative z-10 mx-3 shrink-0 pb-1">
-        <div className="ios-dock grid grid-cols-4 place-items-center rounded-[32px] px-3 py-4">
+        <div className="home-dock ios-dock grid grid-cols-4 place-items-center rounded-[32px] px-3 py-4">
           {DECORATIVE_DOCK.map((app) => (
             <Button
               key={app.id}
