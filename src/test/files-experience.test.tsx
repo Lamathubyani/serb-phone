@@ -70,6 +70,21 @@ describe("Locked Files flow", () => {
     expect(screen.getByTestId("file-reveal")).toBeInTheDocument();
     expect(screen.queryByTestId("passcode-dots")).not.toBeInTheDocument();
   });
+  it("Quick Look bar: تم returns to the list and the file reopens without the passcode", () => {
+    render(<FilesApp />);
+    open();
+    code("0041");
+    advance(1100);
+    const before = screen.getAllByTestId("file-reveal-text").map((n) => n.textContent);
+    const bar = screen.getByTestId("file-quicklook-bar");
+    expect(bar.textContent).toContain(file().name);
+    fireEvent.click(screen.getByTestId("file-quicklook-done"));
+    expect(screen.queryByTestId("file-reveal")).not.toBeInTheDocument();
+    open();
+    expect(screen.getByTestId("file-reveal")).toBeInTheDocument();
+    expect(screen.queryByTestId("passcode-dots")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("file-reveal-text").map((n) => n.textContent)).toEqual(before);
+  });
   it("clears first wrong code and opens on second wrong attempt across app mounts", () => {
     const view = render(<FilesApp />);
     open();

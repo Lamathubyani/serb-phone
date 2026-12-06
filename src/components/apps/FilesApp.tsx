@@ -9,6 +9,7 @@ import {
   LockKeyhole,
   MoreHorizontal,
   Search,
+  Share,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -88,7 +89,25 @@ export function FilesApp({
       dir="rtl"
       className="phone-safe-screen flex h-full w-full flex-col bg-ios-surface text-foreground"
     >
-      {screen !== "list" && (
+      {screen === "reveal" && file && (
+        <div
+          data-testid="file-quicklook-bar"
+          className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-border/60 px-4 py-3"
+        >
+          <Button
+            variant="ios"
+            size="unstyled"
+            data-testid="file-quicklook-done"
+            onClick={() => setScreen("list")}
+            className="justify-self-start text-[17px] font-semibold text-ios-blue"
+          >
+            تم
+          </Button>
+          <p className="truncate text-[17px] font-semibold">{file.name}</p>
+          <Share aria-hidden="true" className="h-[22px] w-[22px] justify-self-end text-ios-blue" />
+        </div>
+      )}
+      {screen !== "list" && screen !== "reveal" && (
         <div className="px-4 py-3">
           <Button
             variant="ios"
