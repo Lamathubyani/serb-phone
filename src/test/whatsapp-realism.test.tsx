@@ -46,7 +46,7 @@ describe("WhatsApp realism rules", () => {
   });
   it("opens the event group at 7 unread messages and clears its session badge after the first visit", () => {
     const view = render(<WhatsAppApp initialChatId="group-event8" />);
-    expect(screen.getByTestId("whatsapp-unread-divider").textContent).toBe("7 رسائل غير مقروءة");
+    expect(screen.getByTestId("whatsapp-unread-divider").textContent).toBe("٧ رسائل غير مقروءة");
     expect(JSON.parse(sessionStorage.getItem("serb.readChats") ?? "[]")).toContain("group-event8");
     const group = WHATSAPP_DATA.chats.find((chat) => chat.id === "group-event8");
     if (!group) throw new Error("Missing group");
@@ -115,7 +115,7 @@ describe("WhatsApp realism rules", () => {
         <WhatsAppApp initialChatId="lama" />
       </StrictMode>,
     );
-    expect(screen.getByTestId("whatsapp-unread-divider").textContent).toBe("1 رسالة غير مقروءة");
+    expect(screen.getByTestId("whatsapp-unread-divider").textContent).toBe("١ رسالة غير مقروءة");
     expect(screen.getByTestId("whatsapp-missed-call")).toBeInTheDocument();
     expect(screen.getAllByTestId("whatsapp-message-text").at(-1)?.textContent).toBe(
       "لحد يدري عن الملف!",

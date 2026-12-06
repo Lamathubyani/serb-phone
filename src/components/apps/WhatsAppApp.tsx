@@ -320,7 +320,7 @@ export function WhatsAppApp({
                             dir="auto"
                             className="rounded-full bg-whatsapp-chrome px-4 py-1.5 text-[12px] text-foreground/80"
                           >
-                            {visitUnread === 1 ? "1 رسالة غير مقروءة" : `${visitUnread} رسائل غير مقروءة`}
+                            {`${arabicDigits(visitUnread)} ${visitUnread === 1 || visitUnread > 10 ? "رسالة" : "رسائل"} غير مقروءة`}
                           </span>
                         </div>
                       )}
