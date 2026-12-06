@@ -3,6 +3,7 @@ import { Camera, Flashlight, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LOCK_DATA, WHATSAPP_DATA } from "@/data/serbData";
 import { useRiyadhClock } from "@/lib/riyadhClock";
+import { formatMessageTime } from "@/lib/messageTime";
 import { isUnlockSwipe } from "@/lib/phoneGestures";
 import type { LockNotificationItem, ParsedLockData, PhoneLaunchTarget } from "@/types/iphone";
 import { IosAppIcon } from "./IosAppIcon";
@@ -95,7 +96,7 @@ export function LockScreen({
                 dir="auto"
                 className="shrink-0 whitespace-pre-line text-[10.5px] text-foreground/55"
               >
-                {notif.t}
+                {formatMessageTime(notif.t)}
               </span>
             )}
           </div>

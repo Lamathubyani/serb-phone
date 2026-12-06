@@ -223,10 +223,11 @@ export function parseLostPhoneData(raw: unknown): ParsedLostPhoneData {
 
     const members = parseMembers(entry["members"]);
     const isGroup =
-      entry["group"] === true ||
-      entry["isGroup"] === true ||
-      entry["type"] === "group" ||
-      members.length > 0;
+      entry["type"] !== "private" &&
+      (entry["group"] === true ||
+        entry["isGroup"] === true ||
+        entry["type"] === "group" ||
+        members.length > 0);
 
     const days: WhatsAppDay[] = [];
     if (Array.isArray(entry["days"])) {

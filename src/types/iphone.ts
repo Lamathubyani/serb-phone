@@ -76,6 +76,7 @@ export interface WhatsAppDayMessage {
   text: string;
   t: string;
   pinned: boolean;
+  system?: boolean;
 }
 
 export interface WhatsAppDay {

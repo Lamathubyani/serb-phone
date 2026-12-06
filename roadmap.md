@@ -63,3 +63,12 @@
 - [x] 2. Remove the hard-edged readability rectangle without dimming the logo
 - [x] 3. Verify logo clearance and fixed clock/card at 390×844 and 375×667
 - [x] 4. Verify distinct wallpaper sources and run all existing tests (28 passed)
+
+## Realism pass 2 — WhatsApp and incoming call
+- [x] 0. Blur only the Home wallpaper
+- [x] 1. Shared JSON message-time display
+- [x] 2. WhatsApp list, filters, tabs and unread previews
+- [x] 3. Bottom/unread opening, grouped bubbles, header and decorative composer
+- [x] 4. One-shot Lama call, banner, chat message and call history
+- [x] 5. Profile/status Settings tab
+- [x] 6. Regression tests (34 passing) and checks at 375×667 and 390×844

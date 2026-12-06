@@ -249,6 +249,9 @@
   --whatsapp-chrome: oklch(0.22 0.016 225);
   --whatsapp-list: oklch(0.15 0.014 215);
   --whatsapp-read: oklch(0.75 0.12 225);
+  --whatsapp-avatar: oklch(0.38 0.005 260);
+  --call-darken: oklch(0 0 0 / 66%);
+  --call-notification-glass: oklch(0.29 0.005 260 / 98%);
   --notes-paper: oklch(0.15 0.008 80);
   --notes-surface: oklch(0.22 0.01 80);
   --notes-muted: oklch(0.66 0.015 80);
@@ -701,6 +704,58 @@
 .phone-lock {
   padding-left: calc(var(--phone-left-inset) + 16px);
   padding-right: calc(var(--phone-right-inset) + 16px);
+}
+
+/* iOS Home blur is confined to the home image; the lock image stays sharp. */
+[data-wallpaper="home"] {
+  filter: blur(24px) brightness(0.78);
+  transform: scale(1.12);
+}
+.wa-avatar {
+  background: var(--whatsapp-avatar);
+}
+.wa-unread-space {
+  height: var(--wa-unread-space, 0px);
+}
+.wa-tail-out::before,
+.wa-tail-in::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 10px;
+  background: inherit;
+}
+.wa-tail-out::before {
+  right: -5px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.wa-tail-in::before {
+  left: -5px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.call-wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--call-darken);
+}
+.call-notification {
+  background: var(--call-notification-glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px);
+}
+@keyframes call-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+.call-pulse {
+  animation: call-pulse 2s ease-in-out infinite;
 }
 @media (max-height: 820px) and (max-width: 599px) {
   .home-icon-grid {

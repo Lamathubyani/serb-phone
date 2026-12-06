@@ -1,22 +1,34 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
+  Camera,
   CheckCheck,
   ChevronRight,
+  CircleDot,
+  Heart,
+  MessageCircle,
   Mic,
   Phone,
+  PhoneMissed,
   Pin,
+  Plus,
   Search,
-  SendHorizontal,
+  Settings,
+  Sticker,
   User,
   Users,
   Video,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { LOCK_OWNER, WHATSAPP_DATA } from "@/data/serbData";
-import type {
-  ParsedWhatsAppChat,
-  ParsedWhatsAppData,
-  WhatsAppDayMessage,
-} from "@/types/iphone";
+import { formatMessageTime } from "@/lib/messageTime";
+import { unreadCount } from "@/lib/unread";
+import {
+  INCOMING_CALL,
+  markChatRead,
+  useWhatsAppSession,
+  withCallMessages,
+} from "@/lib/whatsappSession";
+import type { ParsedWhatsAppChat, ParsedWhatsAppData } from "@/types/iphone";
 import { WhatsAppMembersView } from "./WhatsAppMembersView";
 
 interface WhatsAppAppProps {
@@ -25,7 +37,6 @@ interface WhatsAppAppProps {
   data?: ParsedWhatsAppData;
   owner?: string;
 }
-
 const SENDER_TONES = [
   "text-serb-cyan",
   "text-ios-amber",
@@ -33,24 +44,60 @@ const SENDER_TONES = [
   "text-ios-green",
   "text-serb-violet",
 ] as const;
-
-function senderToneClass(name: string): string {
+function senderToneClass(name: string) {
   let hash = 0;
-  for (let i = 0; i < name.length; i += 1) {
-    hash = (hash * 31 + name.charCodeAt(i)) % SENDER_TONES.length;
-  }
-  return SENDER_TONES[Math.abs(hash) % SENDER_TONES.length] ?? "text-serb-cyan";
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) % SENDER_TONES.length;
+  return SENDER_TONES[Math.abs(hash)] ?? "text-serb-cyan";
 }
-
-function cloneChats(chats: ParsedWhatsAppChat[]): ParsedWhatsAppChat[] {
-  return chats.map((chat) => ({
-    ...chat,
-    members: chat.members.map((m) => ({ ...m })),
-    days: chat.days.map((d) => ({
-      ...d,
-      messages: d.messages.map((m) => ({ ...m })),
-    })),
-  }));
+function Avatar({ group = false, large = false }: { group?: boolean; large?: boolean }) {
+  return (
+    <div
+      className={`wa-avatar flex shrink-0 items-center justify-center rounded-full text-icon-paper ${large ? "h-14 w-14" : "h-10 w-10"}`}
+    >
+      {group ? (
+        <Users className={large ? "h-7 w-7" : "h-5 w-5"} fill="currentColor" />
+      ) : (
+        <User className={large ? "h-7 w-7" : "h-5 w-5"} fill="currentColor" />
+      )}
+    </div>
+  );
+}
+function Doodles() {
+  const id = useId();
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full text-foreground/5"
+    >
+      <defs>
+        <pattern
+          id={id}
+          width="140"
+          height="160"
+          patternUnits="userSpaceOnUse"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        >
+          <path d="M14 18h25v17H23l-7 6v-6h-2z M84 83c-12-12-25 4-4 18l8 5 8-5c21-14 8-30-4-18l-4 4z M40 108l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z M99 20a13 13 0 1 0 15 18 12 12 0 0 1-15-18z" />
+          <path d="M10 76q10-15 20 0t20 0 M94 142l5-9m5 14 8-5 M63 47l5 5m-5 0 5-5" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+const FILTERS = ["الكل", "غير مقروءة", "المفضلة", "المجموعات"] as const;
+const TABS = [
+  { label: "التحديثات", icon: CircleDot },
+  { label: "المكالمات", icon: Phone },
+  { label: "المجتمعات", icon: Users },
+  { label: "الدردشات", icon: MessageCircle },
+  { label: "الإعدادات", icon: Settings },
+] as const;
+function listTime(chat: ParsedWhatsAppChat) {
+  const day = chat.days[chat.days.length - 1];
+  return day?.label && day.label !== "اليوم" ? day.label : formatMessageTime(chat.lastTime);
 }
 
 export function WhatsAppApp({
@@ -59,19 +106,23 @@ export function WhatsAppApp({
   data = WHATSAPP_DATA,
   owner = LOCK_OWNER,
 }: WhatsAppAppProps) {
-  const [chats, setChats] = useState<ParsedWhatsAppChat[]>(() => cloneChats(data.chats));
+  const session = useWhatsAppSession();
+  const chats = data.chats.map((chat) => withCallMessages(chat, session.callEvent));
   const [activeChatId, setActiveChatId] = useState<string | null>(initialChatId ?? null);
   const [showMembers, setShowMembers] = useState(false);
   const [pinnedIndex, setPinnedIndex] = useState(0);
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [draft, setDraft] = useState("");
+  const [filter, setFilter] = useState<string>("الكل");
+  const [tab, setTab] = useState<string>("الدردشات");
+  const [visitUnread, setVisitUnread] = useState(0);
+  const [preparedChat, setPreparedChat] = useState<string | null>(null);
+  const [groupHint, setGroupHint] = useState(true);
   const messageElements = useRef<Map<string, HTMLDivElement>>(new Map());
-  const bottomRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setChats(cloneChats(data.chats));
-  }, [data]);
+  const canvas = useRef<HTMLDivElement>(null);
+  const unreadDivider = useRef<HTMLDivElement>(null);
+  const preparedVisit = useRef<string | null>(null);
+  const activeChat = chats.find((chat) => chat.id === activeChatId) ?? null;
 
   useEffect(() => {
     if (initialChatId) {
@@ -80,355 +131,475 @@ export function WhatsAppApp({
       setPinnedIndex(0);
     }
   }, [initialChatId]);
-
-  const activeChat = chats.find((c) => c.id === activeChatId) ?? null;
-
   useEffect(() => {
-    if (!initialPinned || !activeChat) return;
-    const pinned = activeChat.days.flatMap(day => day.messages).find(message => message.pinned);
-    if (!pinned) return;
+    if (!activeChatId) {
+      preparedVisit.current = null;
+      return;
+    }
+    if (!session.hydrated) return;
+    const visit = `${activeChatId}:${session.callEvent?.messageTime ?? ""}`;
+    if (preparedVisit.current === visit) return;
+    const chat = data.chats.find((item) => item.id === activeChatId);
+    if (!chat) return;
+    preparedVisit.current = visit;
+    setVisitUnread(unreadCount(chat, owner));
+    setPreparedChat(activeChatId);
+    markChatRead(activeChatId);
+  }, [activeChatId, data, owner, session.hydrated, session.callEvent]);
+  useEffect(() => {
+    setGroupHint(true);
+    const timer = setTimeout(() => setGroupHint(false), 2000);
+    return () => clearTimeout(timer);
+  }, [activeChatId]);
+  useEffect(() => {
+    if (!activeChat || preparedChat !== activeChatId || showMembers) return;
     const timer = setTimeout(() => {
-      messageElements.current.get(pinned.id)?.scrollIntoView?.({ block: "center" });
-      setHighlightedMsgId(pinned.id);
+      const pinned = activeChat.days
+        .flatMap((day) => day.messages)
+        .find((message) => message.pinned);
+      if (initialPinned && pinned) {
+        messageElements.current.get(pinned.id)?.scrollIntoView?.({ block: "center" });
+        setHighlightedMsgId(pinned.id);
+      } else if (visitUnread > 0 && unreadDivider.current && canvas.current) {
+        const viewport = canvas.current;
+        viewport.style.setProperty("--wa-unread-space", "0px");
+        const messages = activeChat.days.flatMap((day) => day.messages);
+        const firstUnread = messages.filter((message) => !message.system).at(-visitUnread);
+        const previous =
+          messages[messages.findIndex((message) => message.id === firstUnread?.id) - 1];
+        const topOffset = previous?.system ? 84 : 44;
+        // Layout coordinates are stable while the phone's app layer is animating.
+        const desired = unreadDivider.current.offsetTop - topOffset;
+        const extra = Math.max(0, desired - (viewport.scrollHeight - viewport.clientHeight));
+        viewport.style.setProperty("--wa-unread-space", `${extra}px`);
+        viewport.scrollTop = desired;
+      } else if (canvas.current) {
+        canvas.current.style.setProperty("--wa-unread-space", "0px");
+        canvas.current.scrollTop = canvas.current.scrollHeight;
+      }
     }, 0);
     return () => clearTimeout(timer);
-  }, [initialPinned, activeChatId, initialChatId]);
-
-  const filteredChats = chats.filter(
-    (c) =>
-      !query.trim() ||
-      c.name.includes(query.trim()) ||
-      c.days.some((d) => d.messages.some((m) => m.text.includes(query.trim())))
-  );
-
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeChat || !draft.trim()) return;
-    const msg: WhatsAppDayMessage = {
-      id: `wa-${Date.now()}`,
-      from: owner,
-      text: draft,
-      t: "",
-      pinned: false,
-    };
-    setChats((prev) =>
-      prev.map((c) => {
-        if (c.id !== activeChat.id) return c;
-        const nextDays =
-          c.days.length > 0
-            ? c.days.map((d, idx) =>
-                idx === c.days.length - 1 ? { ...d, messages: [...d.messages, msg] } : d
-              )
-            : [{ label: "", messages: [msg] }];
-        return { ...c, unread: 0, previewText: msg.text, days: nextDays };
-      })
-    );
-    setDraft("");
-    setTimeout(() => {
-      bottomRef.current?.scrollIntoView?.({ behavior: "smooth" });
-    }, 0);
-  };
+  }, [activeChatId, preparedChat, visitUnread, initialPinned, showMembers, session.callEvent]);
 
   if (activeChat) {
-    if (showMembers && activeChat.isGroup) {
-      return (
-        <WhatsAppMembersView chat={activeChat} onClose={() => setShowMembers(false)} />
-      );
-    }
-
-    const pinnedMessages: WhatsAppDayMessage[] = [];
-    for (const day of activeChat.days) {
-      for (const msg of day.messages) {
-        if (msg.pinned) pinnedMessages.push(msg);
-      }
-    }
-    const activePinned = pinnedMessages[pinnedIndex % Math.max(1, pinnedMessages.length)] ?? null;
-
-    const handleJumpPinned = () => {
-      if (!activePinned) return;
-      const target = messageElements.current.get(activePinned.id);
-      target?.scrollIntoView?.({ behavior: "smooth", block: "center" });
-      setHighlightedMsgId(activePinned.id);
-      setTimeout(() => setHighlightedMsgId((cur) => (cur === activePinned.id ? null : cur)), 1600);
-      if (pinnedMessages.length > 1) {
-        setPinnedIndex((idx) => (idx + 1) % pinnedMessages.length);
-      }
-    };
-
+    if (showMembers && activeChat.isGroup)
+      return <WhatsAppMembersView chat={activeChat} onClose={() => setShowMembers(false)} />;
+    const messages = activeChat.days.flatMap((day) => day.messages);
+    const actualMessages = messages.filter((message) => !message.system);
+    const firstUnreadId =
+      visitUnread > 0
+        ? actualMessages[Math.max(0, actualMessages.length - visitUnread)]?.id
+        : undefined;
+    const pinned = messages.filter((message) => message.pinned);
+    const activePinned = pinned[pinnedIndex % Math.max(1, pinned.length)];
+    const members = activeChat.members
+      .map((member) => (member.name === owner ? "أنت" : member.name))
+      .filter(Boolean)
+      .join("، ");
     return (
-      <div dir="rtl" className="phone-safe-screen flex h-full w-full flex-col bg-whatsapp-bg text-foreground">
-        {/* Chat Header */}
-        <div className="flex items-center justify-between border-b border-border bg-whatsapp-chrome px-3 py-2.5">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setShowMembers(false);
-                setActiveChatId(null);
-              }}
-              aria-label="العودة للمحادثات"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ios-blue hover:bg-foreground/10"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-            {activeChat.isGroup ? (
-              <button
-                type="button"
-                data-testid="group-header-button"
-                onClick={() => setShowMembers(true)}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-lg py-0.5 text-right transition hover:bg-foreground/5"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground/85">
-                  <Users className="h-4.5 w-4.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  {activeChat.name.length > 0 && (
-                    <p dir="auto" className="truncate whitespace-pre-wrap text-[14px] font-bold leading-tight">
-                      {activeChat.name}
-                    </p>
-                  )}
-                </div>
-              </button>
-            ) : (
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground/85">
-                  <User className="h-4.5 w-4.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  {activeChat.name.length > 0 && (
-                    <p dir="auto" className="truncate whitespace-pre-wrap text-[14px] font-bold leading-tight">
-                      {activeChat.name}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="flex shrink-0 items-center gap-2.5 text-ios-blue">
-            <Video className="h-4.5 w-4.5" />
-            <Phone className="h-4 w-4" />
+      <div
+        dir="rtl"
+        className="phone-safe-screen flex h-full w-full flex-col bg-whatsapp-bg text-foreground"
+      >
+        <div className="flex shrink-0 items-center gap-2 border-b border-border bg-whatsapp-chrome px-2 py-2">
+          <Button
+            variant="ios"
+            size="unstyled"
+            aria-label="العودة للمحادثات"
+            onClick={() => {
+              setActiveChatId(null);
+              setPreparedChat(null);
+              setShowMembers(false);
+            }}
+            className="h-9 w-7 shrink-0 text-ios-blue"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </Button>
+          <Button
+            variant="ios"
+            size="unstyled"
+            data-testid={activeChat.isGroup ? "group-header-button" : undefined}
+            onClick={() => {
+              if (activeChat.isGroup) setShowMembers(true);
+            }}
+            className="flex min-w-0 flex-1 justify-start gap-2 text-right"
+          >
+            <Avatar group={activeChat.isGroup} />
+            <div className="min-w-0 flex-1">
+              {activeChat.name && (
+                <p dir="auto" className="truncate whitespace-pre-line text-[15px] font-semibold">
+                  {activeChat.name}
+                </p>
+              )}
+              {activeChat.isGroup && (
+                <p dir="auto" className="truncate text-[10px] text-muted-foreground">
+                  {groupHint ? "اضغط هنا لمعلومات المجموعة" : members}
+                </p>
+              )}
+            </div>
+          </Button>
+          <div aria-hidden="true" className="flex shrink-0 items-center gap-3 px-1 text-ios-blue">
+            <Video className="h-5 w-5" />
+            <Phone className="h-5 w-5" />
           </div>
         </div>
-
-        {/* Pinned Message Bar */}
         {activePinned && (
-          <button
-            type="button"
+          <Button
+            variant="ios"
+            size="unstyled"
             data-testid="whatsapp-pinned-bar"
-            onClick={handleJumpPinned}
-            className="flex w-full items-center gap-2.5 border-b border-border bg-whatsapp-chrome/90 px-3.5 py-2 text-right transition hover:bg-whatsapp-chrome"
+            onClick={() => {
+              messageElements.current
+                .get(activePinned.id)
+                ?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+              setHighlightedMsgId(activePinned.id);
+              setTimeout(() => setHighlightedMsgId(null), 1600);
+              setPinnedIndex((index) => (index + 1) % pinned.length);
+            }}
+            className="flex w-full shrink-0 justify-start gap-2 border-b border-border bg-whatsapp-chrome px-3 py-2 text-right"
           >
             <Pin className="h-3.5 w-3.5 shrink-0 text-whatsapp-green" />
             <p
               dir="auto"
               data-testid="whatsapp-pinned-text"
-              className="min-w-0 flex-1 line-clamp-2 whitespace-pre-wrap text-[12px] leading-snug text-foreground/90"
+              className="line-clamp-2 min-w-0 whitespace-pre-line text-[12px]"
             >
               {activePinned.text}
             </p>
-          </button>
+          </Button>
         )}
-
-        {/* Messages Canvas */}
-        <div className="no-scrollbar flex-1 space-y-2.5 overflow-y-auto px-3 py-3">
-          {activeChat.days.map((day, dayIndex) => (
-            <div key={`day-${dayIndex}`} className="space-y-2.5">
-              {day.label.length > 0 && (
-                <div className="flex justify-center py-1">
-                  <span
-                    dir="auto"
-                    data-testid="whatsapp-day-separator"
-                    className="whitespace-pre-wrap rounded-lg bg-whatsapp-chrome/90 px-3 py-1 text-[11px] font-medium text-muted-foreground shadow-sm"
-                  >
-                    {day.label}
-                  </span>
-                </div>
-              )}
-              {day.messages.map((msg) => {
-                const isOutgoing = owner.length > 0 && msg.from === owner;
-                const isHighlighted = highlightedMsgId === msg.id;
-                return (
-                  <div
-                    key={msg.id}
-                    ref={(node) => {
-                      if (node) messageElements.current.set(msg.id, node);
-                      else messageElements.current.delete(msg.id);
-                    }}
-                    data-testid="whatsapp-message"
-                    data-message-id={msg.id}
-                    data-direction={isOutgoing ? "outgoing" : "incoming"}
-                    className={`flex ${isOutgoing ? "justify-start" : "justify-end"}`}
-                  >
-                    <div
-                      className={`max-w-[82%] rounded-2xl px-3 py-2 shadow-sm transition-shadow ${
-                        isOutgoing
-                          ? "rounded-tr-sm bg-whatsapp-out text-foreground"
-                          : "rounded-tl-sm bg-whatsapp-in text-foreground"
-                      } ${isHighlighted ? "ring-2 ring-whatsapp-green" : ""}`}
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          <Doodles />
+          <div
+            ref={canvas}
+            data-testid="whatsapp-message-canvas"
+            className="no-scrollbar relative h-full overflow-y-auto px-3 py-2"
+          >
+            {activeChat.days.map((day, dayIndex) => (
+              <div key={dayIndex}>
+                {day.label && (
+                  <div className="sticky top-0 z-10 flex justify-center py-2">
+                    <span
+                      dir="auto"
+                      data-testid="whatsapp-day-separator"
+                      className="rounded-lg bg-whatsapp-chrome/95 px-3 py-1 text-[11px] text-muted-foreground"
                     >
-                      {activeChat.isGroup && !isOutgoing && msg.from.length > 0 && (
-                        <p
-                          dir="auto"
-                          data-testid="whatsapp-message-sender"
-                          className={`mb-0.5 whitespace-pre-wrap text-[11px] font-bold ${senderToneClass(msg.from)}`}
+                      {day.label}
+                    </span>
+                  </div>
+                )}
+                {day.messages.map((message, index) => {
+                  const outgoing = owner.length > 0 && message.from === owner;
+                  const first =
+                    index === 0 ||
+                    day.messages[index - 1]?.from !== message.from ||
+                    day.messages[index - 1]?.system;
+                  if (message.system)
+                    return (
+                      <div
+                        key={message.id}
+                        data-testid="whatsapp-missed-call"
+                        className="my-3 flex items-center justify-center gap-2 text-[12px] text-muted-foreground"
+                      >
+                        <PhoneMissed className="h-4 w-4 text-ios-red" />
+                        <span>مكالمة صوتية فائتة</span>
+                        <time dir="auto">{formatMessageTime(message.t)}</time>
+                      </div>
+                    );
+                  return (
+                    <div key={message.id}>
+                      {message.id === firstUnreadId && (
+                        <div
+                          ref={unreadDivider}
+                          data-testid="whatsapp-unread-divider"
+                          className="my-3 flex justify-center"
                         >
-                          {msg.from}
-                        </p>
-                      )}
-                      {msg.text.length > 0 && (
-                        <p
-                          dir="auto"
-                          data-testid="whatsapp-message-text"
-                          className="whitespace-pre-wrap break-words text-[13px] leading-[1.55]"
-                        >
-                          {msg.text}
-                        </p>
-                      )}
-                      {(msg.t.length > 0 || isOutgoing) && (
-                        <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-foreground/60">
-                          {msg.t.length > 0 && (
-                            <span dir="auto" data-testid="whatsapp-message-time" className="whitespace-pre-wrap">
-                              {msg.t}
-                            </span>
-                          )}
-                          {isOutgoing && <CheckCheck className="h-3.5 w-3.5 text-whatsapp-read" />}
+                          <span
+                            dir="auto"
+                            className="rounded-full bg-whatsapp-chrome px-4 py-1.5 text-[12px] text-foreground/80"
+                          >
+                            {visitUnread} رسائل غير مقروءة
+                          </span>
                         </div>
                       )}
+                      <div
+                        ref={(node) => {
+                          if (node) messageElements.current.set(message.id, node);
+                          else messageElements.current.delete(message.id);
+                        }}
+                        data-testid="whatsapp-message"
+                        data-message-id={message.id}
+                        data-direction={outgoing ? "outgoing" : "incoming"}
+                        className={`flex ${outgoing ? "justify-start" : "justify-end"} ${first ? "mt-2" : "mt-0.5"}`}
+                      >
+                        <div
+                          className={`wa-bubble relative max-w-[85%] rounded-lg px-2.5 py-1.5 ${outgoing ? "bg-whatsapp-out" : "bg-whatsapp-in"} ${first ? (outgoing ? "wa-tail-out" : "wa-tail-in") : ""} ${highlightedMsgId === message.id ? "ring-2 ring-whatsapp-green" : ""}`}
+                        >
+                          {activeChat.isGroup && !outgoing && first && message.from && (
+                            <p
+                              dir="auto"
+                              data-testid="whatsapp-message-sender"
+                              className={`mb-0.5 whitespace-pre-line text-[11px] font-semibold ${senderToneClass(message.from)}`}
+                            >
+                              {message.from}
+                            </p>
+                          )}
+                          {message.text && (
+                            <p
+                              dir="auto"
+                              data-testid="whatsapp-message-text"
+                              className="whitespace-pre-line break-words text-[13px] leading-[1.55]"
+                            >
+                              {message.text}
+                            </p>
+                          )}
+                          {(message.t || outgoing) && (
+                            <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-foreground/55">
+                              {message.t && (
+                                <time dir="auto" data-testid="whatsapp-message-time">
+                                  {formatMessageTime(message.t)}
+                                </time>
+                              )}
+                              {outgoing && (
+                                <CheckCheck className="h-3.5 w-3.5 text-whatsapp-read" />
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-          <div ref={bottomRef} />
+                  );
+                })}
+              </div>
+            ))}
+            <div aria-hidden="true" className="wa-unread-space" />
+          </div>
         </div>
-
-        {/* Composer */}
-        <form
-          onSubmit={handleSend}
-          className="flex items-center gap-2 border-t border-border bg-whatsapp-chrome px-3 py-2"
+        <div
+          aria-hidden="true"
+          className="flex shrink-0 items-center gap-2 border-t border-border bg-whatsapp-chrome px-3 py-2 text-ios-blue"
         >
-          <input
-            type="text"
-            dir="auto"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="رسالة..."
-            className="min-w-0 flex-1 rounded-full bg-foreground/10 px-3.5 py-2 text-[12.5px] text-foreground placeholder:text-foreground/45 focus:outline-none"
-          />
-          {draft.trim() ? (
-            <button
-              type="submit"
-              aria-label="إرسال"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-whatsapp-green text-hardware"
-            >
-              <SendHorizontal className="h-4 w-4 rotate-180" />
-            </button>
-          ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-whatsapp-green/20 text-whatsapp-green">
-              <Mic className="h-4 w-4" />
-            </div>
-          )}
-        </form>
+          <Plus className="h-6 w-6 shrink-0" />
+          <div className="flex min-w-0 flex-1 items-center justify-between rounded-full border border-border bg-whatsapp-list px-3 py-1.5">
+            <span className="text-[13px] text-muted-foreground">رسالة</span>
+            <Sticker className="h-5 w-5" />
+          </div>
+          <Camera className="h-6 w-6 shrink-0" />
+          <Mic className="h-6 w-6 shrink-0" />
+        </div>
       </div>
     );
   }
 
-  // Chats List View
+  const filtered = chats.filter((chat) => {
+    if (
+      filter === "المفضلة" ||
+      (filter === "غير مقروءة" && unreadCount(chat, owner) === 0) ||
+      (filter === "المجموعات" && !chat.isGroup)
+    )
+      return false;
+    return (
+      !query.trim() ||
+      chat.name.includes(query.trim()) ||
+      chat.days.some((day) => day.messages.some((message) => message.text.includes(query.trim())))
+    );
+  });
+  const settings = tab === "الإعدادات";
+  const calls = tab === "المكالمات";
   return (
-    <div dir="rtl" className="phone-safe-screen flex h-full w-full flex-col bg-whatsapp-list text-foreground">
-      <div className="px-4 pt-2 pb-2.5">
-        <div className="flex items-center justify-between">
-          <h1 className="text-[24px] font-bold">الدردشات</h1>
-          <span dir="auto" className="rounded-full bg-whatsapp-green/20 px-2.5 py-0.5 text-[11px] font-semibold text-whatsapp-green">
-            WhatsApp
-          </span>
-        </div>
-
-        {data.statusText.length > 0 && (
-          <p
-            dir="auto"
-            data-testid="whatsapp-status"
-            className="mt-2 whitespace-pre-wrap rounded-xl bg-foreground/6 px-3 py-2 text-[12px] leading-relaxed text-foreground/80"
-          >
-            {data.statusText}
-          </p>
-        )}
-
-        {/* Search Bar */}
-        <div className="mt-2.5 flex items-center gap-2 rounded-xl bg-foreground/8 px-3 py-2">
-          <Search className="h-4 w-4 text-foreground/45" />
-          <input
-            type="text"
-            dir="auto"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="بحث في المحادثات..."
-            className="min-w-0 flex-1 bg-transparent text-[12.5px] text-foreground placeholder:text-foreground/45 focus:outline-none"
-          />
-        </div>
-      </div>
-
-      <div className="no-scrollbar flex-1 divide-y divide-border overflow-y-auto px-2">
-        {filteredChats.map((chat) => (
-          <button
-            key={chat.id}
-            type="button"
-            data-testid={`whatsapp-chat-row-${chat.id}`}
-            onClick={() => {
-              setChats((prev) =>
-                prev.map((c) => (c.id === chat.id ? { ...c, unread: 0 } : c))
-              );
-              setShowMembers(false);
-              setPinnedIndex(0);
-              setActiveChatId(chat.id);
-            }}
-            className="flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-right transition hover:bg-foreground/6 active:bg-foreground/10"
-          >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground/85 shadow-sm">
-              {chat.isGroup ? <Users className="h-5 w-5" /> : <User className="h-5 w-5" />}
+    <div
+      dir="rtl"
+      className="phone-safe-screen flex h-full w-full flex-col bg-whatsapp-list text-foreground"
+    >
+      <div className="shrink-0 px-4 pb-2 pt-2">
+        <div className="mb-2 flex items-center justify-between">
+          <h1 className="text-[30px] font-bold">
+            {settings ? "الإعدادات" : calls ? "المكالمات" : "الدردشات"}
+          </h1>
+          {!settings && !calls && (
+            <div aria-hidden="true" className="flex items-center gap-3 text-ios-blue">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-whatsapp-chrome">
+                <Camera className="h-5 w-5" />
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-whatsapp-chrome">
+                <Plus className="h-5 w-5" />
+              </span>
             </div>
+          )}
+        </div>
+        {!settings && !calls && (
+          <>
+            <div className="flex items-center gap-2 rounded-lg bg-whatsapp-chrome px-3 py-2">
+              <Search className="h-4 w-4 text-muted-foreground" />
+              <input
+                type="search"
+                dir="auto"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="بحث"
+                aria-label="بحث"
+                className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
+              />
+            </div>
+            <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+              {FILTERS.map((label) => (
+                <Button
+                  key={label}
+                  variant="ios"
+                  size="unstyled"
+                  aria-pressed={filter === label}
+                  onClick={() => setFilter(label)}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] ${filter === label ? "bg-whatsapp-out text-whatsapp-green" : "bg-whatsapp-chrome text-muted-foreground"}`}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
+        {settings ? (
+          <div className="mx-4 mt-3 flex items-center gap-3 border-b border-border py-4">
+            <Avatar large />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                {chat.name.length > 0 && (
-                  <span dir="auto" className="truncate whitespace-pre-wrap text-[14.5px] font-bold text-foreground">
-                    {chat.name}
-                  </span>
-                )}
-                {chat.lastTime.length > 0 && (
-                  <span
-                    dir="auto"
-                    className={`shrink-0 whitespace-pre-wrap text-[11px] ${
-                      chat.unread > 0 ? "font-semibold text-whatsapp-green" : "text-foreground/45"
-                    }`}
-                  >
-                    {chat.lastTime}
-                  </span>
-                )}
-              </div>
-              <div className="mt-0.5 flex items-center justify-between gap-2">
-                {chat.previewText.length > 0 ? (
-                  <p dir="auto" className="truncate whitespace-pre-wrap text-[12.5px] text-foreground/65">
-                    {chat.previewText}
-                  </p>
-                ) : (
-                  <span />
-                )}
-                <div className="flex shrink-0 items-center gap-1.5">
-                  {chat.pinned && (
-                    <Pin data-testid={`whatsapp-chat-pin-${chat.id}`} className="h-3.5 w-3.5 text-foreground/45" />
-                  )}
-                  {chat.unread > 0 && (
-                    <span className="font-display flex h-5 min-w-5 items-center justify-center rounded-full bg-whatsapp-green px-1.5 text-[11px] font-bold text-hardware tabular-nums">
-                      {chat.unread}
-                    </span>
-                  )}
+              {owner && (
+                <p dir="auto" className="text-[20px] font-semibold">
+                  {owner}
+                </p>
+              )}
+              {data.statusText && (
+                <p
+                  dir="auto"
+                  data-testid="whatsapp-status"
+                  className="mt-1 whitespace-pre-line break-words text-[13px] text-muted-foreground"
+                >
+                  {data.statusText}
+                </p>
+              )}
+            </div>
+          </div>
+        ) : calls ? (
+          session.callEvent &&
+          INCOMING_CALL && (
+            <Button
+              variant="ios"
+              size="unstyled"
+              onClick={() => {
+                if (INCOMING_CALL) setActiveChatId(INCOMING_CALL.chat);
+              }}
+              className="flex w-full justify-start gap-3 px-4 py-3 text-right"
+            >
+              <Avatar large />
+              <div className="min-w-0 flex-1">
+                <p dir="auto" className="font-semibold text-ios-red">
+                  {INCOMING_CALL.from}
+                </p>
+                <div className="mt-1 flex items-center gap-1 text-[12px] text-muted-foreground">
+                  <PhoneMissed className="h-3.5 w-3.5" />
+                  <span>فائتة</span>
                 </div>
               </div>
-            </div>
-          </button>
-        ))}
+              <time dir="auto" className="text-[12px] text-muted-foreground">
+                {formatMessageTime(session.callEvent.callTime)}
+              </time>
+            </Button>
+          )
+        ) : (
+          filtered.map((chat) => {
+            const last = chat.days
+              .flatMap((day) => day.messages)
+              .filter((message) => !message.system)
+              .at(-1);
+            const outgoing = Boolean(owner) && last?.from === owner;
+            const count = unreadCount(chat, owner);
+            const prefix = chat.isGroup && last?.from ? `${outgoing ? "أنت" : last.from}: ` : "";
+            return (
+              <Button
+                key={chat.id}
+                variant="ios"
+                size="unstyled"
+                data-testid={`whatsapp-chat-row-${chat.id}`}
+                onClick={() => {
+                  setShowMembers(false);
+                  setPinnedIndex(0);
+                  setActiveChatId(chat.id);
+                }}
+                className="flex w-full justify-start gap-3 px-4 py-2.5 text-right hover:bg-whatsapp-chrome/60"
+              >
+                <Avatar group={chat.isGroup} large />
+                <div className="min-w-0 flex-1 border-b border-border pb-3">
+                  <div className="flex items-center justify-between gap-2">
+                    {chat.name && (
+                      <span dir="auto" className="min-w-0 truncate text-[15px] font-semibold">
+                        {chat.name}
+                      </span>
+                    )}
+                    {listTime(chat) && (
+                      <time
+                        dir="auto"
+                        className={`shrink-0 text-[11px] ${count ? "text-whatsapp-green" : "text-muted-foreground"}`}
+                      >
+                        {listTime(chat)}
+                      </time>
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-start gap-1">
+                      {outgoing && !chat.isGroup && (
+                        <CheckCheck className="mt-0.5 h-4 w-4 shrink-0 text-whatsapp-read" />
+                      )}
+                      {chat.previewText && (
+                        <p
+                          dir="auto"
+                          className="line-clamp-2 whitespace-pre-line break-words text-[12px] leading-[1.5] text-muted-foreground"
+                        >
+                          {prefix}
+                          {chat.previewText}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {chat.pinned && (
+                        <Pin
+                          data-testid={`whatsapp-chat-pin-${chat.id}`}
+                          className="h-3.5 w-3.5 text-muted-foreground"
+                        />
+                      )}
+                      {count > 0 && (
+                        <span
+                          data-testid={`whatsapp-unread-${chat.id}`}
+                          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-whatsapp-green px-1 text-[11px] font-semibold text-hardware"
+                        >
+                          {count}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </Button>
+            );
+          })
+        )}
       </div>
+      <nav
+        className="grid shrink-0 grid-cols-5 border-t border-border bg-whatsapp-chrome px-1 pt-2 pb-1"
+        aria-label="WhatsApp"
+      >
+        {TABS.map(({ label, icon: Icon }) => (
+          <Button
+            key={label}
+            variant="ios"
+            size="unstyled"
+            aria-pressed={tab === label}
+            onClick={() => setTab(label)}
+            className={`flex flex-col gap-1 rounded-none py-1 text-[9px] ${tab === label ? "text-whatsapp-green" : "text-muted-foreground"}`}
+          >
+            <Icon className="h-5 w-5" />
+            <span>{label}</span>
+          </Button>
+        ))}
+      </nav>
     </div>
   );
 }

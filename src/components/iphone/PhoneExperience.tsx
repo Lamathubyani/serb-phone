@@ -17,6 +17,8 @@ import { useRiyadhClock } from "@/lib/riyadhClock";
 import type { AppId, PhoneLaunchTarget } from "@/types/iphone";
 
 import { NotificationBanner } from "@/components/iphone/NotificationBanner";
+import { IncomingCall } from "@/components/iphone/IncomingCall";
+import { scheduleIncomingCall } from "@/lib/whatsappSession";
 import {
   asBanner,
   dismissFileNotification,
@@ -50,6 +52,9 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   const { timeStr, gregorianDate, hijriDate } = useRiyadhClock();
   const [isLocked, setIsLocked] = useState(!discordDestination);
   const [activeApp, setActiveApp] = useState<AppId | null>(discordDestination ? "discord" : null);
+  useEffect(() => {
+    if (activeApp === "files") scheduleIncomingCall();
+  }, [activeApp]);
   const [showSwitcher, setShowSwitcher] = useState(false);
   const [recentApps, setRecentApps] = useState<AppId[]>([]);
   const [visitedApps, setVisitedApps] = useState<AppId[]>([]);
@@ -298,6 +303,7 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
             openApp({ appId: notice.app });
           }}
         />
+        <IncomingCall onOpenChat={(chat) => openApp({ appId: "whatsapp", whatsappChatId: chat })} />
       </IphoneFrame>
 
       <div className="mt-3 hidden h-7 items-center justify-center gap-5 text-foreground/45 min-[600px]:flex">

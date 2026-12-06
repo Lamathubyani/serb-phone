@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { APP_META, HOME_DATA } from "@/data/serbData";
 import { chatsWithUnread } from "@/lib/unread";
+import { useWhatsAppSession } from "@/lib/whatsappSession";
 import { useRiyadhClock } from "@/lib/riyadhClock";
 import type { AppId, ParsedHomeData, PhoneLaunchTarget } from "@/types/iphone";
 import { IosAppIcon } from "./IosAppIcon";
@@ -17,6 +18,7 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: HomeScreenProps) {
+  useWhatsAppSession();
   const clock = useRiyadhClock();
   const launch = (element: HTMLElement, appId: AppId) => {
     onLaunchOrigin?.(element);

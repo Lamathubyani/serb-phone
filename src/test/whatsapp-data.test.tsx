@@ -31,7 +31,8 @@ function extractStoredFirstChatTexts(json: unknown): {
     if (firstId) {
       firstChat =
         (chats.find(
-          (c) => typeof c === "object" && c !== null && (c as Record<string, unknown>)["id"] === firstId
+          (c) =>
+            typeof c === "object" && c !== null && (c as Record<string, unknown>)["id"] === firstId,
         ) as Record<string, unknown> | undefined) ?? null;
     } else if (chats[0] && typeof chats[0] === "object") {
       firstChat = chats[0] as Record<string, unknown>;
@@ -173,7 +174,10 @@ describe("Lost phone JSON rendering fidelity", () => {
 
     // 1. WhatsApp chat list order, status, pin, and opening first chat
     const { unmount } = render(<WhatsAppApp data={parsed.whatsapp} owner={parsed.lock.owner} />);
+    expect(screen.queryByTestId("whatsapp-status")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "الإعدادات" }));
     expect(screen.getByTestId("whatsapp-status").textContent).toBe("متاح — حالة محفوظة");
+    fireEvent.click(screen.getByRole("button", { name: "الدردشات" }));
     const rows = screen.getAllByTestId(/^whatsapp-chat-row-/);
     expect(rows.map((r) => r.getAttribute("data-testid"))).toEqual([
       "whatsapp-chat-row-serb-group",
@@ -211,7 +215,7 @@ describe("Lost phone JSON rendering fidelity", () => {
     const scrollSpy = vi.fn();
     if (msgNodes[0]) msgNodes[0].scrollIntoView = scrollSpy;
     expect(screen.getByTestId("whatsapp-pinned-text").textContent).toBe(
-      "أول رسالة  بدون تعديل\nمع React و TypeScript"
+      "أول رسالة  بدون تعديل\nمع React و TypeScript",
     );
     fireEvent.click(screen.getByTestId("whatsapp-pinned-bar"));
     expect(scrollSpy).toHaveBeenCalledTimes(1);
@@ -240,7 +244,7 @@ describe("Lost phone JSON rendering fidelity", () => {
         hijriDate="٢٥ جمادى الآخرة ١٤٤٨ هـ"
         onUnlock={onUnlock}
         lockData={parsed.lock}
-      />
+      />,
     );
     expect(screen.getByTestId("lock-title").textContent).toBe("هاتف سعود\nسطر ثاني");
     expect(screen.queryByTestId("lock-subline")).not.toBeInTheDocument();
@@ -260,7 +264,7 @@ describe("Lost phone JSON rendering fidelity", () => {
         visitedApps={[]}
         onOpenReveal={() => {}}
         homeData={parsed.home}
-      />
+      />,
     );
     expect(screen.getByTestId("files-widget-text").textContent).toBe("ملف مهم\nلا تفتحه إلا بعدين");
     expect(screen.getByTestId("badge-dot-files")).toBeInTheDocument();

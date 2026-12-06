@@ -1,5 +1,6 @@
 import rawData from "@/data/lost-phone-data.json";
 import type { AppId, BannerNotification } from "@/types/iphone";
+import { resetWhatsAppSession } from "./whatsappSession";
 
 export interface FileLink {
   server: string;
@@ -190,6 +191,7 @@ export function markFileOpened(file: LockedFile) {
   }, file.afterOpen.delaySeconds * 1000);
 }
 export function resetFileExperience() {
+  resetWhatsAppSession();
   try {
     localStorage.removeItem("serb.fileOpened");
   } catch {

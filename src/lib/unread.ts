@@ -1,8 +1,19 @@
 import { LOCK_OWNER, WHATSAPP_DATA } from "@/data/serbData";
 import type { ParsedWhatsAppChat } from "@/types/iphone";
+import { getWhatsAppSession, withCallMessages } from "./whatsappSession";
 
-export function unreadCount(chat: ParsedWhatsAppChat, owner = LOCK_OWNER): number {
-  const messages = chat.days.flatMap((day) => day.messages);
+export function unreadCount(
+  chat: ParsedWhatsAppChat,
+  owner = LOCK_OWNER,
+  ignoreRead = false,
+): number {
+  if (!ignoreRead && getWhatsAppSession().readChats.includes(chat.id)) return 0;
+  const live = chat.days.some((day) =>
+    day.messages.some((message) => message.id === "lama-then-message"),
+  )
+    ? chat
+    : withCallMessages(chat);
+  const messages = live.days.flatMap((day) => day.messages).filter((message) => !message.system);
   let lastOwnerIndex = -1;
   messages.forEach((message, index) => {
     if (message.from === owner) lastOwnerIndex = index;
