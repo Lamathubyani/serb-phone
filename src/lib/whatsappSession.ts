@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import rawData from "@/data/lost-phone-data.json";
 import type { ParsedWhatsAppChat } from "@/types/iphone";
 import { currentRiyadhMessageTime } from "./messageTime";
+import { startRingtone, stopRingtone } from "./ringtone";
 
 function record(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
@@ -60,6 +61,7 @@ function vibrate(pattern: number | number[]) {
   try { navigator.vibrate(pattern); } catch { /* Unsupported device or denied user activation. */ }
 }
 function stopVibration() {
+  stopRingtone();
   if (vibrationTimer === undefined) return;
   clearInterval(vibrationTimer);
   vibrationTimer = undefined;
@@ -144,6 +146,7 @@ export function scheduleIncomingCall() {
   later(() => {
     callTime = currentRiyadhMessageTime();
     update({ callPhase: "ringing" });
+    startRingtone();
     if (INCOMING_CALL.vibrate) {
       const pattern = [500, 300, 500, 300, 500, 1200];
       vibrate(pattern);
