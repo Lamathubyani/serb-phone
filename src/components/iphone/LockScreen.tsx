@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Camera, Flashlight, LockOpen } from "lucide-react";
+import { Camera, Flashlight, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LOCK_DATA, WHATSAPP_DATA } from "@/data/serbData";
 import { useRiyadhClock } from "@/lib/riyadhClock";
@@ -121,54 +121,50 @@ export function LockScreen({
         transition: start.current === null ? "transform 350ms cubic-bezier(0.32,0.72,0,1)" : "none",
       }}
     >
-      <SerbWallpaper variant="lock" wallpaperText={lockData.wallpaperText} />
-      <div className="relative z-10 flex flex-col items-center pt-3 text-center">
-        <LockOpen className="mb-2 h-4 w-4 text-foreground/75" strokeWidth={1.8} />
-        {gregorianDate && (
-          <p
-            dir="auto"
-            data-testid="lock-gregorian-date"
-            className="text-[15px] font-medium text-foreground/90"
-          >
-            {gregorianDate}
-          </p>
-        )}
-        {hijriDate && (
-          <p
-            dir="auto"
-            data-testid="lock-hijri-date"
-            className="mt-0.5 text-[12.5px] text-foreground/70"
-          >
-            {hijriDate}
-          </p>
-        )}
-        {timeStr && (
-          <time
-            dir="auto"
-            data-testid="lock-clock"
-            className="font-display mt-1.5 text-[82px] font-semibold leading-[1.08] tabular-nums"
-          >
-            {timeStr}
-          </time>
-        )}
-        {lockData.title && (
-          <h1
-            dir="auto"
-            data-testid="lock-title"
-            className="mt-2 whitespace-pre-line text-[22px] font-semibold leading-snug"
-          >
-            {lockData.title}
-          </h1>
-        )}
-        {lockData.sublineText && (
-          <p
-            dir="auto"
-            data-testid="lock-subline"
-            className="mt-1.5 whitespace-pre-line text-[13.5px] leading-6 text-foreground/75"
-          >
-            {lockData.sublineText}
-          </p>
-        )}
+      <SerbWallpaper variant="lock" />
+      <div className="relative z-10 shrink-0 pt-3 text-center">
+        <div aria-hidden="true" className="lock-readability-overlay" />
+        <div className="relative flex flex-col items-center">
+          {gregorianDate && (
+            <p
+              dir="auto"
+              data-testid="lock-gregorian-date"
+              className="text-[15px] font-medium text-foreground/90"
+            >
+              {gregorianDate}
+            </p>
+          )}
+          {hijriDate && (
+            <p
+              dir="auto"
+              data-testid="lock-hijri-date"
+              className="mt-0.5 text-[12.5px] text-foreground/70"
+            >
+              {hijriDate}
+            </p>
+          )}
+          {timeStr && (
+            <time
+              dir="auto"
+              data-testid="lock-clock"
+              className="font-display mt-1.5 text-[82px] font-semibold leading-[1.08] tabular-nums"
+            >
+              {timeStr}
+            </time>
+          )}
+          {lockData.title && (
+            <div className="lost-mode-card mt-3 flex max-w-full items-center justify-center gap-2 rounded-[20px] px-4 py-3 text-foreground">
+              <Lock aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2} />
+              <h1
+                dir="auto"
+                data-testid="lock-title"
+                className="whitespace-pre-line text-[17px] font-semibold leading-snug"
+              >
+                {lockData.title}
+              </h1>
+            </div>
+          )}
+        </div>
       </div>
       <div className="no-scrollbar relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pb-3">
         <div className="flex flex-col gap-2">
@@ -207,7 +203,7 @@ export function LockScreen({
         </div>
       </div>
       <div
-        className="relative z-10 mt-3 flex touch-none items-center justify-between px-5 pb-2 pt-3"
+        className="relative z-10 mt-3 flex shrink-0 touch-none items-center justify-between px-5 pb-2 pt-3"
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           start.current = event.clientY;

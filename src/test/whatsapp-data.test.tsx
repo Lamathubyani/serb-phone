@@ -231,7 +231,7 @@ describe("Lost phone JSON rendering fidelity", () => {
     expect(document.body.textContent).not.toContain("INTERNAL_");
     unmount();
 
-    // 2. LockScreen renders title, subline, wallpaper text (no logo img), and notification opens chat
+    // 2. LockScreen renders only the Lost Mode title card and notification opens chat
     const onUnlock = vi.fn();
     const lockRender = render(
       <LockScreen
@@ -243,8 +243,9 @@ describe("Lost phone JSON rendering fidelity", () => {
       />
     );
     expect(screen.getByTestId("lock-title").textContent).toBe("هاتف سعود\nسطر ثاني");
-    expect(screen.getByTestId("lock-subline").textContent).toBe("سطر فرعي  بمسافتين");
-    expect(screen.getByTestId("lock-wallpaper-text").textContent).toBe("سرب\nSERB");
+    expect(screen.queryByTestId("lock-subline")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("lock-wallpaper-text")).not.toBeInTheDocument();
+    expect(screen.queryByText("Beyond the prompt")).not.toBeInTheDocument();
     expect(lockRender.container.querySelectorAll("img")).toHaveLength(0);
     expect(document.body.textContent).not.toContain("INTERNAL_");
     fireEvent.click(screen.getByTestId("lock-notification-0"));

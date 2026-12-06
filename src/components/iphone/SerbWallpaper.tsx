@@ -1,31 +1,18 @@
+import wallpaperUrl from "@/assets/serb-wallpaper.webp";
+
 interface SerbWallpaperProps {
   dimmed?: boolean;
   variant?: "lock" | "home";
-  wallpaperText?: string;
 }
 
-export function SerbWallpaper({
-  dimmed = false,
-  variant = "home",
-  wallpaperText = "",
-}: SerbWallpaperProps) {
+export function SerbWallpaper({ dimmed = false, variant = "home" }: SerbWallpaperProps) {
   return (
     <div
       aria-hidden="true"
       data-wallpaper={variant}
       className="serb-wallpaper-bg pointer-events-none absolute inset-0 overflow-hidden select-none"
+      style={{ backgroundImage: `url("${wallpaperUrl}")` }}
     >
-      {wallpaperText.length > 0 && (
-        <div className="absolute inset-x-0 top-[19%] flex items-center justify-center px-6">
-          <p
-            dir="auto"
-            data-testid="lock-wallpaper-text"
-            className="font-display whitespace-pre-wrap text-center text-[38px] font-bold leading-[1.08] text-foreground/35"
-          >
-            {wallpaperText}
-          </p>
-        </div>
-      )}
       {dimmed && <div className="absolute inset-0 bg-background/35 backdrop-blur-[2px]" />}
     </div>
   );

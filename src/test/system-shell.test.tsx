@@ -30,6 +30,20 @@ describe("System-shell notification and unread rules", () => {
     expect(screen.getByTestId("lock-notification-3")).not.toBeVisible();
   });
 
+  it("renders the JSON lock title without the retired wallpaper text on lock or home", () => {
+    const lock = render(
+      <LockScreen timeStr="٩:٥٣" gregorianDate="" hijriDate="" onUnlock={vi.fn()} />,
+    );
+    expect(screen.getByTestId("lock-title").textContent).toBe(LOCK_DATA.title);
+    expect(screen.queryByText("Beyond the prompt")).not.toBeInTheDocument();
+    expect(lock.container.querySelector("[data-wallpaper='lock']")).toBeInTheDocument();
+    lock.unmount();
+
+    const home = render(<HomeScreen onOpenApp={vi.fn()} onOpenReveal={vi.fn()} />);
+    expect(screen.queryByText("Beyond the prompt")).not.toBeInTheDocument();
+    expect(home.container.querySelector("[data-wallpaper='home']")).toBeInTheDocument();
+  });
+
   it("counts 7 messages after the owner's last event-group message and 0 in every other current chat", () => {
     const event = WHATSAPP_DATA.chats.find((chat) => chat.id === "group-event8");
     expect(event).toBeDefined();

@@ -51,3 +51,9 @@
 - [x] 4. Data-derived unread badges
 - [x] 5. Icon-origin open/close motion and home gesture
 - [x] 6. Regression tests and checks at all three requested mobile sizes
+
+## Lock wallpaper and Lost Mode title
+- [x] Use the supplied Serb wallpaper on lock and home without the old wallpaper text
+- [x] Render the JSON lock title in a compact frosted Lost Mode card
+- [x] Verify fixed clock/card positioning, scrolling notifications, and both requested mobile sizes
+- [x] Add regression coverage and keep all 28 tests passing
