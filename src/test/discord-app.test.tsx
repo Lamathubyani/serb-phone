@@ -82,11 +82,15 @@ describe("Discord app", () => {
     expect(secondMsg.compareDocumentPosition(copyBtn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(copyBtn.compareDocumentPosition(thirdMsg) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    const inviteLink = screen.getByTestId("discord-invite-url");
-    expect(inviteLink).toHaveAttribute("href", announce.unlocked.copyInvite.url);
-    expect(inviteLink).toHaveAttribute("target", "_blank");
-    expect(inviteLink).toHaveAttribute("rel", "noopener");
-    expect(inviteLink.textContent).toBe(announce.unlocked.copyInvite.url);
+    // Discord-style invite card: server name and a Join link to the exact invite URL, no invented counts
+    const card = screen.getByTestId("discord-invite-card");
+    expect(card.textContent).toContain("You've been invited to join a server");
+    expect(card.textContent).not.toMatch(/Online|Members/);
+    const join = screen.getByTestId("discord-invite-join");
+    expect(join).toHaveAttribute("href", announce.unlocked.copyInvite.url);
+    expect(join).toHaveAttribute("target", "_blank");
+    expect(join).toHaveAttribute("rel", "noopener");
+    expect(join.textContent).toBe("Join");
 
     // Copy button copies URL and swaps label for check icon only for 2s
     const writeText = vi.fn().mockResolvedValue(undefined);
@@ -167,7 +171,7 @@ describe("Discord app", () => {
       expect(el.textContent).toBe(ch.name);
     }
     expect(screen.queryByTestId("discord-copy-invite")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("discord-invite-url")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("discord-invite-card")).not.toBeInTheDocument();
 
     // Pinned message renders with pin icon
     view.rerender(<DiscordApp serverId="serb" channelId="morning" onSelectRoute={onSelectRoute} />);

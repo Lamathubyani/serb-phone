@@ -48,9 +48,14 @@ export function DiscordApp({ serverId, channelId, data = DISCORD_DATA, onSelectR
     clearTimeout(copyTimer.current); setCopied(true); copyTimer.current = setTimeout(() => setCopied(false), 2000);
   };
   const invite = activeServer && !activeServer.inviteDisabled ? activeChannel?.copyInvite : null;
-  const inviteBlock = () => invite ? <div className="flex flex-col items-start gap-2 pl-11">
-    <Button variant="ios" size="unstyled" data-testid="discord-copy-invite" aria-label={invite.label} onClick={() => void handleCopyInvite(invite.url)} className="min-h-9 rounded-lg bg-discord-blurple px-4 py-2 text-[13px] font-semibold text-icon-paper">{copied ? <Check data-testid="discord-copy-check" className="h-4 w-4" /> : <span dir="auto">{invite.label}</span>}</Button>
-    <a href={invite.url} target="_blank" rel="noopener" dir="ltr" data-testid="discord-invite-url" className="break-all text-xs text-ios-blue underline">{invite.url}</a>
+  const inviteBlock = () => invite && activeServer ? <div dir="ltr" data-testid="discord-invite-card" className="ml-11 max-w-[290px] rounded-lg bg-discord-rail p-3 text-left">
+    <p className="text-[11px] font-bold uppercase tracking-wide text-discord-muted">You've been invited to join a server</p>
+    <div className="mt-2 flex items-center gap-3">
+      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-discord-sidebar"><ServerIcon id={activeServer.id} name={activeServer.name} /></div>
+      <p className="min-w-0 flex-1 truncate text-[15px] font-semibold"><bdi>{activeServer.name}</bdi></p>
+      <a href={invite.url} target="_blank" rel="noopener" data-testid="discord-invite-join" className="shrink-0 rounded-md bg-[#248046] px-4 py-2 text-[13px] font-semibold text-white active:brightness-90">Join</a>
+    </div>
+    <Button variant="ios" size="unstyled" data-testid="discord-copy-invite" aria-label={invite.label} onClick={() => void handleCopyInvite(invite.url)} className="mt-2 min-h-8 text-[12px] font-medium text-ios-blue">{copied ? <Check data-testid="discord-copy-check" className="h-4 w-4" /> : <span dir="auto">{invite.label}</span>}</Button>
   </div> : null;
   const renderChannel = (channel: ParsedDiscordChannel) => {
     const locked = channel.locked || (channel.lockGated && !fileOpened);
