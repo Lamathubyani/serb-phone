@@ -6,6 +6,7 @@ import eveningMeeting1 from "@/assets/photos/evening-first-meeting-1.webp";
 import eveningMeeting2 from "@/assets/photos/evening-first-meeting-2.webp";
 import worldFoodDay from "@/assets/photos/world-food-day.webp";
 import muathSession from "@/assets/photos/muath-community-session.webp";
+import stratumGraph from "@/assets/photos/stratum-graph-view.webp";
 import type {
   AppId,
   DiscordChannel,
@@ -31,7 +32,7 @@ export const PHOTO_ASSET_MAP: Record<string, readonly string[]> = {
   PHOTO_1: [eveningMeeting1, eveningMeeting2],
   PHOTO_2: [faisalPrizeAsset.url, faisalPatentAsset.url],
   PHOTO_3: [saudLatencyAsset.url],
-  PHOTO_4: [],
+  PHOTO_4: [stratumGraph],
   PHOTO_5: [worldFoodDay],
   PHOTO_6: [muathSession],
 };

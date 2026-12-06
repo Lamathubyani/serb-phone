@@ -78,7 +78,7 @@ describe("Notes and Photos JSON rendering fidelity", () => {
     expect(screen.getByTestId("note-detail-body").textContent).toBe(expectedBody);
   });
 
-  it("maps PHOTO_2 (two consecutive Faisal tiles, prize first) and PHOTO_3 (Saud), maps PHOTO_1 (two meeting tiles) and PHOTO_5, skips PHOTO_4, hides caption_for_designers, supports swipe and openPhoto(index)", () => {
+  it("maps PHOTO_2 (two consecutive Faisal tiles, prize first) and PHOTO_3 (Saud), maps PHOTO_1 (two meeting tiles), PHOTO_4 and PHOTO_5, hides caption_for_designers, supports swipe and openPhoto(index)", () => {
     const fixture = {
       photos: [
         {
@@ -100,13 +100,14 @@ describe("Notes and Photos JSON rendering fidelity", () => {
 
     // PHOTO_1 and PHOTO_4 skipped; PHOTO_2 expands to 2 consecutive tiles (prize first), followed by PHOTO_3
     const tiles = screen.getAllByTestId(/^photo-tile-/);
-    expect(tiles).toHaveLength(6);
+    expect(tiles).toHaveLength(7);
     expect(tiles.map((t) => t.getAttribute("data-photo-file"))).toEqual([
       "PHOTO_1",
       "PHOTO_1",
       "PHOTO_2",
       "PHOTO_2",
       "PHOTO_3",
+      "PHOTO_4",
       "PHOTO_5",
     ]);
     expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual([
@@ -115,6 +116,7 @@ describe("Notes and Photos JSON rendering fidelity", () => {
       PHOTO_ASSET_MAP["PHOTO_2"]?.[0],
       PHOTO_ASSET_MAP["PHOTO_2"]?.[1],
       PHOTO_ASSET_MAP["PHOTO_3"]?.[0],
+      PHOTO_ASSET_MAP["PHOTO_4"]?.[0],
       PHOTO_ASSET_MAP["PHOTO_5"]?.[0],
     ]);
     expect(document.body.textContent).not.toContain("INTERNAL_CAPTION");
