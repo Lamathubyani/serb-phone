@@ -128,8 +128,8 @@ export function FilesApp({
                 <MoreHorizontal className="h-5 w-5" />
               </Button>
             </div>
-            <h1 dir="auto" className="mt-3 text-[30px] font-bold">
-              {folderName ?? "على الـ iPhone"}
+            <h1 className="mt-3 text-right text-[30px] font-bold">
+              <bdi dir="auto">{folderName ?? "على الـ iPhone"}</bdi>
             </h1>
             {!folderName && (
               <div className="mt-3 flex items-center gap-2 rounded-lg bg-ios-surface-elevated px-3 py-2">
@@ -146,7 +146,7 @@ export function FilesApp({
             )}
           </header>
           {folderName ? (
-            <div className="flex min-h-0 flex-1 items-center justify-center text-[17px] text-muted-foreground">
+            <div key={folderName} className="rtl-push-view flex min-h-0 flex-1 items-center justify-center text-[17px] text-muted-foreground">
               لا توجد عناصر
             </div>
           ) : (
@@ -176,7 +176,7 @@ export function FilesApp({
                   ) : (
                     <span className="relative flex h-11 w-11 shrink-0 items-center justify-center">
                       <FileText className="h-10 w-10 text-icon-paper" />
-                      <Lock className="absolute bottom-0 left-0 size-3! rounded-full bg-ios-surface text-muted-foreground" />
+                      <Lock className="absolute -bottom-0.5 left-0 size-3! rounded-full bg-ios-surface text-muted-foreground" />
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
@@ -218,8 +218,8 @@ export function FilesApp({
         </>
       )}
       {(screen === "code" || screen === "feedback") && file && (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 pb-4">
-          <LockKeyhole className="h-8 w-8 text-muted-foreground" />
+        <div className="file-keypad-layout flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 pb-4">
+          <LockKeyhole className="h-8 w-8 shrink-0 text-muted-foreground" />
           {file.name && (
             <h1 dir="auto" className="whitespace-pre-wrap text-center text-xl font-semibold">
               {file.name}

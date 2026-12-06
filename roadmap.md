@@ -87,3 +87,21 @@
 - [x] 3. Notes pinned section, body previews and exact note typography
 - [x] 4. Photos actual-image count, square grid and swipe-down shrinking viewer
 - [x] 5. Regression tests and checks at 375×667 and 390×844
+
+## Realism pass 5
+- [x] 1. Mobile browser metadata and touch/drag safety
+- [x] 2. Immediate press feedback across functional and decorative controls
+- [x] 3. Reversible app motion, directional push views, banner exits and reduced-motion fades
+- [x] 4. RTL folder title and document corner badge
+- [x] 5. Wallpaper/server-icon preloads and stable lazy photo tiles
+- [x] 6. Four-size visitor-path QA, repeat visit and all regression tests (57 passing)
+
+### Final QA results
+- [x] PASS — 360×800, 375×667, 390×844 and 430×932: clock/card clearance, app header clearance, fully visible keypad and no horizontal clipping; reviewed screenshots of lock, call, chats, Files, Notes, Photos and announce.
+- [x] PASS — fresh reset, tap unlock, two-second call, decline, banner, Home, Files, locked document, hint, first wrong code, 0041, reveal, announce and exact clipboard URL at all four sizes.
+- [x] PASS — second visit without reset: no call, file directly reveals, announce remains unlocked.
+- [x] PASS — desktop 735×582 remains centered and framed; rapid repeated Home taps fully close the app.
+- [x] PASS — reduced-motion app opening uses opacity-only keyframes; note push view fades without translation.
+- [x] PASS — wallpaper and icon cache warming, lazy/async/non-draggable photos, stable dark tiles, no browser console errors or warnings in the complete runs.
+- [x] PASS — all 57 tests and preview build; story JSON, routes, storage keys and session/passcode/call/announce logic unchanged.
+- Native Safari/Chrome browser bars and physical-device rubber-band behavior are configured but were not tested on physical devices; browser QA used Chromium emulation.

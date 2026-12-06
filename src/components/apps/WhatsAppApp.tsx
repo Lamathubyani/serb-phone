@@ -200,7 +200,8 @@ export function WhatsAppApp({
     return (
       <div
         dir="rtl"
-        className="phone-safe-screen flex h-full w-full flex-col bg-whatsapp-bg text-foreground"
+        key={activeChat.id}
+        className="rtl-push-view phone-safe-screen flex h-full w-full flex-col bg-whatsapp-bg text-foreground"
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-border bg-whatsapp-chrome px-2 py-2">
           <Button

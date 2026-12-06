@@ -11,9 +11,11 @@ import {
 } from "@/lib/whatsappSession";
 import { IosAppIcon } from "./IosAppIcon";
 import { SerbWallpaper } from "./SerbWallpaper";
+import { useExitingBanner } from "@/lib/phoneMotion";
 
 export function IncomingCall({ onOpenChat }: { onOpenChat: (id: string) => void }) {
   const session = useWhatsAppSession();
+  const { displayed: banner, exiting } = useExitingBanner(session.callBanner ? true : null);
   const swipeY = useRef<number | null>(null);
   const call = INCOMING_CALL;
   if (!call) return null;
@@ -85,12 +87,12 @@ export function IncomingCall({ onOpenChat }: { onOpenChat: (id: string) => void 
         </div>
       </div>
     );
-  if (!session.callBanner) return null;
+  if (!banner) return null;
   return (
     <div
       dir="rtl"
-      data-testid="lama-call-banner"
-      className="file-notification-position animate-ios-notif absolute inset-x-3 z-[60]"
+      data-testid={exiting ? "lama-call-banner-exiting" : "lama-call-banner"}
+      className={`file-notification-position ${exiting ? "banner-exit pointer-events-none" : "animate-ios-notif"} absolute inset-x-3 z-[60]`}
       onPointerDown={(event) => {
         swipeY.current = event.clientY;
       }}

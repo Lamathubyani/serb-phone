@@ -61,7 +61,7 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
               onClick={(event) => launch(event.currentTarget, appId)}
               className="home-grid-app group flex flex-col items-center gap-1.5 rounded-none"
             >
-              <div className="transition-transform duration-200 group-active:scale-90">
+              <div className="home-icon-press">
                 <IosAppIcon
                   appId={appId}
                   badge={appId === "whatsapp" ? unread : undefined}

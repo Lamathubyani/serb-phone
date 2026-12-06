@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { BannerNotification } from "@/types/iphone";
 import { IosAppIcon } from "./IosAppIcon";
+import { useExitingBanner } from "@/lib/phoneMotion";
 
 interface NotificationBannerProps {
   notification: BannerNotification | null;
@@ -9,12 +10,13 @@ interface NotificationBannerProps {
   onDismiss: () => void;
 }
 
-export function NotificationBanner({ notification, onTap, onDismiss }: NotificationBannerProps) {
+export function NotificationBanner({ notification: current, onTap, onDismiss }: NotificationBannerProps) {
+  const { displayed: notification, exiting } = useExitingBanner(current);
   if (!notification) return null;
 
   return (
     <div
-      className="file-notification-position animate-ios-notif pointer-events-auto absolute inset-x-3 z-40"
+      className={`file-notification-position ${exiting ? "banner-exit pointer-events-none" : "animate-ios-notif pointer-events-auto"} absolute inset-x-3 z-40`}
       data-testid="file-notification"
     >
       <div className="lock-notification flex items-center gap-2.5 rounded-[22px] p-2.5 backdrop-blur-2xl">

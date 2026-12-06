@@ -8,10 +8,14 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "../components/ui/sonner";
+import homeWallpaper from "@/assets/serb-wallpaper.webp";
+import lockWallpaper from "@/assets/serb-wallpaper-lock.webp";
+import serbIcon from "@/assets/serb-server-icon.png";
+import holbertonIcon from "@/assets/holberton-server-icon.png";
 
 function NotFoundComponent() {
   return (
@@ -78,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "viewport",
         content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
       },
-      { name: "theme-color", content: "#03060d" },
+      { name: "theme-color", content: "#000000" },
       { title: "سرب | Serb" },
       {
         name: "description",
@@ -98,6 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      ...[lockWallpaper, homeWallpaper].map((href) => ({ rel: "preload", as: "image", href })),
     ],
   }),
   shellComponent: RootShell,
@@ -122,6 +127,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    // Warm the icon cache immediately without unused HTML-preload warnings
+    // while a visitor is still exploring the other apps.
+    for (const src of [serbIcon, holbertonIcon]) {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = src;
+    }
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -355,6 +355,10 @@
     opacity: 0;
     transform: translateY(-28px) scale(0.92);
   }
+  75% {
+    opacity: 1;
+    transform: translateY(3px) scale(1);
+  }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -780,12 +784,12 @@
   z-index: 2;
   transform: translateX(100%);
   visibility: hidden;
-  transition: transform 250ms cubic-bezier(0.32, 0.72, 0, 1), visibility 250ms;
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1), visibility 300ms;
 }
 .discord-chat-view[data-open="true"] { transform: translateX(0); visibility: visible; }
 .discord-navigation[data-chat-open="true"] { visibility: hidden; }
-@keyframes profile-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
-.profile-slide { animation: profile-in 250ms cubic-bezier(0.32, 0.72, 0, 1); }
+@keyframes profile-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.profile-slide, .rtl-push-view { animation: profile-in 300ms cubic-bezier(0.32, 0.72, 0, 1); }
 @keyframes ringing-shake {
   0%, 24%, 100% { transform: translateX(0); }
   4%, 12%, 20% { transform: translateX(-3px) rotate(-0.5deg); }
@@ -793,6 +797,44 @@
 }
 .call-shake { animation: ringing-shake 1500ms ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .call-shake, .profile-slide { animation: none; }
-  .discord-chat-view { transition: none; }
+  .call-shake { animation: none; }
+  .profile-slide, .rtl-push-view, .phone-home, .home-page, .animate-ios-notif {
+    animation: phone-fade-in 150ms ease-out both !important;
+  }
+  .discord-chat-view { transform: none; opacity: 0; transition: opacity 150ms, visibility 150ms !important; }
+  .discord-chat-view[data-open="true"] { opacity: 1; }
+  .phone-lock { transform: none !important; }
+  [data-testid="iphone-fullscreen"] > [style], [data-testid="iphone-frame"] [style*="border-radius"] {
+    transform: none !important;
+  }
+  .banner-exit { animation: phone-fade-out 180ms ease-in both !important; }
+}
+
+/* Touch feedback is immediate, including decorative controls; lists alone scroll. */
+.serb-stage-bg, .serb-stage-bg * {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.serb-stage-bg :is(button, a, [role="button"]):active {
+  opacity: 0.6;
+  transition-duration: 0ms;
+}
+.serb-stage-bg :is(button, a, [role="button"]) { touch-action: manipulation; }
+.serb-stage-bg [role="button"].touch-none { touch-action: none; }
+.serb-stage-bg button:active:is([data-testid^="note-list-item"], [data-testid^="files-"], [data-testid="locked-file-item"], [data-testid^="discord-channel-"], [data-testid^="whatsapp-chat-row-"]) {
+  background-color: var(--muted);
+}
+.home-icon-press { transition: transform 100ms; }
+.home-grid-app:active .home-icon-press, .decorative-app:active > :first-child {
+  transform: scale(0.92);
+  transition-duration: 0ms;
+}
+@keyframes phone-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes phone-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes banner-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
+.banner-exit { animation: banner-out 180ms ease-in both; }
+@media (max-height: 700px) and (max-width: 599px) {
+  .file-keypad-layout { gap: 10px; }
 }

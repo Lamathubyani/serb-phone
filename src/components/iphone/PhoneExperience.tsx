@@ -19,6 +19,7 @@ import type { AppId, PhoneLaunchTarget } from "@/types/iphone";
 import { NotificationBanner } from "@/components/iphone/NotificationBanner";
 import { IncomingCall } from "@/components/iphone/IncomingCall";
 import { scheduleIncomingCall } from "@/lib/whatsappSession";
+import { phoneMotion } from "@/lib/phoneMotion";
 import {
   asBanner,
   dismissFileNotification,
@@ -29,7 +30,6 @@ import {
   type FileLink,
 } from "@/lib/fileExperience";
 let lastLaunchRect: DOMRect | null = null;
-const APP_MOTION = { duration: 350, easing: "cubic-bezier(0.32,0.72,0,1)" };
 export function SerbPhoneExperience({ discordDestination }: { discordDestination?: FileLink }) {
   const navigate = useNavigate();
   const notice = useSyncExternalStore(subscribeFileNotification, getFileNotification, () => null);
@@ -68,6 +68,14 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   const [autoRevealed, setAutoRevealed] = useState(false);
   const appLayer = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
+  const appAnimation = useRef<Animation | null>(null);
+  const motionVersion = useRef(0);
+  const cancelAppMotion = useCallback(() => {
+    motionVersion.current += 1;
+    appAnimation.current?.cancel();
+    appAnimation.current = null;
+    closing.current = false;
+  }, []);
   const originTransform = useCallback(() => {
     const bounds = appLayer.current?.getBoundingClientRect();
     if (!bounds || !lastLaunchRect) return "scale(0.85)";
@@ -76,19 +84,16 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   }, []);
   useEffect(() => {
     if (!activeApp || !appLayer.current || !appLayer.current.animate) return;
+    cancelAppMotion();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const animation = appLayer.current.animate(
-      [
-        { transform: originTransform(), opacity: 0.6, borderRadius: "22px" },
-        { transform: "none", opacity: 1, borderRadius: "0px" },
-      ],
-      { ...APP_MOTION, duration: reduced ? 0 : APP_MOTION.duration },
-    );
-    return () => animation.cancel();
-  }, [activeApp, originTransform]);
+    const motion = phoneMotion(originTransform(), false, reduced);
+    appAnimation.current = appLayer.current.animate(motion.frames, motion.options);
+    return cancelAppMotion;
+  }, [activeApp, originTransform, cancelAppMotion]);
 
   const openDiscord = useCallback(
     (link: FileLink) => {
+      cancelAppMotion();
       trackOpenedApp("discord");
       setIsLocked(false);
       setShowSwitcher(false);
@@ -99,11 +104,12 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
       setVisitedApps((prev) => (prev.includes("discord") ? prev : [...prev, "discord" as const]));
       void navigate({ to: "/discord/$server/$channel", params: link });
     },
-    [navigate],
+    [navigate, cancelAppMotion],
   );
 
   const openApp = useCallback(
     (target: PhoneLaunchTarget) => {
+      cancelAppMotion();
       if (target.appId === "discord") {
         openDiscord({
           server: target.discordServerId ?? "serb",
@@ -129,7 +135,7 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
       );
       setVisitedApps((prev) => (prev.includes(target.appId) ? prev : [...prev, target.appId]));
     },
-    [openDiscord],
+    [openDiscord, cancelAppMotion],
   );
 
   const openPhoto = useCallback(
@@ -166,22 +172,19 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
     }
     if (activeApp) {
       if (closing.current) return;
+      appAnimation.current?.cancel();
       closing.current = true;
+      const version = ++motionVersion.current;
       const finish = () => {
+        if (version !== motionVersion.current) return;
         setActiveApp(null);
         closing.current = false;
       };
-      if (
-        appLayer.current?.animate &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        const animation = appLayer.current.animate(
-          [
-            { transform: "none", opacity: 1, borderRadius: "0px" },
-            { transform: originTransform(), opacity: 0, borderRadius: "22px" },
-          ],
-          { ...APP_MOTION, fill: "forwards" },
-        );
+      if (appLayer.current?.animate) {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const motion = phoneMotion(originTransform(), true, reduced);
+        const animation = appLayer.current.animate(motion.frames, { ...motion.options, fill: "forwards" });
+        appAnimation.current = animation;
         void animation.finished.then(finish, finish);
       } else finish();
       if (FINAL_NOTE && !autoRevealed && visitedApps.length >= 3) {

@@ -42,7 +42,7 @@ export function NotesApp({ notes = NOTES_DATA, initialNoteTitle, ref }: NotesApp
     return (
       <div
         dir="rtl"
-        className="phone-safe-screen flex h-full w-full flex-col bg-notes-paper text-foreground"
+        className="rtl-push-view phone-safe-screen flex h-full w-full flex-col bg-notes-paper text-foreground"
       >
         <header className="flex min-h-12 shrink-0 items-center justify-between px-3 pt-1 text-notes-gold">
           <Button variant="ios" size="unstyled" onClick={closeNote} className="gap-0.5 text-[15px]">

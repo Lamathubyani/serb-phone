@@ -206,11 +206,14 @@ export function LockScreen({
       <div
         className="relative z-10 mt-3 flex shrink-0 touch-none items-center justify-between px-5 pb-2 pt-3"
         onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(event.pointerId);
           start.current = event.clientY;
         }}
         onPointerMove={(event) => {
-          if (start.current !== null) setDrag(Math.max(0, start.current - event.clientY));
+          if (start.current !== null) {
+            const distance = Math.max(0, start.current - event.clientY);
+            if (distance > 5) event.currentTarget.setPointerCapture(event.pointerId);
+            setDrag(distance);
+          }
         }}
         onPointerCancel={() => {
           start.current = null;

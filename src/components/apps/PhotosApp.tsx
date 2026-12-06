@@ -158,6 +158,7 @@ export function PhotosApp({ photos = PHOTOS_DATA, initialPhotoIndex, ref }: Phot
                   alt=""
                   loading="lazy"
                   decoding="async"
+                  draggable={false}
                   className="h-full w-full object-cover"
                 />
               </Button>

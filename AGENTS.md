@@ -47,3 +47,4 @@ use the editor.
 - **Files display:** Parse ordered folder/file metadata separately from the locked-file session so presentation changes never alter passcode or reveal rules.
 - **Notes body presentation:** Split the body at its first newline for title styling while the full detail container retains byte-for-byte body text; original JSON titles remain lookup keys.
 - **Photo presentation:** Filter missing image URLs before indexing/counting, keep the grid mounted beneath the viewer, and derive close motion from its selected cell so notification indices and swipe navigation share one display order.
+- **Phone motion:** Use shared fade/zoom keyframes and version-guarded app animations; retain dismissed banners briefly for exit motion without changing session timers or navigation rules.

@@ -14,7 +14,7 @@ interface DiscordAppProps {
 }
 function ServerIcon({ id, name }: { id: string; name: string }) {
   const src = id === "serb" ? serbIcon : id === "holberton" ? holbertonIcon : null;
-  return src ? <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" /> : <span dir="auto">{Array.from(name)[0] ?? ""}</span>;
+  return src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false} className="h-full w-full object-contain" /> : <span dir="auto">{Array.from(name)[0] ?? ""}</span>;
 }
 function DiscordMark() {
   return <svg aria-hidden="true" viewBox="0 0 28 22" className="h-6 w-7 fill-current"><path d="M23 2a23 23 0 0 0-5-2l-.6 1.4a20 20 0 0 0-6.8 0L10 0a23 23 0 0 0-5 2C2 6 0 12 1 17a22 22 0 0 0 6 3l1.2-2-2-1a18 18 0 0 0 15.6 0l-2 1 1.2 2a22 22 0 0 0 6-3c1-5-1-11-4-15ZM9 14c-1.5 0-2.5-1.2-2.5-2.8S7.5 8.4 9 8.4s2.5 1.2 2.5 2.8S10.5 14 9 14Zm10 0c-1.5 0-2.5-1.2-2.5-2.8S17.5 8.4 19 8.4s2.5 1.2 2.5 2.8S20.5 14 19 14Z" /></svg>;
