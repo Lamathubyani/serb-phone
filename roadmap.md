@@ -105,3 +105,8 @@
 - [x] PASS — wallpaper and icon cache warming, lazy/async/non-draggable photos, stable dark tiles, no browser console errors or warnings in the complete runs.
 - [x] PASS — all 57 tests and preview build; story JSON, routes, storage keys and session/passcode/call/announce logic unchanged.
 - Native Safari/Chrome browser bars and physical-device rubber-band behavior are configured but were not tested on physical devices; browser QA used Chromium emulation.
+
+## Pass 5b — icon artwork only
+- [x] 1. Shared inline SVG artwork and isolated color tokens; retain all icon bounds, labels, order and flows
+- [x] 2. Label/order regression tests and all existing tests (59 passing)
+- [x] 3. Visual checks at 375×667 and 390×844, including reused notification/banner artwork; existing icon sizes and labels unchanged, no browser errors or warnings

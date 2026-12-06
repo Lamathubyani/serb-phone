@@ -607,7 +607,7 @@
   overflow: hidden;
   color: var(--icon-paper);
   background: var(--icon-mail-base);
-  box-shadow: var(--text-shadow);
+  box-shadow: var(--app-art-shadow);
 }
 .system-icon-small {
   width: 38px;
@@ -838,3 +838,45 @@
 @media (max-height: 700px) and (max-width: 599px) {
   .file-keypad-layout { gap: 10px; }
 }
+
+/* Isolated artwork tokens never recolor app screens, document glyphs or wallpaper. */
+:root {
+  --app-art-paper: #ffffff;
+  --app-art-ink: #080808;
+  --app-art-green-top: #5FFC7B;
+  --app-art-green-base: #28D146;
+  --app-art-discord: #5865F2;
+  --app-art-folder-top: #1E88F5;
+  --app-art-folder-base: #4FB3FF;
+  --app-art-notes-band: #FFD60A;
+  --app-art-rule: #d8d8dd;
+  --app-art-gear-top: #9A9AA0;
+  --app-art-gear-base: #6E6E73;
+  --app-art-gear-dark: #35353a;
+  --app-art-gear-rim: #bfc0c6;
+  --app-art-weather-top: #3DA0F5;
+  --app-art-weather-base: #1C6FD9;
+  --app-art-sun: #ffd52d;
+  --app-art-map-paper: #f1eddc;
+  --app-art-map-green: #b9df9a;
+  --app-art-map-block: #e5dfc5;
+  --app-art-map-road: #4ba5ec;
+  --app-art-calculator-base: #333337;
+  --app-art-key-dark: #46464a;
+  --app-art-key-grey: #79797e;
+  --app-art-orange: #ff9500;
+  --app-art-camera-top: #e6e6e9;
+  --app-art-camera-base: #b7b7bd;
+  --app-art-lens: #12263c;
+  --app-art-lens-glint: #47688d;
+  --app-art-mail-top: #1A8CFF;
+  --app-art-mail-base: #0A62E0;
+  --app-art-store-top: #1FB6FF;
+  --app-art-store-base: #0A6CFF;
+  --app-art-red: #ef3340;
+  --app-art-compass: #139ce8;
+  --app-art-music-top: #FC5C7D;
+  --app-art-music-base: #F5254B;
+  --app-art-shadow: 0 2px 5px oklch(0 0 0 / 16%);
+}
+.ios-icon-artwork { box-shadow: var(--app-art-shadow); }
