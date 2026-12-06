@@ -72,3 +72,11 @@
 - [x] 4. One-shot Lama call, banner, chat message and call history
 - [x] 5. Profile/status Settings tab
 - [x] 6. Regression tests (34 passing) and checks at 375×667 and 390×844
+
+## Realism pass 3
+- [x] 1. Move one-shot call to JSON after-unlock timing, vibration and ringing shake
+- [x] 2. Discord LTR rail, categories, channel kinds, list/chat navigation and decorative chrome
+- [x] 2. Use the newly supplied serb-server-icon.png and holberton-server-icon.png in the rail and topic-message avatars
+- [x] 3. WhatsApp contact and group profiles
+- [x] 4. Latest-message ordering and singular unread divider
+- [x] 5. Regression tests and checks at 375×667 and 390×844

@@ -38,5 +38,8 @@ use the editor.
 - **Shared phone routing:** Render the same PhoneExperience shell from the index and Discord destination routes so deep links retain phone framing and existing app hooks.
 - **Locked file session:** Parse only public display fields in fileExperience; keep file-open persistence, attempt counting, and notification scheduling independent of app mounts so navigation does not restart them.
 - **System-shell presentation:** Keep decorative icons separate from the five functional app modules, derive unread badges from parsed chat messages, and retain the home underneath app-motion layers for reversible icon-origin transitions.
-- **WhatsApp session:** Keep read-chat state, one-shot call timers/history and call banners in a browser-hydrated external store shared by Home, WhatsApp and the phone shell; storage failures fall back to memory so navigation never restarts the call.
+- **WhatsApp session:** Keep read-chat state, one-shot JSON after-unlock call timers/history, guarded vibration and call banners in a browser-hydrated external store shared by Home, WhatsApp and the phone shell; storage failures fall back to memory so navigation never restarts the call.
 - **Message-time display:** Format JSON message and notification times through one browser-safe helper, preserving non-time labels and keeping the live lock clock separate.
+
+- **Discord navigation:** Parse categories, channel kinds and unread flags into the browser-safe Discord data model; keep list/chat presentation state local while channel selection updates the existing phone route. Voice selections never navigate.
+- **WhatsApp profiles and ordering:** Reuse the profile view for contacts and groups, expose only parsed member roles and media flags, and sort a copy of chats by pinned status and data date/time so live call messages move without mutating story data.

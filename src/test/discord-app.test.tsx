@@ -134,14 +134,14 @@ describe("Discord app", () => {
 
     for (const ch of serb.channels) {
       const el = screen.getByTestId(`discord-channel-${ch.id}`);
-      expect(el.textContent).toContain(`# ${ch.name}`);
+      expect(screen.getByTestId(`discord-channel-name-${ch.id}`).textContent).toBe(ch.name);
       if ("badge" in ch && typeof ch.badge === "string") {
         expect(screen.getByTestId(`discord-channel-badge-${ch.id}`).textContent).toBe(ch.badge);
       }
     }
 
     fireEvent.click(screen.getByTestId("discord-server-holberton"));
-    expect(onSelectRoute).toHaveBeenCalledWith({ server: "holberton", channel: "announcements" });
+    expect(onSelectRoute).toHaveBeenCalledWith({ server: "holberton", channel: "welcome" });
 
     view.rerender(
       <DiscordApp serverId="holberton" channelId="announcements" onSelectRoute={onSelectRoute} />,
@@ -149,7 +149,7 @@ describe("Discord app", () => {
 
     for (const ch of holberton.channels) {
       const el = screen.getByTestId(`discord-channel-${ch.id}`);
-      expect(el.textContent).toBe(`# ${ch.name}`);
+      expect(el.textContent).toBe(ch.name);
     }
     expect(screen.queryByTestId("discord-copy-invite")).not.toBeInTheDocument();
     expect(screen.queryByTestId("discord-invite-url")).not.toBeInTheDocument();

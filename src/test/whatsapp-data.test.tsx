@@ -223,7 +223,7 @@ describe("Lost phone JSON rendering fidelity", () => {
     // Group header opens members list with name + role
     fireEvent.click(screen.getByTestId("group-header-button"));
     expect(screen.getAllByTestId("group-member-name").map((n) => n.textContent)).toEqual([
-      "سعود",
+      "أنت",
       "لمى",
     ]);
     expect(screen.getAllByTestId("group-member-role").map((n) => n.textContent)).toEqual([

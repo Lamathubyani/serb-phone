@@ -17,6 +17,9 @@ export function parseIncomingCall(raw: unknown) {
   return {
     from: text(call["from"]),
     chat: text(call["chat"]),
+    trigger: text(call["trigger"]),
+    delaySeconds: typeof call["delaySeconds"] === "number" ? Math.max(0, call["delaySeconds"]) : 0,
+    vibrate: call["vibrate"] === true,
     thenMessage: {
       from: text(message["from"]),
       text: text(message["text"]),
@@ -51,6 +54,17 @@ let callTime = "";
 const listeners = new Set<() => void>();
 const timers = new Set<ReturnType<typeof setTimeout>>();
 let answerTimer: ReturnType<typeof setTimeout> | undefined;
+let vibrationTimer: ReturnType<typeof setInterval> | undefined;
+function vibrate(pattern: number | number[]) {
+  if (typeof navigator === "undefined" || !("vibrate" in navigator) || typeof navigator.vibrate !== "function") return;
+  try { navigator.vibrate(pattern); } catch { /* Unsupported device or denied user activation. */ }
+}
+function stopVibration() {
+  if (vibrationTimer === undefined) return;
+  clearInterval(vibrationTimer);
+  vibrationTimer = undefined;
+  vibrate(0);
+}
 function update(patch: Partial<WhatsAppSession>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
@@ -120,7 +134,7 @@ export function markChatRead(id: string) {
 }
 export function scheduleIncomingCall() {
   hydrateWhatsAppSession();
-  if (!INCOMING_CALL || callDone) return;
+  if (!INCOMING_CALL || INCOMING_CALL.trigger !== "after-unlock" || callDone) return;
   callDone = true;
   try {
     localStorage.setItem("serb.lamaCallDone", "1");
@@ -130,11 +144,17 @@ export function scheduleIncomingCall() {
   later(() => {
     callTime = currentRiyadhMessageTime();
     update({ callPhase: "ringing" });
+    if (INCOMING_CALL.vibrate) {
+      const pattern = [500, 300, 500, 300, 500, 1200];
+      vibrate(pattern);
+      vibrationTimer = setInterval(() => vibrate(pattern), 3300);
+    }
     answerTimer = later(finishIncomingCall, 10000);
-  }, 1200);
+  }, INCOMING_CALL.delaySeconds * 1000);
 }
 export function finishIncomingCall() {
   if (state.callPhase === "idle") return;
+  stopVibration();
   clearTimeout(answerTimer);
   const callEvent = { callTime, messageTime: currentRiyadhMessageTime() };
   const chat = INCOMING_CALL?.thenMessage.chat || INCOMING_CALL?.chat;
@@ -154,6 +174,7 @@ export function finishIncomingCall() {
 }
 export function acceptIncomingCall() {
   if (state.callPhase !== "ringing") return;
+  stopVibration();
   clearTimeout(answerTimer);
   update({ callPhase: "connecting" });
   later(() => {
@@ -192,6 +213,7 @@ export function withCallMessages(
   return { ...chat, days, previewText: message.text, lastTime: message.t };
 }
 export function resetWhatsAppSession() {
+  stopVibration();
   timers.forEach((timer) => clearTimeout(timer));
   timers.clear();
   answerTimer = undefined;

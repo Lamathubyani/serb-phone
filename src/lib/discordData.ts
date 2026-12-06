@@ -15,6 +15,10 @@ export interface ParsedDiscordChannel {
   lockedText: string;
   unlockedMessages: string[];
   copyInvite: DiscordCopyInvite | null;
+  category: string;
+  kind: string;
+  locked: boolean;
+  unread: boolean;
 }
 
 export interface ParsedDiscordServer {
@@ -22,6 +26,7 @@ export interface ParsedDiscordServer {
   name: string;
   inviteDisabled: boolean;
   channels: ParsedDiscordChannel[];
+  categories: string[];
 }
 
 export interface ParsedDiscordData {
@@ -91,10 +96,16 @@ export function parseDiscordData(raw: unknown): ParsedDiscordData {
         lockedText: readText(c["lockedText"]),
         unlockedMessages,
         copyInvite,
+        category: readString(c["category"]),
+        kind: readString(c["kind"]) || "text",
+        locked: c["locked"] === true,
+        unread: c["unread"] === true,
       });
     }
 
-    servers.push({ id, name, inviteDisabled, channels });
+    const categories = Array.isArray(s["categories"])
+      ? s["categories"].filter((value): value is string => typeof value === "string") : [];
+    servers.push({ id, name, inviteDisabled, channels, categories });
   }
 
   return { owner, servers };

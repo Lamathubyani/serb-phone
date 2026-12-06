@@ -53,8 +53,8 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   const [isLocked, setIsLocked] = useState(!discordDestination);
   const [activeApp, setActiveApp] = useState<AppId | null>(discordDestination ? "discord" : null);
   useEffect(() => {
-    if (activeApp === "files") scheduleIncomingCall();
-  }, [activeApp]);
+    if (!isLocked) scheduleIncomingCall();
+  }, [isLocked]);
   const [showSwitcher, setShowSwitcher] = useState(false);
   const [recentApps, setRecentApps] = useState<AppId[]>([]);
   const [visitedApps, setVisitedApps] = useState<AppId[]>([]);

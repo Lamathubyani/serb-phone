@@ -113,6 +113,7 @@ function parseMessages(
       text: readExactString(item["text"]),
       t: readExactString(item["t"]),
       pinned: item["pinned"] === true,
+      image: item["type"] === "image" || typeof item["image"] === "string" || typeof item["file"] === "string",
     });
   });
   return result;

@@ -67,7 +67,7 @@ describe("WhatsApp realism rules", () => {
     fireEvent.click(screen.getByRole("button", { name: "الإعدادات" }));
     expect(screen.getByTestId("whatsapp-status").textContent).toBe(WHATSAPP_DATA.statusText);
   });
-  it("rings 1.2 seconds after the first Files opening only, adds one Lama unread and home badge 2", () => {
+  it("rings 2 seconds after unlock only, adds one Lama unread and home badge 2", () => {
     render(
       <>
         <IncomingCall onOpenChat={vi.fn()} />
@@ -75,7 +75,7 @@ describe("WhatsApp realism rules", () => {
       </>,
     );
     act(scheduleIncomingCall);
-    advance(1199);
+    advance(1999);
     expect(screen.queryByTestId("incoming-call")).not.toBeInTheDocument();
     advance(1);
     expect(screen.getByTestId("incoming-call")).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe("WhatsApp realism rules", () => {
     const open = vi.fn();
     render(<IncomingCall onOpenChat={open} />);
     act(scheduleIncomingCall);
-    advance(1200);
+    advance(2000);
     fireEvent.click(screen.getByRole("button", { name: "قبول" }));
     expect(getWhatsAppSession().callPhase).toBe("connecting");
     advance(1499);
@@ -115,7 +115,7 @@ describe("WhatsApp realism rules", () => {
         <WhatsAppApp initialChatId="lama" />
       </StrictMode>,
     );
-    expect(screen.getByTestId("whatsapp-unread-divider").textContent).toBe("1 رسائل غير مقروءة");
+    expect(screen.getByTestId("whatsapp-unread-divider").textContent).toBe("1 رسالة غير مقروءة");
     expect(screen.getByTestId("whatsapp-missed-call")).toBeInTheDocument();
     expect(screen.getAllByTestId("whatsapp-message-text").at(-1)?.textContent).toBe(
       "لحد يدري عن الملف!",
@@ -133,20 +133,20 @@ describe("WhatsApp realism rules", () => {
       hydrateWhatsAppSession();
       scheduleIncomingCall();
     });
-    advance(1200);
+    advance(2000);
     advance(9999);
     expect(getWhatsAppSession().callPhase).toBe("ringing");
     advance(1);
     expect(getWhatsAppSession().callPhase).toBe("idle");
     expect(unreadCount(lama())).toBe(1);
     act(scheduleIncomingCall);
-    advance(1200);
+    advance(2000);
     expect(getWhatsAppSession().callPhase).toBe("idle");
     act(() => {
       resetWhatsAppSession();
       scheduleIncomingCall();
     });
-    advance(1200);
+    advance(2000);
     expect(getWhatsAppSession().callPhase).toBe("ringing");
   });
 });

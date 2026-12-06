@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LOCK_OWNER, WHATSAPP_DATA } from "@/data/serbData";
+import { sortWhatsAppChats } from "@/lib/whatsappOrder";
 import { formatMessageTime } from "@/lib/messageTime";
 import { unreadCount } from "@/lib/unread";
 import {
@@ -107,7 +108,7 @@ export function WhatsAppApp({
   owner = LOCK_OWNER,
 }: WhatsAppAppProps) {
   const session = useWhatsAppSession();
-  const chats = data.chats.map((chat) => withCallMessages(chat, session.callEvent));
+  const chats = sortWhatsAppChats(data.chats.map((chat) => withCallMessages(chat, session.callEvent)));
   const [activeChatId, setActiveChatId] = useState<string | null>(initialChatId ?? null);
   const [showMembers, setShowMembers] = useState(false);
   const [pinnedIndex, setPinnedIndex] = useState(0);
@@ -182,8 +183,8 @@ export function WhatsAppApp({
   }, [activeChatId, preparedChat, visitUnread, initialPinned, showMembers, session.callEvent]);
 
   if (activeChat) {
-    if (showMembers && activeChat.isGroup)
-      return <WhatsAppMembersView chat={activeChat} onClose={() => setShowMembers(false)} />;
+    if (showMembers)
+      return <WhatsAppMembersView chat={activeChat} owner={owner} onClose={() => setShowMembers(false)} />;
     const messages = activeChat.days.flatMap((day) => day.messages);
     const actualMessages = messages.filter((message) => !message.system);
     const firstUnreadId =
@@ -218,9 +219,9 @@ export function WhatsAppApp({
           <Button
             variant="ios"
             size="unstyled"
-            data-testid={activeChat.isGroup ? "group-header-button" : undefined}
+            data-testid={activeChat.isGroup ? "group-header-button" : "contact-header-button"}
             onClick={() => {
-              if (activeChat.isGroup) setShowMembers(true);
+              setShowMembers(true);
             }}
             className="flex min-w-0 flex-1 justify-start gap-2 text-right"
           >
@@ -318,7 +319,7 @@ export function WhatsAppApp({
                             dir="auto"
                             className="rounded-full bg-whatsapp-chrome px-4 py-1.5 text-[12px] text-foreground/80"
                           >
-                            {visitUnread} رسائل غير مقروءة
+                            {visitUnread === 1 ? "1 رسالة غير مقروءة" : `${visitUnread} رسائل غير مقروءة`}
                           </span>
                         </div>
                       )}

@@ -22,7 +22,7 @@ export function IncomingCall({ onOpenChat }: { onOpenChat: (id: string) => void 
       <div
         dir="rtl"
         data-testid="incoming-call"
-        className="phone-safe-screen absolute inset-0 z-[60] flex flex-col items-center overflow-hidden bg-hardware text-icon-paper"
+        className={`phone-safe-screen absolute inset-0 z-[60] flex flex-col items-center overflow-hidden bg-hardware text-icon-paper ${session.callPhase === "ringing" ? "call-shake" : ""}`}
       >
         <div aria-hidden="true" className="call-wallpaper pointer-events-none absolute inset-0">
           <SerbWallpaper variant="home" />
