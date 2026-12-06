@@ -57,3 +57,9 @@
 - [x] Render the JSON lock title in a compact frosted Lost Mode card
 - [x] Verify fixed clock/card positioning, scrolling notifications, and both requested mobile sizes
 - [x] Add regression coverage and keep all 28 tests passing
+
+## Lock-only wallpaper — Prompt 1c
+- [x] 1. Use the supplied lock-only wallpaper and preserve the home wallpaper
+- [x] 2. Remove the hard-edged readability rectangle without dimming the logo
+- [x] 3. Verify logo clearance and fixed clock/card at 390×844 and 375×667
+- [x] 4. Verify distinct wallpaper sources and run all existing tests (28 passed)

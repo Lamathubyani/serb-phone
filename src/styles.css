@@ -203,7 +203,6 @@
   --widget-header: oklch(0.87 0.16 92);
   --wallpaper-fallback: #120e26;
   --lost-mode-glass: oklch(1 0 0 / 15%);
-  --lock-readability-scrim: oklch(0 0 0 / 15%);
   --stage: oklch(0.055 0.003 270);
   --notification-glass: oklch(1 0 0 / 14%);
   --dock-glass: oklch(0.83 0.018 270 / 18%);
@@ -435,11 +434,8 @@
   background-repeat: no-repeat;
 }
 
-.lock-readability-overlay {
-  position: absolute;
-  inset: -12px -16px -8px;
-  background: var(--lock-readability-scrim);
-  pointer-events: none;
+.lock-logo-gap {
+  height: 17%;
 }
 .lost-mode-card {
   background: var(--lost-mode-glass);

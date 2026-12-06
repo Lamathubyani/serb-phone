@@ -123,7 +123,6 @@ export function LockScreen({
     >
       <SerbWallpaper variant="lock" />
       <div className="relative z-10 shrink-0 pt-3 text-center">
-        <div aria-hidden="true" className="lock-readability-overlay" />
         <div className="relative flex flex-col items-center">
           {gregorianDate && (
             <p
@@ -202,6 +201,7 @@ export function LockScreen({
           })}
         </div>
       </div>
+      <div aria-hidden="true" className="lock-logo-gap shrink-0" />
       <div
         className="relative z-10 mt-3 flex shrink-0 touch-none items-center justify-between px-5 pb-2 pt-3"
         onPointerDown={(event) => {

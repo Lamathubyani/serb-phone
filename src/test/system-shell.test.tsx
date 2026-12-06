@@ -5,6 +5,8 @@ import { LockScreen, notificationGroups } from "@/components/iphone/LockScreen";
 import { HomeScreen } from "@/components/iphone/HomeScreen";
 import { chatsWithUnread, unreadCount } from "@/lib/unread";
 import { isUnlockSwipe } from "@/lib/phoneGestures";
+import wallpaperUrl from "@/assets/serb-wallpaper.webp";
+import lockWallpaperUrl from "@/assets/serb-wallpaper-lock.webp";
 
 afterEach(cleanup);
 describe("System-shell notification and unread rules", () => {
@@ -36,12 +38,16 @@ describe("System-shell notification and unread rules", () => {
     );
     expect(screen.getByTestId("lock-title").textContent).toBe(LOCK_DATA.title);
     expect(screen.queryByText("Beyond the prompt")).not.toBeInTheDocument();
-    expect(lock.container.querySelector("[data-wallpaper='lock']")).toBeInTheDocument();
+    expect(lock.container.querySelector("[data-wallpaper='lock']")).toHaveStyle({
+      backgroundImage: `url("${lockWallpaperUrl}")`,
+    });
     lock.unmount();
 
     const home = render(<HomeScreen onOpenApp={vi.fn()} onOpenReveal={vi.fn()} />);
     expect(screen.queryByText("Beyond the prompt")).not.toBeInTheDocument();
-    expect(home.container.querySelector("[data-wallpaper='home']")).toBeInTheDocument();
+    expect(home.container.querySelector("[data-wallpaper='home']")).toHaveStyle({
+      backgroundImage: `url("${wallpaperUrl}")`,
+    });
   });
 
   it("counts 7 messages after the owner's last event-group message and 0 in every other current chat", () => {
