@@ -867,7 +867,10 @@
         "from": "لمى",
         "chat": "lama",
         "kind": "whatsapp-voice",
-        "trigger": "first-open:files",
+        "trigger": "after-unlock",
+        "delaySeconds": 2,
+        "anywhere": true,
+        "vibrate": true,
         "once": true,
         "outcome": "drops-on-accept-or-decline",
         "src": "قرار سعود 12-06 (بدل المنبه)",
@@ -979,12 +982,89 @@
       },
       {
         "id": "holberton",
-        "name": "هولبيرتون",
+        "name": "Holberton School",
         "invite": null,
+        "categories": ["General Infos", "Community", "Campus - 🇸🇦 Saudi Arabia"],
         "channels": [
           {
+            "id": "welcome",
+            "name": "welcome",
+            "category": "General Infos",
+            "kind": "text",
+            "locked": false,
+            "unread": true
+          },
+          {
+            "id": "rules",
+            "name": "rules",
+            "category": "General Infos",
+            "kind": "rules",
+            "locked": false,
+            "unread": false
+          },
+          {
+            "id": "infos-announcements",
+            "name": "announcements",
+            "category": "General Infos",
+            "kind": "text",
+            "locked": false,
+            "unread": false
+          },
+          {
+            "id": "incidents",
+            "name": "incidents",
+            "category": "General Infos",
+            "kind": "text",
+            "locked": false,
+            "unread": true
+          },
+          {
+            "id": "global",
+            "name": "global",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
+            "id": "random",
+            "name": "random",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
+            "id": "jobs",
+            "name": "jobs",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
+            "id": "events",
+            "name": "events",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "games",
+            "name": "games",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
             "id": "announcements",
-            "name": "الإعلانات",
+            "name": "announcement",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "announcement",
+            "locked": true,
+            "unread": false,
             "topic": {
               "text": "أهلًا بالدفعة 8 👋 هنا القناة الرئيسية للتواصل مع هولبيرتون\nالدعوة توصلكم على الإيميل 📩",
               "src": "draft:D14 | + D18  (11.14)"
@@ -992,19 +1072,83 @@
           },
           {
             "id": "general",
-            "name": "عام",
+            "name": "general",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": true,
             "topic": {
               "text": "سوالف الطلاب",
               "src": "draft:D14"
             }
           },
           {
+            "id": "sau-0626",
+            "name": "sau-0626",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "tuwaiq_tech",
+            "name": "tuwaiq_tech",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "انجازات-طويقيين",
+            "name": "انجازات-طويقيين",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
             "id": "questions",
-            "name": "أسئلة",
+            "name": "need-help",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": true,
             "topic": {
               "text": "اسأل، والمنتورز يردون",
               "src": "draft:D14"
             }
+          },
+          {
+            "id": "general-voice",
+            "name": "general-voice",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "voice",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "classroom-1",
+            "name": "classroom-1",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "voice",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "classroom-2",
+            "name": "classroom-2",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "voice",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "classroom-3",
+            "name": "classroom-3",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "voice",
+            "locked": true,
+            "unread": false
           }
         ]
       }
