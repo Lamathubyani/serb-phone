@@ -18,6 +18,21 @@ afterEach(() => {
 });
 
 describe("Discord app", () => {
+  it("keeps Arabic channel names left-aligned beside their icons in both servers", () => {
+    const view = render(<DiscordApp serverId="serb" channelId="announce" />);
+    for (const id of ["announce", "morning", "evening", "welcome"]) {
+      const name = screen.getByTestId(`discord-channel-name-${id}`);
+      expect(name).toHaveClass("text-left");
+      expect(name).not.toHaveClass("text-right", "text-start");
+      expect(name).toHaveAttribute("dir", "ltr");
+      expect(name.querySelector("bdi")).toHaveAttribute("dir", "auto");
+    }
+    expect(screen.getByTestId("discord-active-channel")).toHaveClass("text-left");
+    expect(screen.getByTestId("discord-active-channel")).toHaveAttribute("dir", "ltr");
+    view.rerender(<DiscordApp serverId="holberton" channelId="انجازات-طويقيين" />);
+    expect(screen.getByTestId("discord-channel-name-انجازات-طويقيين")).toHaveClass("text-left");
+  });
+
   it("shows lockedText when the file is unopened and unlocked messages + copy button when opened", async () => {
     const serb = rawData.discord.servers.find((s) => s.id === "serb");
     const announce = serb?.channels.find((c) => c.id === "announce");
