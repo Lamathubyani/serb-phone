@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Delete, LockKeyhole } from "lucide-react";
+import {
+  ChevronRight,
+  Clock,
+  Delete,
+  FileText,
+  Folder,
+  Lock,
+  LockKeyhole,
+  MoreHorizontal,
+  Search,
+  Users,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   LOCKED_FILE,
@@ -9,6 +20,7 @@ import {
   type FileLink,
   type LockedFile,
 } from "@/lib/fileExperience";
+import { FILE_DISPLAY_ITEMS } from "@/lib/filesPresentation";
 export { isFileOpened } from "@/lib/fileExperience";
 
 interface FilesAppProps {
@@ -27,6 +39,9 @@ export function FilesApp({
     if (!initialOpen || !file) return "list";
     return isFileOpened() ? "reveal" : "code";
   });
+  const [folderName, setFolderName] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState("تصفح");
   const [digits, setDigits] = useState("");
   const [feedback, setFeedback] = useState("");
   const [shake, setShake] = useState(false);
@@ -46,6 +61,17 @@ export function FilesApp({
     if (result === "wrong") {
       setFeedback(file.wrongAttempt1);
       setShake(true);
+      if (
+        typeof navigator !== "undefined" &&
+        "vibrate" in navigator &&
+        typeof navigator.vibrate === "function"
+      ) {
+        try {
+          navigator.vibrate(80);
+        } catch {
+          /* Unsupported or denied vibration. */
+        }
+      }
       timer.current = setTimeout(() => {
         setDigits("");
         setShake(false);
@@ -80,26 +106,116 @@ export function FilesApp({
           </Button>
         </div>
       )}
-      {screen === "list" && file && (
-        <div className="px-4 pt-5">
-          <Button
-            variant="ios"
-            size="unstyled"
-            data-testid="locked-file-item"
-            onClick={() => {
-              setFeedback("");
-              setDigits("");
-              if (isFileOpened()) reveal();
-              else setScreen("code");
-            }}
-            className="flex min-h-16 w-full justify-start gap-4 rounded-lg border border-border bg-ios-surface-elevated p-4 text-right"
-          >
-            <LockKeyhole className="h-6 w-6 shrink-0 text-ios-blue" />
-            <span dir="auto" className="whitespace-pre-wrap break-words">
-              {file.name}
-            </span>
-          </Button>
-        </div>
+      {screen === "list" && (
+        <>
+          <header className="shrink-0 px-4 pt-2 pb-3">
+            <div className="flex items-center justify-between text-ios-blue">
+              <Button
+                variant="ios"
+                size="unstyled"
+                onClick={() => setFolderName(null)}
+                className="gap-0.5 text-[16px]"
+              >
+                <ChevronRight className="h-5 w-5" />
+                تصفح
+              </Button>
+              <Button
+                variant="ios"
+                size="unstyled"
+                aria-label="…"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-ios-surface-elevated"
+              >
+                <MoreHorizontal className="h-5 w-5" />
+              </Button>
+            </div>
+            <h1 dir="auto" className="mt-3 text-[30px] font-bold">
+              {folderName ?? "على الـ iPhone"}
+            </h1>
+            {!folderName && (
+              <div className="mt-3 flex items-center gap-2 rounded-lg bg-ios-surface-elevated px-3 py-2">
+                <Search className="h-4 w-4 text-muted-foreground" />
+                <input
+                  dir="auto"
+                  aria-label="بحث"
+                  placeholder="بحث"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-[15px] outline-none"
+                />
+              </div>
+            )}
+          </header>
+          {folderName ? (
+            <div className="flex min-h-0 flex-1 items-center justify-center text-[17px] text-muted-foreground">
+              لا توجد عناصر
+            </div>
+          ) : (
+            <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4">
+              {FILE_DISPLAY_ITEMS.filter(
+                (item) => (item.folder || file?.name === item.name) && item.name.includes(query),
+              ).map((item) => (
+                <Button
+                  key={item.name}
+                  variant="ios"
+                  size="unstyled"
+                  data-testid={item.folder ? "files-folder-item" : "locked-file-item"}
+                  onClick={() => {
+                    if (item.folder) {
+                      setFolderName(item.name);
+                      return;
+                    }
+                    setFeedback("");
+                    setDigits("");
+                    if (isFileOpened()) reveal();
+                    else setScreen("code");
+                  }}
+                  className="flex min-h-20 w-full justify-start gap-4 rounded-none border-b border-border py-3 text-right"
+                >
+                  {item.folder ? (
+                    <Folder className="h-11 w-11 shrink-0 fill-ios-blue text-ios-blue" />
+                  ) : (
+                    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center">
+                      <FileText className="h-10 w-10 text-icon-paper" />
+                      <Lock className="absolute bottom-0 left-0 size-3! rounded-full bg-ios-surface text-muted-foreground" />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span dir="auto" className="block whitespace-pre-wrap text-[16px] font-medium">
+                      {item.name}
+                    </span>
+                    <span
+                      dir="auto"
+                      data-testid="files-item-detail"
+                      className="mt-1 block text-[12px] text-muted-foreground"
+                    >
+                      {item.modified}
+                      {item.empty ? `${item.modified ? " · " : ""}فارغ` : ""}
+                    </span>
+                  </span>
+                </Button>
+              ))}
+            </div>
+          )}
+          <nav className="grid shrink-0 grid-cols-3 border-t border-border px-4 pt-2 pb-1">
+            {[
+              { label: "حديثة", icon: Clock },
+              { label: "مشترك", icon: Users },
+              { label: "تصفح", icon: Folder },
+            ].map(({ label, icon: Icon }) => (
+              <Button
+                key={label}
+                variant="ios"
+                size="unstyled"
+                aria-pressed={tab === label}
+                onClick={() => setTab(label)}
+                className={`flex flex-col gap-1 text-[10px] ${tab === label ? "text-ios-blue" : "text-muted-foreground"}`}
+              >
+                <Icon className="h-5 w-5" />
+                {label}
+              </Button>
+            ))}
+          </nav>
+        </>
       )}
       {(screen === "code" || screen === "feedback") && file && (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 pb-4">
@@ -150,10 +266,16 @@ export function FilesApp({
                 variant="ios"
                 size="unstyled"
                 disabled={screen !== "code" || shake}
+                aria-label={n}
                 onClick={() => enter(n)}
-                className="h-16 w-16 rounded-full bg-ios-surface-elevated text-[28px] tabular-nums hover:bg-secondary"
+                className="flex h-16 w-16 flex-col gap-0 rounded-full bg-foreground/10 text-[28px] tabular-nums hover:bg-foreground/20 active:bg-foreground/30"
               >
-                {n}
+                <span className="leading-8">{n}</span>
+                {Number(n) >= 2 && (
+                  <span aria-hidden="true" className="text-[9px] leading-3">
+                    {["", "", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"][Number(n)]}
+                  </span>
+                )}
               </Button>
             ))}
             <span />
@@ -162,7 +284,7 @@ export function FilesApp({
               size="unstyled"
               disabled={screen !== "code" || shake}
               onClick={() => enter("0")}
-              className="h-16 w-16 rounded-full bg-ios-surface-elevated text-[28px]"
+              className="h-16 w-16 rounded-full bg-foreground/10 text-[28px] active:bg-foreground/30"
             >
               0
             </Button>

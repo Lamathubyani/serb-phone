@@ -80,3 +80,10 @@
 - [x] 3. WhatsApp contact and group profiles
 - [x] 4. Latest-message ordering and singular unread divider
 - [x] 5. Regression tests and checks at 375×667 and 390×844
+
+## Realism pass 4
+- [x] 1. Files ordered browser, folder view, metadata and tabs
+- [x] 2. Passcode keypad polish and guarded wrong-code vibration without logic changes
+- [x] 3. Notes pinned section, body previews and exact note typography
+- [x] 4. Photos actual-image count, square grid and swipe-down shrinking viewer
+- [x] 5. Regression tests and checks at 375×667 and 390×844

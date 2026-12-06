@@ -40,7 +40,7 @@ describe("Notes and Photos JSON rendering fidelity", () => {
     expect(screen.getByTestId("note-detail-body").textContent).toBe(storedBody);
   });
 
-  it('renders Notes titles in array order, exact "Stratum 🦅" body, openNoteByTitle, and hides src', () => {
+  it('renders pinned Notes first with body-derived titles, exact "Stratum 🦅" body, openNoteByTitle, and hides src', () => {
     const expectedBody = "فكرة Stratum  بدون تعديل\nالسطر الثاني\n\nالسطر الأخير  ";
     const fixture = {
       notes: [
@@ -53,12 +53,12 @@ describe("Notes and Photos JSON rendering fidelity", () => {
     const notesRef = createRef<NotesAppHandle>();
     render(<NotesApp ref={notesRef} notes={parsed.notes} />);
 
-    // Titles in array order; no folders, no dates, no edit/delete buttons
+    // Pinned note first; row titles use the first body line; no editing or metadata.
     expect(screen.getAllByTestId("note-list-title").map((n) => n.textContent)).toEqual([
-      "ملاحظة أولى",
-      STRATUM_TITLE,
+      "فكرة Stratum  بدون تعديل",
+      "نص أول",
     ]);
-    expect(screen.queryByText("المجلدات")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "المجلدات" })).toBeInTheDocument();
     expect(screen.queryByText("تعديل")).not.toBeInTheDocument();
     expect(document.body.textContent).not.toContain("INTERNAL_NOTE_SRC");
 
@@ -68,7 +68,7 @@ describe("Notes and Photos JSON rendering fidelity", () => {
       opened = notesRef.current?.openNoteByTitle(STRATUM_TITLE);
     });
     expect(opened).toBe(true);
-    expect(screen.getByTestId("note-detail-title").textContent).toBe(STRATUM_TITLE);
+    expect(screen.getByTestId("note-detail-title").textContent).toBe("فكرة Stratum  بدون تعديل");
     expect(screen.getByTestId("note-detail-body").textContent).toBe(expectedBody);
     expect(document.body.textContent).not.toContain("INTERNAL_NOTE_SRC");
 
@@ -81,7 +81,12 @@ describe("Notes and Photos JSON rendering fidelity", () => {
   it("maps PHOTO_2 (two consecutive Faisal tiles, prize first) and PHOTO_3 (Saud), skips PHOTO_1 and PHOTO_4, hides caption_for_designers, supports swipe and openPhoto(index)", () => {
     const fixture = {
       photos: [
-        { file: "PHOTO_1", caption_for_designers: "INTERNAL_CAPTION_1", date: "2026-01-01", location: "Riyadh" },
+        {
+          file: "PHOTO_1",
+          caption_for_designers: "INTERNAL_CAPTION_1",
+          date: "2026-01-01",
+          location: "Riyadh",
+        },
         { file: "PHOTO_2", caption_for_designers: "INTERNAL_CAPTION_2" },
         { file: "PHOTO_3", caption_for_designers: "INTERNAL_CAPTION_3" },
         { file: "PHOTO_4", caption_for_designers: "INTERNAL_CAPTION_4" },
@@ -115,7 +120,7 @@ describe("Notes and Photos JSON rendering fidelity", () => {
     });
     expect(screen.getByTestId("photo-viewer")).toBeInTheDocument();
     expect(screen.getByTestId("photo-viewer-img").getAttribute("src")).toBe(
-      PHOTO_ASSET_MAP["PHOTO_2"]?.[0]
+      PHOTO_ASSET_MAP["PHOTO_2"]?.[0],
     );
     expect(document.body.textContent).not.toContain("INTERNAL_CAPTION");
 
@@ -124,12 +129,12 @@ describe("Notes and Photos JSON rendering fidelity", () => {
     fireEvent.touchStart(stage, { touches: [{ clientX: 250 }] });
     fireEvent.touchEnd(stage, { changedTouches: [{ clientX: 150 }] });
     expect(screen.getByTestId("photo-viewer-img").getAttribute("src")).toBe(
-      PHOTO_ASSET_MAP["PHOTO_2"]?.[1]
+      PHOTO_ASSET_MAP["PHOTO_2"]?.[1],
     );
     fireEvent.touchStart(stage, { touches: [{ clientX: 250 }] });
     fireEvent.touchEnd(stage, { changedTouches: [{ clientX: 150 }] });
     expect(screen.getByTestId("photo-viewer-img").getAttribute("src")).toBe(
-      PHOTO_ASSET_MAP["PHOTO_3"]?.[0]
+      PHOTO_ASSET_MAP["PHOTO_3"]?.[0],
     );
   });
 });
