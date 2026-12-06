@@ -250,7 +250,7 @@ describe("Lost phone JSON rendering fidelity", () => {
     expect(screen.queryByTestId("lock-subline")).not.toBeInTheDocument();
     expect(screen.queryByTestId("lock-wallpaper-text")).not.toBeInTheDocument();
     expect(screen.queryByText("Beyond the prompt")).not.toBeInTheDocument();
-    expect(lockRender.container.querySelectorAll("img")).toHaveLength(0);
+    expect(lockRender.container.querySelectorAll("img:not([data-app-icon])")).toHaveLength(0);
     expect(document.body.textContent).not.toContain("INTERNAL_");
     fireEvent.click(screen.getByTestId("lock-notification-0"));
     expect(onUnlock).toHaveBeenCalledWith({ appId: "whatsapp", whatsappChatId: "serb-group" });

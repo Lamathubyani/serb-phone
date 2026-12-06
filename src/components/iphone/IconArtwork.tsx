@@ -19,11 +19,28 @@ const backgroundTokens: Record<string, readonly [string, string]> = {
   clock: ["ink", "ink"],
   battery: ["ink", "ink"],
 };
+const PHOTO_ICONS = import.meta.glob("../../assets/ios-icons/*.webp", {
+  eager: true,
+  import: "default",
+}) as Record<string, string>;
+const photoIcon = (id: string) => PHOTO_ICONS[`../../assets/ios-icons/${id}.webp`];
 const PETALS = ["orange", "yellow", "green", "aqua", "blue", "indigo", "purple", "pink"];
 
 /** Artwork only: callers retain icon bounds, badges, labels and interactions. */
 export function IconArtwork({ id, clock }: { id: string; clock?: RiyadhClockDisplay }) {
   const unique = useId().replace(/:/g, "");
+  const photo = photoIcon(id);
+  if (photo)
+    return (
+      <img
+        src={photo}
+        alt=""
+        data-app-icon=""
+        aria-hidden="true"
+        draggable={false}
+        className="block h-full w-full select-none object-cover"
+      />
+    );
   const backgroundId = `icon-background-${unique}`;
   const detailId = `icon-detail-${unique}`;
   const tokens: readonly [string, string] = backgroundTokens[id] ?? ["paper", "paper"];

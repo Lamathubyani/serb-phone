@@ -24,7 +24,7 @@ describe("Icon artwork preserves existing home and notification contracts", () =
       "البريد",
       "App Store",
     ]);
-    for (const button of buttons) expect(button.querySelector("svg")).not.toBeNull();
+    for (const button of buttons) expect(button.querySelector("svg, img")).not.toBeNull();
   });
 
   it("keeps every dock icon label and its current order", () => {
@@ -36,6 +36,6 @@ describe("Icon artwork preserves existing home and notification contracts", () =
       "الرسائل",
       "الموسيقى",
     ]);
-    for (const button of buttons) expect(button.querySelector("svg")).not.toBeNull();
+    for (const button of buttons) expect(button.querySelector("svg, img")).not.toBeNull();
   });
 });
