@@ -21,7 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { LOCK_OWNER, WHATSAPP_DATA } from "@/data/serbData";
 import { sortWhatsAppChats } from "@/lib/whatsappOrder";
-import { formatMessageTime } from "@/lib/messageTime";
+import { arabicDigits, formatMessageTime } from "@/lib/messageTime";
 import { unreadCount } from "@/lib/unread";
 import {
   INCOMING_CALL,
@@ -98,7 +98,7 @@ const TABS = [
 ] as const;
 function listTime(chat: ParsedWhatsAppChat) {
   const day = chat.days[chat.days.length - 1];
-  return day?.label && day.label !== "اليوم" ? day.label : formatMessageTime(chat.lastTime);
+  return day?.label && day.label !== "اليوم" ? arabicDigits(day.label) : formatMessageTime(chat.lastTime);
 }
 
 export function WhatsAppApp({
@@ -286,7 +286,7 @@ export function WhatsAppApp({
                       data-testid="whatsapp-day-separator"
                       className="rounded-lg bg-whatsapp-chrome/95 px-3 py-1 text-[11px] text-muted-foreground"
                     >
-                      {day.label}
+                      {arabicDigits(day.label)}
                     </span>
                   </div>
                 )}
@@ -573,7 +573,7 @@ export function WhatsAppApp({
                           data-testid={`whatsapp-unread-${chat.id}`}
                           className="flex h-5 min-w-5 items-center justify-center rounded-full bg-whatsapp-green px-1 text-[11px] font-semibold text-hardware"
                         >
-                          {count}
+                          {arabicDigits(count)}
                         </span>
                       )}
                     </div>

@@ -3,6 +3,7 @@ import { ChevronRight, Search, SquarePen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NOTES_DATA } from "@/data/serbData";
 import type { ParsedNoteItem } from "@/types/iphone";
+import { arabicDigits } from "@/lib/messageTime";
 export interface NotesAppHandle {
   openNoteByTitle: (title: string) => boolean;
   closeNote: () => void;
@@ -149,7 +150,7 @@ export function NotesApp({ notes = NOTES_DATA, initialNoteTitle, ref }: NotesApp
       </div>
       <footer className="relative flex min-h-11 shrink-0 items-center justify-center px-5">
         <span data-testid="notes-count" className="text-[12px]">
-          {notes.length} ملاحظات
+          {arabicDigits(notes.length)} ملاحظات
         </span>
         <Button
           variant="ios"

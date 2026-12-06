@@ -21,6 +21,7 @@ import {
   type LockedFile,
 } from "@/lib/fileExperience";
 import { FILE_DISPLAY_ITEMS } from "@/lib/filesPresentation";
+import { formatMessageTime } from "@/lib/messageTime";
 export { isFileOpened } from "@/lib/fileExperience";
 
 interface FilesAppProps {
@@ -188,7 +189,7 @@ export function FilesApp({
                       data-testid="files-item-detail"
                       className="mt-1 block text-[12px] text-muted-foreground"
                     >
-                      {item.modified}
+                      {item.modified ? formatMessageTime(item.modified) : null}
                       {item.empty ? `${item.modified ? " · " : ""}فارغ` : ""}
                     </span>
                   </span>

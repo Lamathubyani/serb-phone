@@ -1,11 +1,17 @@
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+/** System UI numerals, as on an iPhone set to Arabic. Never used on message text. */
+export function arabicDigits(value: string | number): string {
+  return String(value).replace(/[0-9]/g, (d) => ARABIC_DIGITS[Number(d)] ?? d);
+}
+
 /** Format JSON HH:MM times; preserve existing labels and already-formatted times. */
 export function formatMessageTime(value: string): string {
   const match = /^(.*?)(\d{2}):(\d{2})$/.exec(value);
-  if (!match) return value;
+  if (!match) return arabicDigits(value);
   const hour = Number(match[2]);
   const minute = Number(match[3]);
   if (hour > 23 || minute > 59) return value;
-  return `${match[1] ?? ""}${hour % 12 || 12}:${match[3]} ${hour < 12 ? "ص" : "م"}`;
+  return arabicDigits(`${match[1] ?? ""}${hour % 12 || 12}:${match[3]} ${hour < 12 ? "ص" : "م"}`);
 }
 
 export function currentRiyadhMessageTime(date = new Date()): string {

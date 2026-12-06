@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { APP_META, HOME_DATA } from "@/data/serbData";
-import { chatsWithUnread } from "@/lib/unread";
+import { totalUnreadMessages } from "@/lib/unread";
 import { useWhatsAppSession } from "@/lib/whatsappSession";
 import { useRiyadhClock } from "@/lib/riyadhClock";
 import type { AppId, ParsedHomeData, PhoneLaunchTarget } from "@/types/iphone";
@@ -24,7 +24,15 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
     onLaunchOrigin?.(element);
     onOpenApp({ appId });
   };
-  const unread = chatsWithUnread();
+  const unread = totalUnreadMessages();
+  // Decorative apps stay closed; a light tick (Android only) confirms the press.
+  const tick = () => {
+    try {
+      navigator.vibrate?.(8);
+    } catch {
+      /* Unsupported. */
+    }
+  };
   return (
     <div
       dir="rtl"
@@ -79,6 +87,7 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
               variant="ios"
               size="unstyled"
               aria-label={app.label}
+              onClick={tick}
               className="decorative-app flex flex-col items-center gap-1.5 rounded-none"
             >
               <SystemAppIcon id={app.id} clock={clock} />
@@ -112,6 +121,7 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
               variant="ios"
               size="unstyled"
               aria-label={app.label}
+              onClick={tick}
               className="decorative-app rounded-[14px]"
             >
               <SystemAppIcon id={app.id} clock={clock} />

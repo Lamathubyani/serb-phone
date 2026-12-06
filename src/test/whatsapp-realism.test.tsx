@@ -35,14 +35,14 @@ function lama() {
 }
 describe("WhatsApp realism rules", () => {
   it("formats 13:59 as 1:59 م and 01:36 as 1:36 ص, including prefixed lock times", () => {
-    expect(formatMessageTime("13:59")).toBe("1:59 م");
-    expect(formatMessageTime("01:36")).toBe("1:36 ص");
-    expect(formatMessageTime("00:05")).toBe("12:05 ص");
-    expect(formatMessageTime("أمس 13:59")).toBe("أمس 1:59 م");
+    expect(formatMessageTime("13:59")).toBe("١:٥٩ م");
+    expect(formatMessageTime("01:36")).toBe("١:٣٦ ص");
+    expect(formatMessageTime("00:05")).toBe("١٢:٠٥ ص");
+    expect(formatMessageTime("أمس 13:59")).toBe("أمس ١:٥٩ م");
     expect(formatMessageTime("الآن")).toBe("الآن");
     render(<LockScreen timeStr="" gregorianDate="" hijriDate="" onUnlock={vi.fn()} />);
     const index = LOCK_DATA.notifications.findIndex((item) => item.t === "أمس 13:59");
-    expect(screen.getByTestId(`lock-notification-${index}`).textContent).toContain("أمس 1:59 م");
+    expect(screen.getByTestId(`lock-notification-${index}`).textContent).toContain("أمس ١:٥٩ م");
   });
   it("opens the event group at 7 unread messages and clears its session badge after the first visit", () => {
     const view = render(<WhatsAppApp initialChatId="group-event8" />);
@@ -67,7 +67,7 @@ describe("WhatsApp realism rules", () => {
     fireEvent.click(screen.getByRole("button", { name: "الإعدادات" }));
     expect(screen.getByTestId("whatsapp-status").textContent).toBe(WHATSAPP_DATA.statusText);
   });
-  it("rings 2 seconds after unlock only, adds one Lama unread and home badge 2", () => {
+  it("rings 2 seconds after unlock only, adds one Lama unread and home badge 8", () => {
     render(
       <>
         <IncomingCall onOpenChat={vi.fn()} />
@@ -84,7 +84,7 @@ describe("WhatsApp realism rules", () => {
     expect(screen.getByTestId("lama-call-banner").textContent).toContain("لحد يدري عن الملف!");
     expect(unreadCount(lama())).toBe(1);
     expect(chatsWithUnread()).toBe(2);
-    expect(screen.getByTestId("badge-count-whatsapp").textContent).toBe("2");
+    expect(screen.getByTestId("badge-count-whatsapp").textContent).toBe("٨");
     act(scheduleIncomingCall);
     advance(4000);
     expect(screen.queryByTestId("lama-call-banner")).not.toBeInTheDocument();

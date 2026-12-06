@@ -673,6 +673,9 @@
 .decorative-app:active {
   transform: scale(0.88);
 }
+.decorative-app:active .system-app-icon {
+  filter: brightness(0.72);
+}
 .notification-app-icon > div > div:first-child {
   width: 38px;
   height: 38px;

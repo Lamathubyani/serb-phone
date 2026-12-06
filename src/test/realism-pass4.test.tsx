@@ -27,7 +27,7 @@ describe("Realism pass 4", () => {
     render(<FilesApp />);
     expect(screen.getAllByTestId("files-item-detail").map((el) => el.textContent)).toEqual([
       "أمس · فارغ",
-      "أمس 06:09",
+      "أمس ٦:٠٩ ص",
     ]);
     fireEvent.click(screen.getByTestId("files-folder-item"));
     expect(screen.getByRole("heading", { name: "Stratum" })).toBeInTheDocument();
@@ -65,7 +65,7 @@ describe("Realism pass 4", () => {
     expect(
       within(screen.getByTestId("notes-pinned-section")).getByTestId("note-list-title").textContent,
     ).toBe(stratum.body.split("\n")[0]);
-    expect(screen.getByTestId("notes-count").textContent).toBe("3 ملاحظات");
+    expect(screen.getByTestId("notes-count").textContent).toBe("٣ ملاحظات");
     expect(screen.getAllByTestId("note-list-title").map((el) => el.textContent)).toEqual(
       [stratum, ...NOTES_DATA.filter((note) => note !== stratum)].map(
         (note) => note.body.split("\n")[0],
@@ -73,11 +73,11 @@ describe("Realism pass 4", () => {
     );
   });
   it.each([
-    [1, "1 صورة"],
-    [2, "2 صورتان"],
-    [3, "3 صور"],
-    [10, "10 صور"],
-    [11, "11 صورة"],
+    [1, "١ صورة"],
+    [2, "٢ صورتان"],
+    [3, "٣ صور"],
+    [10, "١٠ صور"],
+    [11, "١١ صورة"],
   ] as const)("formats %i actual images as %s", (count, label) => {
     expect(photoCountLabel(count)).toBe(label);
   });
@@ -85,7 +85,7 @@ describe("Realism pass 4", () => {
     const photos = [...PHOTOS_DATA, { id: "missing", file: "PHOTO_1", url: "", sourceIndex: 0 }];
     expect(photosWithImages(photos)).toHaveLength(6);
     render(<PhotosApp photos={photos} />);
-    expect(screen.getByTestId("photos-count").textContent).toBe("6 صور");
+    expect(screen.getByTestId("photos-count").textContent).toBe("٦ صور");
     expect(screen.getAllByTestId(/^photo-tile-/)).toHaveLength(6);
   });
   it("closes the image viewer with a downward swipe", () => {

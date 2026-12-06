@@ -24,3 +24,8 @@ export function unreadCount(
 export function chatsWithUnread(chats = WHATSAPP_DATA.chats, owner = LOCK_OWNER): number {
   return chats.filter((chat) => unreadCount(chat, owner) > 0).length;
 }
+
+/** iOS app badges count unread messages, not chats. */
+export function totalUnreadMessages(chats = WHATSAPP_DATA.chats, owner = LOCK_OWNER): number {
+  return chats.reduce((sum, chat) => sum + unreadCount(chat, owner), 0);
+}

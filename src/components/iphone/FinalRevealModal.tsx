@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FINAL_NOTE } from "@/data/serbData";
+import { arabicDigits } from "@/lib/messageTime";
 
 interface FinalRevealModalProps {
   open: boolean;
@@ -25,7 +26,7 @@ export function FinalRevealModal({ open, onClose }: FinalRevealModalProps) {
       >
         <header className="flex min-h-[54px] items-center justify-between border-b border-border px-5">
           <span dir="auto" className="w-8 text-[12px] text-notes-muted">iCloud</span>
-          <time dir="auto" className="text-[12px] text-notes-muted">{FINAL_NOTE.dateLabel}</time>
+          <time dir="auto" className="text-[12px] text-notes-muted">{arabicDigits(FINAL_NOTE.dateLabel)}</time>
           <Button variant="ios" size="unstyled"
             type="button"
             onClick={onClose}

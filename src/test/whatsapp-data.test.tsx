@@ -146,7 +146,7 @@ describe("Lost phone JSON rendering fidelity", () => {
                   {
                     from: "لمى",
                     text: "أول رسالة  بدون تعديل\nمع React و TypeScript",
-                    t: "8:01 PM",
+                    t: "٨:٠١ PM",
                     pinned: true,
                     src: "INTERNAL_MSG_SRC",
                     approx: "INTERNAL_MSG_APPROX",
@@ -160,7 +160,7 @@ describe("Lost phone JSON rendering fidelity", () => {
                   {
                     from: "سعود",
                     text: "تم يا جماعة  ",
-                    t: "8:05 PM",
+                    t: "٨:٠٥ PM",
                   },
                 ],
               },
@@ -207,8 +207,8 @@ describe("Lost phone JSON rendering fidelity", () => {
       "لمى",
     ]);
     expect(screen.getAllByTestId("whatsapp-message-time").map((n) => n.textContent)).toEqual([
-      "8:01 PM",
-      "8:05 PM",
+      "٨:٠١ PM",
+      "٨:٠٥ PM",
     ]);
 
     // Pinned bar scrolls to pinned message

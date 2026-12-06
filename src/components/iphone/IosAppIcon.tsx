@@ -1,5 +1,6 @@
 import type { AppId } from "@/types/iphone";
 import { IconArtwork } from "./IconArtwork";
+import { arabicDigits } from "@/lib/messageTime";
 
 interface IosAppIconProps {
   appId: AppId;
@@ -29,14 +30,14 @@ export function IosAppIcon({ appId, size = "md", badge, dotBadge }: IosAppIconPr
           data-testid={`badge-count-${appId}`}
           className="font-display absolute -top-1.5 -left-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-ios-red px-1 text-[11px] font-bold text-foreground shadow-md ring-1 ring-hardware/20 tabular-nums"
         >
-          {badge}
+          {arabicDigits(badge)}
         </span>
       ) : dotBadge ? (
         <span
           data-testid={`badge-dot-${appId}`}
           className="font-display absolute -top-1.5 -left-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-ios-red px-1 text-[11px] font-bold text-foreground shadow-md ring-1 ring-hardware/20 tabular-nums"
         >
-          1
+          {arabicDigits(1)}
         </span>
       ) : null}
     </div>

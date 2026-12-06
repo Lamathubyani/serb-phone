@@ -33,6 +33,12 @@ let lastLaunchRect: DOMRect | null = null;
 export function SerbPhoneExperience({ discordDestination }: { discordDestination?: FileLink }) {
   const navigate = useNavigate();
   const notice = useSyncExternalStore(subscribeFileNotification, getFileNotification, () => null);
+  // iOS Safari only applies :active press states once the page listens for touches.
+  useEffect(() => {
+    const noop = () => {};
+    document.addEventListener("touchstart", noop, { passive: true });
+    return () => document.removeEventListener("touchstart", noop);
+  }, []);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("reset") === "1") {
       resetFileExperience();

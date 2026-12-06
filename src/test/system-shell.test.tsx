@@ -1,9 +1,10 @@
+import { arabicDigits } from "@/lib/messageTime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { LOCK_DATA, WHATSAPP_DATA } from "@/data/serbData";
 import { LockScreen, notificationGroups } from "@/components/iphone/LockScreen";
 import { HomeScreen } from "@/components/iphone/HomeScreen";
-import { chatsWithUnread, unreadCount } from "@/lib/unread";
+import { chatsWithUnread, totalUnreadMessages, unreadCount } from "@/lib/unread";
 import { isUnlockSwipe } from "@/lib/phoneGestures";
 import wallpaperUrl from "@/assets/serb-wallpaper.webp";
 import lockWallpaperUrl from "@/assets/serb-wallpaper-lock.webp";
@@ -59,12 +60,13 @@ describe("System-shell notification and unread rules", () => {
       expect(unreadCount(chat)).toBe(0);
   });
 
-  it("sets the WhatsApp home icon badge to the number of chats with unread messages", () => {
+  it("sets the WhatsApp home icon badge to the number of unread messages", () => {
     render(<HomeScreen onOpenApp={vi.fn()} onOpenReveal={vi.fn()} />);
     expect(chatsWithUnread()).toBe(1);
     const badge = screen
       .getByRole("button", { name: "WhatsApp" })
       .querySelector("[data-testid='badge-count-whatsapp']");
-    expect(badge?.textContent).toBe(String(chatsWithUnread()));
+    expect(badge?.textContent).toBe(arabicDigits(totalUnreadMessages()));
+    expect(totalUnreadMessages()).toBe(7);
   });
 });
