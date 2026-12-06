@@ -42,6 +42,8 @@ export interface DiscordChannel {
 }
 
 export interface LockNotificationItem {
+  app?: "whatsapp" | "battery" | "calendar";
+  group?: boolean;
   from: string;
   text: string;
   t: string;
@@ -49,6 +51,7 @@ export interface LockNotificationItem {
 }
 
 export interface ParsedLockData {
+  stackSameChat?: boolean;
   owner: string;
   title: string;
   sublineText: string;

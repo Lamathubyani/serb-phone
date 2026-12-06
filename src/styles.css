@@ -143,8 +143,12 @@
   --color-widget-ink: var(--widget-ink);
   --color-widget-muted: var(--widget-muted);
   --color-widget-header: var(--widget-header);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", "Geeza Pro", "Helvetica Neue", "Segoe UI", sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Arabic", "Geeza Pro", "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", "Geeza Pro", "Helvetica Neue",
+    "Segoe UI", sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Arabic", "Geeza Pro", "Helvetica Neue",
+    "Segoe UI", sans-serif;
 }
 
 :root {
@@ -152,54 +156,61 @@
   --discord-icon-top: oklch(0.6292 0.1885 275.86);
   --discord-icon-base: oklch(0.5774 0.2091 273.85);
   --chat-icon-top: oklch(0.8642 0.2117 146.83);
-  --chat-icon-base: oklch(0.7020 0.1983 146.91);
-  --icon-paper: oklch(1.0000 0.0000 89.88);
-  --icon-paper-shade: oklch(0.9670 0.0029 264.54);
+  --chat-icon-base: oklch(0.702 0.1983 146.91);
+  --icon-paper: oklch(1 0 89.88);
+  --icon-paper-shade: oklch(0.967 0.0029 264.54);
   --petal-orange: oklch(0.7824 0.1711 67.22);
   --petal-yellow: oklch(0.8849 0.1805 94.78);
   --petal-green: oklch(0.7556 0.2082 146.98);
   --petal-aqua: oklch(0.7706 0.1181 211.98);
   --petal-blue: oklch(0.6243 0.2056 255.49);
   --petal-indigo: oklch(0.5564 0.2032 278.15);
-  --petal-purple: oklch(0.6560 0.2274 312.42);
+  --petal-purple: oklch(0.656 0.2274 312.42);
   --petal-pink: oklch(0.6577 0.2317 16.02);
   --icon-silver: oklch(0.9276 0.0058 264.53);
   --icon-metal: oklch(0.7137 0.0192 261.32);
   --icon-charcoal: oklch(0.2273 0.0038 286.09);
   --icon-graphite: oklch(0.3492 0.0034 286.22);
   --icon-lens: oklch(0.2077 0.0398 265.75);
-  --icon-sky: oklch(0.7535 0.1390 232.66);
+  --icon-sky: oklch(0.7535 0.139 232.66);
   --icon-notes-paper: oklch(0.9905 0.0026 106.45);
-  --icon-notes-top: oklch(0.8704 0.1660 89.76);
+  --icon-notes-top: oklch(0.8704 0.166 89.76);
   --icon-notes-base: oklch(0.8128 0.1675 82.05);
   --icon-rule: oklch(0.8717 0.0093 258.34);
   --icon-ink: oklch(0.2101 0.0318 264.66);
   --icon-alert: oklch(0.6542 0.2321 28.66);
   --icon-link: oklch(0.6028 0.2177 257.42);
   --icon-orange: oklch(0.7652 0.1752 62.57);
-  --icon-music-top: oklch(0.6897 0.1930 11.57);
-  --icon-music-base: oklch(0.6410 0.2378 20.44);
+  --icon-music-top: oklch(0.6897 0.193 11.57);
+  --icon-music-base: oklch(0.641 0.2378 20.44);
   --icon-folder: oklch(0.6671 0.1615 245.54);
-  --icon-steel: oklch(0.5510 0.0234 264.36);
+  --icon-steel: oklch(0.551 0.0234 264.36);
   --icon-gear: oklch(0.2781 0.0296 256.85);
   --icon-gear-inner: oklch(0.3729 0.0306 259.73);
-  --icon-weather-top: oklch(0.5049 0.1505 256.00);
+  --icon-weather-top: oklch(0.5049 0.1505 256);
   --icon-weather-mid: oklch(0.6383 0.1549 252.41);
   --icon-weather-base: oklch(0.7474 0.1244 244.23);
-  --icon-map-paper: oklch(0.9540 0.0199 154.90);
+  --icon-map-paper: oklch(0.954 0.0199 154.9);
   --icon-map-land: oklch(0.9243 0.1151 95.75);
-  --icon-map-park: oklch(0.9250 0.0806 155.99);
-  --icon-map-water: oklch(0.9014 0.0555 230.90);
-  --icon-mail-top: oklch(0.6661 0.1826 251.80);
+  --icon-map-park: oklch(0.925 0.0806 155.99);
+  --icon-map-water: oklch(0.9014 0.0555 230.9);
+  --icon-mail-top: oklch(0.6661 0.1826 251.8);
   --icon-mail-base: oklch(0.5645 0.2185 261.16);
   --hardware: oklch(0.035 0 0);
   --widget-paper: oklch(0.19 0.005 95);
   --widget-ink: oklch(0.97 0.005 95);
   --widget-muted: oklch(0.66 0.008 95);
   --widget-header: oklch(0.87 0.16 92);
-  --wallpaper: linear-gradient(145deg, oklch(0.12 0.02 265) 0%, oklch(0.25 0.075 285) 20%, oklch(0.2 0.045 255) 40%, oklch(0.08 0.008 270) 69%, oklch(0.14 0.028 330) 100%);
+  --wallpaper: linear-gradient(
+    145deg,
+    oklch(0.12 0.02 265) 0%,
+    oklch(0.25 0.075 285) 20%,
+    oklch(0.2 0.045 255) 40%,
+    oklch(0.08 0.008 270) 69%,
+    oklch(0.14 0.028 330) 100%
+  );
   --stage: oklch(0.055 0.003 270);
-  --notification-glass: oklch(0.22 0.014 280 / 65%);
+  --notification-glass: oklch(1 0 0 / 14%);
   --dock-glass: oklch(0.83 0.018 270 / 18%);
   --glass-border: oklch(1 0 0 / 9%);
   --device-shadow: 0 28px 65px -12px oklch(0 0 0 / 85%);
@@ -354,7 +365,8 @@
 }
 
 @keyframes serb-ambient-float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
@@ -392,14 +404,12 @@
 @utility ios-glass {
   background: oklch(0.22 0.025 278 / 58%);
   backdrop-filter: blur(26px) saturate(165%);
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
   border: 1px solid oklch(1 0 0 / 14%);
 }
 
 @utility ios-glass-light {
   background: oklch(0.98 0.005 270 / 16%);
   backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid oklch(1 0 0 / 20%);
 }
 
@@ -430,23 +440,70 @@
 .lock-notification {
   background: var(--notification-glass);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(28px) saturate(130%);
-  -webkit-backdrop-filter: blur(28px) saturate(130%);
+  backdrop-filter: blur(24px) saturate(160%);
 }
-.lock-notification:hover { background: var(--dock-glass); }
-.lock-shortcut { background-color: var(--notification-glass); }
-.lock-shortcut[aria-pressed="true"] { background-color: var(--foreground); }
-.ios-dock { background: var(--dock-glass); backdrop-filter: blur(28px); border: 1px solid var(--glass-border); }
-.notes-widget { background: var(--widget-paper); color: var(--widget-ink); }
-.notes-widget > span:first-child { background: var(--widget-header); color: var(--icon-ink); }
-.app-label { text-shadow: var(--text-shadow); }
-.phone-home, .home-page { animation: ios-home-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.phone-lock { animation: ios-lock-in 360ms ease-out both; }
-.hardware-button { background: linear-gradient(90deg, var(--hardware), var(--muted-foreground), var(--hardware)); }
-@keyframes ios-home-in { from { opacity: 0; transform: scale(1.07); } to { opacity: 1; transform: scale(1); } }
-@keyframes ios-lock-in { from { opacity: 0; } to { opacity: 1; } }
+.lock-notification:hover {
+  background: var(--dock-glass);
+}
+.lock-shortcut {
+  background-color: var(--notification-glass);
+}
+.lock-shortcut[aria-pressed="true"] {
+  background-color: var(--foreground);
+}
+.ios-dock {
+  background: var(--dock-glass);
+  backdrop-filter: blur(28px);
+  border: 1px solid var(--glass-border);
+}
+.notes-widget {
+  background: var(--widget-paper);
+  color: var(--widget-ink);
+}
+.notes-widget > span:first-child {
+  background: var(--widget-header);
+  color: var(--icon-ink);
+}
+.app-label {
+  text-shadow: var(--text-shadow);
+}
+.phone-home,
+.home-page {
+  animation: ios-home-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.phone-lock {
+  animation: none;
+}
+.hardware-button {
+  background: linear-gradient(90deg, var(--hardware), var(--muted-foreground), var(--hardware));
+}
+@keyframes ios-home-in {
+  from {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes ios-lock-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @utility no-scrollbar {
@@ -457,49 +514,6 @@
   }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 :root {
   --phone-top-inset: 52px;
   --phone-bottom-inset: 28px;
@@ -509,7 +523,7 @@
 
 @media (max-width: 599px) {
   :root {
-    --phone-top-inset: env(safe-area-inset-top, 0px);
+    --phone-top-inset: calc(env(safe-area-inset-top, 0px) + 60px);
     --phone-bottom-inset: calc(env(safe-area-inset-bottom, 0px) + 28px);
     --phone-left-inset: env(safe-area-inset-left, 0px);
     --phone-right-inset: env(safe-area-inset-right, 0px);
@@ -524,11 +538,174 @@
 }
 
 @keyframes file-code-shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-8px); }
-  40%, 80% { transform: translateX(8px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
 }
-.file-code-shake { animation: file-code-shake 400ms ease-in-out; }
-@keyframes file-line-fade { from { opacity: 0; } to { opacity: 1; } }
-.file-reveal-line { animation: file-line-fade 300ms ease-out both; }
-.file-notification-position { top: calc(var(--phone-top-inset) + 4px); }
+.file-code-shake {
+  animation: file-code-shake 400ms ease-in-out;
+}
+@keyframes file-line-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.file-reveal-line {
+  animation: file-line-fade 300ms ease-out both;
+}
+.file-notification-position {
+  top: calc(var(--phone-top-inset) + 4px);
+}
+
+/* Shared iOS chrome and home system icons. */
+.phone-status-bar {
+  height: calc(env(safe-area-inset-top, 0px) + 52px);
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) max(24px, env(safe-area-inset-right, 0px)) 0
+    max(24px, env(safe-area-inset-left, 0px));
+}
+.phone-island {
+  top: calc(env(safe-area-inset-top, 0px) + 11px);
+}
+.files-medium-widget {
+  background: var(--widget-paper);
+  color: var(--widget-ink);
+  min-height: 104px;
+}
+.system-app-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--icon-paper);
+  background: var(--icon-mail-base);
+  box-shadow: var(--text-shadow);
+}
+.system-icon-small {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+}
+.system-icon-calendar {
+  background: var(--icon-paper);
+  color: var(--icon-ink);
+}
+.calendar-weekday {
+  color: var(--icon-alert);
+  font-size: 9px;
+  line-height: 14px;
+}
+.calendar-day {
+  font-size: 30px;
+  line-height: 32px;
+  font-weight: 300;
+}
+.system-icon-small .calendar-weekday {
+  font-size: 6px;
+  line-height: 9px;
+}
+.system-icon-small .calendar-day {
+  font-size: 21px;
+  line-height: 22px;
+}
+.system-icon-clock,
+.system-icon-battery {
+  background: var(--hardware);
+}
+.system-icon-settings,
+.system-icon-camera {
+  background: var(--icon-silver);
+  color: var(--icon-charcoal);
+}
+.system-icon-phone,
+.system-icon-messages {
+  background: var(--chat-icon-base);
+}
+.system-icon-calculator {
+  background: var(--icon-charcoal);
+  color: var(--icon-orange);
+}
+.system-icon-music {
+  background: linear-gradient(var(--icon-music-top), var(--icon-music-base));
+}
+.system-icon-weather {
+  background: var(--icon-weather-mid);
+}
+.system-icon-maps {
+  background: var(--icon-map-paper);
+  color: var(--icon-link);
+}
+.system-icon-safari {
+  background: var(--icon-paper);
+  color: var(--icon-link);
+}
+.decorative-app {
+  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.decorative-app:active {
+  transform: scale(0.88);
+}
+.notification-app-icon > div > div:first-child {
+  width: 38px;
+  height: 38px;
+}
+.notification-stack {
+  position: relative;
+}
+.notification-stack-collapsed {
+  margin-bottom: 12px;
+}
+.notification-peeks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.notification-peek {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+}
+.peek-0 {
+  transform: translateY(6px) scaleX(0.96);
+}
+.peek-1 {
+  transform: translateY(12px) scaleX(0.92);
+}
+.app-motion-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+}
+.phone-lock {
+  padding-left: calc(var(--phone-left-inset) + 16px);
+  padding-right: calc(var(--phone-right-inset) + 16px);
+}
+@media (max-height: 820px) and (max-width: 599px) {
+  .home-icon-grid {
+    row-gap: 14px;
+  }
+  .home-page {
+    padding-top: 10px;
+  }
+  .files-medium-widget {
+    min-height: 96px;
+    margin-bottom: 16px;
+    padding: 12px;
+  }
+}

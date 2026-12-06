@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Layers, Lock, SquarePen } from "lucide-react";
@@ -26,6 +26,8 @@ import {
   trackOpenedApp,
   type FileLink,
 } from "@/lib/fileExperience";
+let lastLaunchRect: DOMRect | null = null;
+const APP_MOTION = { duration: 350, easing: "cubic-bezier(0.32,0.72,0,1)" };
 export function SerbPhoneExperience({ discordDestination }: { discordDestination?: FileLink }) {
   const navigate = useNavigate();
   const notice = useSyncExternalStore(subscribeFileNotification, getFileNotification, () => null);
@@ -59,6 +61,26 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   const [jumpToPinned, setJumpToPinned] = useState(false);
   const [revealOpen, setRevealOpen] = useState(false);
   const [autoRevealed, setAutoRevealed] = useState(false);
+  const appLayer = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
+  const originTransform = useCallback(() => {
+    const bounds = appLayer.current?.getBoundingClientRect();
+    if (!bounds || !lastLaunchRect) return "scale(0.85)";
+    const scale = bounds.width / (appLayer.current?.clientWidth || bounds.width);
+    return `translate(${(lastLaunchRect.x + lastLaunchRect.width / 2 - bounds.x - bounds.width / 2) / scale}px, ${(lastLaunchRect.y + lastLaunchRect.height / 2 - bounds.y - bounds.height / 2) / scale}px) scale(${lastLaunchRect.width / bounds.width}, ${lastLaunchRect.height / bounds.height})`;
+  }, []);
+  useEffect(() => {
+    if (!activeApp || !appLayer.current || !appLayer.current.animate) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animation = appLayer.current.animate(
+      [
+        { transform: originTransform(), opacity: 0.6, borderRadius: "22px" },
+        { transform: "none", opacity: 1, borderRadius: "0px" },
+      ],
+      { ...APP_MOTION, duration: reduced ? 0 : APP_MOTION.duration },
+    );
+    return () => animation.cancel();
+  }, [activeApp, originTransform]);
 
   const openDiscord = useCallback(
     (link: FileLink) => {
@@ -138,13 +160,31 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
       return;
     }
     if (activeApp) {
-      setActiveApp(null);
+      if (closing.current) return;
+      closing.current = true;
+      const finish = () => {
+        setActiveApp(null);
+        closing.current = false;
+      };
+      if (
+        appLayer.current?.animate &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        const animation = appLayer.current.animate(
+          [
+            { transform: "none", opacity: 1, borderRadius: "0px" },
+            { transform: originTransform(), opacity: 0, borderRadius: "22px" },
+          ],
+          { ...APP_MOTION, fill: "forwards" },
+        );
+        void animation.finished.then(finish, finish);
+      } else finish();
       if (FINAL_NOTE && !autoRevealed && visitedApps.length >= 3) {
         setAutoRevealed(true);
         setTimeout(() => setRevealOpen(true), 450);
       }
     }
-  }, [isLocked, showSwitcher, activeApp, autoRevealed, visitedApps.length]);
+  }, [isLocked, showSwitcher, activeApp, autoRevealed, visitedApps.length, originTransform]);
 
   const renderActiveApp = () => {
     switch (activeApp) {
@@ -181,6 +221,7 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   return (
     <main className="serb-stage-bg relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden p-0 min-[600px]:h-auto min-[600px]:min-h-dvh min-[600px]:px-3 min-[600px]:py-4">
       <IphoneFrame
+        lockBackground={<HomeScreen onOpenApp={openApp} onOpenReveal={() => setRevealOpen(true)} />}
         timeStr={timeStr}
         isLocked={isLocked}
         hasOpenApp={Boolean(activeApp) && !showSwitcher}
@@ -211,16 +252,22 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
             onDismissApp={(appId) => setRecentApps((prev) => prev.filter((id) => id !== appId))}
             onClose={() => setShowSwitcher(false)}
           />
-        ) : activeApp ? (
-          <div key={activeApp} className="animate-ios-open h-full w-full">
-            {renderActiveApp()}
-          </div>
         ) : (
-          <HomeScreen
-            onOpenApp={openApp}
-            visitedApps={visitedApps}
-            onOpenReveal={() => setRevealOpen(true)}
-          />
+          <>
+            <HomeScreen
+              onOpenApp={openApp}
+              onLaunchOrigin={(element) => {
+                lastLaunchRect = element.getBoundingClientRect();
+              }}
+              visitedApps={visitedApps}
+              onOpenReveal={() => setRevealOpen(true)}
+            />
+            {activeApp && (
+              <div key={activeApp} ref={appLayer} className="app-motion-layer">
+                {renderActiveApp()}
+              </div>
+            )}
+          </>
         )}
         <NotificationBanner
           notification={notice ? asBanner(notice) : null}

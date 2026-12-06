@@ -25,7 +25,10 @@ export function IosAppIcon({ appId, size = "md", badge, dotBadge }: IosAppIconPr
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-foreground/16 via-transparent to-hardware/15" />
       </div>
       {badge !== undefined && badge > 0 ? (
-        <span className="font-display absolute -top-1.5 -left-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-ios-red px-1 text-[11px] font-bold text-foreground shadow-md ring-1 ring-hardware/20 tabular-nums">
+        <span
+          data-testid={`badge-count-${appId}`}
+          className="font-display absolute -top-1.5 -left-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-ios-red px-1 text-[11px] font-bold text-foreground shadow-md ring-1 ring-hardware/20 tabular-nums"
+        >
           {badge}
         </span>
       ) : dotBadge ? (
@@ -105,7 +108,10 @@ function renderGlyph(appId: AppId) {
       return (
         <div className="flex h-full w-full items-center justify-center bg-icon-paper">
           <svg viewBox="0 0 64 64" className="h-[74%] w-[74%]" aria-hidden="true">
-            <path d="M10 18a5 5 0 0 1 5-5h11l5 5h18a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V18z" fill="var(--icon-folder)" />
+            <path
+              d="M10 18a5 5 0 0 1 5-5h11l5 5h18a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V18z"
+              fill="var(--icon-folder)"
+            />
             <rect x="10" y="23" width="44" height="29" rx="5" fill="var(--icon-sky)" />
           </svg>
         </div>

@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { LOCK_DATA, WHATSAPP_DATA } from "@/data/serbData";
+import { LockScreen, notificationGroups } from "@/components/iphone/LockScreen";
+import { HomeScreen } from "@/components/iphone/HomeScreen";
+import { chatsWithUnread, unreadCount } from "@/lib/unread";
+import { isUnlockSwipe } from "@/lib/phoneGestures";
+
+afterEach(cleanup);
+describe("System-shell notification and unread rules", () => {
+  it("unlocks only past 30 percent of the lock-screen height", () => {
+    expect(isUnlockSwipe(240, 800)).toBe(false);
+    expect(isUnlockSwipe(241, 800)).toBe(true);
+    expect(isUnlockSwipe(253, 844)).toBe(false);
+    expect(isUnlockSwipe(254, 844)).toBe(true);
+  });
+  it("keeps all 7 notifications and expands/collapses the 3 consecutive mom notifications", () => {
+    const groups = notificationGroups(LOCK_DATA.notifications, LOCK_DATA.stackSameChat);
+    expect(LOCK_DATA.notifications).toHaveLength(7);
+    const mom = groups.find((group) => group[0]?.notification.chat === "mom");
+    expect(mom).toHaveLength(3);
+    render(<LockScreen timeStr="٩:٥٣" gregorianDate="" hijriDate="" onUnlock={vi.fn()} />);
+    for (let index = 0; index < 7; index++)
+      expect(screen.getByTestId(`lock-notification-${index}`)).toBeInTheDocument();
+    expect(screen.getByTestId("lock-notification-3")).not.toBeVisible();
+    fireEvent.click(screen.getByTestId("lock-notification-2"));
+    expect(screen.getByTestId("lock-notification-3")).toBeVisible();
+    expect(screen.getByTestId("lock-notification-4")).toBeVisible();
+    fireEvent.click(screen.getByTestId("lock-notification-2"));
+    expect(screen.getByTestId("lock-notification-3")).not.toBeVisible();
+  });
+
+  it("counts 7 messages after the owner's last event-group message and 0 in every other current chat", () => {
+    const event = WHATSAPP_DATA.chats.find((chat) => chat.id === "group-event8");
+    expect(event).toBeDefined();
+    if (!event) throw new Error("Missing event group");
+    expect(unreadCount(event)).toBe(7);
+    for (const chat of WHATSAPP_DATA.chats.filter((chat) => chat.id !== "group-event8"))
+      expect(unreadCount(chat)).toBe(0);
+  });
+
+  it("sets the WhatsApp home icon badge to the number of chats with unread messages", () => {
+    render(<HomeScreen onOpenApp={vi.fn()} onOpenReveal={vi.fn()} />);
+    expect(chatsWithUnread()).toBe(1);
+    const badge = screen
+      .getByRole("button", { name: "WhatsApp" })
+      .querySelector("[data-testid='badge-count-whatsapp']");
+    expect(badge?.textContent).toBe(String(chatsWithUnread()));
+  });
+});

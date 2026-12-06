@@ -43,3 +43,11 @@
 - [x] Wire Discord servers, channels, topics, pinned messages, and lock/unlock announce flow to `lost-phone-data.json`
 - [x] Replace `/discord/:server/:channel` stub with dark mobile Discord UI and connect Home icon to `/discord/serb/welcome`
 - [x] Add Discord tests and verify end-to-end desktop/mobile flows
+
+## Realism pass 1 — system shell
+- [x] 1. Shared mirrored status bar, low battery and Dynamic Island
+- [x] 2. Frosted notification stacks and interactive lock-screen unlock
+- [x] 3. Decorative home grid, live icons, page dots, search and dock
+- [x] 4. Data-derived unread badges
+- [x] 5. Icon-origin open/close motion and home gesture
+- [x] 6. Regression tests and checks at all three requested mobile sizes

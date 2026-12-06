@@ -31,7 +31,15 @@ export const PHOTO_ASSET_MAP: Record<string, readonly string[]> = {
 };
 
 const VALID_APP_IDS: readonly AppId[] = ["whatsapp", "discord", "notes", "photos", "files"];
-const RESERVED_WA_KEYS = new Set(["status", "order", "pinned", "chats", "src", "approx", "composed"]);
+const RESERVED_WA_KEYS = new Set([
+  "status",
+  "order",
+  "pinned",
+  "chats",
+  "src",
+  "approx",
+  "composed",
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -70,11 +78,18 @@ function parseBadgeApps(badge: unknown): AppId[] {
     if (directTarget) result.push(directTarget);
     for (const appId of VALID_APP_IDS) {
       const val = badge[appId];
-      if (val === true || (typeof val === "number" && val > 0) || (typeof val === "string" && val.length > 0)) {
+      if (
+        val === true ||
+        (typeof val === "number" && val > 0) ||
+        (typeof val === "string" && val.length > 0)
+      ) {
         result.push(appId);
       }
     }
-    if (result.length === 0 && (badge["dot"] === true || badge["show"] === true || badge["active"] === true)) {
+    if (
+      result.length === 0 &&
+      (badge["dot"] === true || badge["show"] === true || badge["active"] === true)
+    ) {
       result.push("files");
     }
     return Array.from(new Set(result));
@@ -82,7 +97,11 @@ function parseBadgeApps(badge: unknown): AppId[] {
   return [];
 }
 
-function parseMessages(rawMessages: unknown, chatId: string, dayIndex: number): WhatsAppDayMessage[] {
+function parseMessages(
+  rawMessages: unknown,
+  chatId: string,
+  dayIndex: number,
+): WhatsAppDayMessage[] {
   if (!Array.isArray(rawMessages)) return [];
   const result: WhatsAppDayMessage[] = [];
   rawMessages.forEach((item, msgIndex) => {
@@ -125,6 +144,7 @@ export function parseLostPhoneData(raw: unknown): ParsedLostPhoneData {
   for (const item of rawNotifs) {
     if (!isRecord(item)) continue;
     notifications.push({
+      app: item["app"] === "battery" || item["app"] === "calendar" ? item["app"] : "whatsapp",
       from: readExactString(item["from"]),
       text: readExactString(item["text"]),
       t: readExactString(item["t"]),
@@ -138,6 +158,7 @@ export function parseLostPhoneData(raw: unknown): ParsedLostPhoneData {
     sublineText: readTextField(rawLock?.["subline"]),
     wallpaperText: readTextField(rawLock?.["wallpaper"]),
     notifications,
+    ...(rawLock?.["stackSameChat"] === true ? { stackSameChat: true } : {}),
   };
 
   // Home screen + files[0].widget.text
@@ -240,8 +261,7 @@ export function parseLostPhoneData(raw: unknown): ParsedLostPhoneData {
     const name = readExactString(entry["name"]) || readExactString(entry["title"]);
     const explicitLastTime = readExactString(entry["t"]) || readExactString(entry["lastTime"]);
     const explicitPreview = readExactString(entry["preview"]);
-    const unread =
-      typeof entry["unread"] === "number" && entry["unread"] > 0 ? entry["unread"] : 0;
+    const unread = typeof entry["unread"] === "number" && entry["unread"] > 0 ? entry["unread"] : 0;
 
     chats.push({
       id,
@@ -261,6 +281,12 @@ export function parseLostPhoneData(raw: unknown): ParsedLostPhoneData {
     order: orderedIds,
     chats,
   };
+  for (const notification of notifications) {
+    const sourceChat = chatMap.get(notification.chat);
+    const parsedChat = chats.find((chat) => chat.id === notification.chat);
+    notification.group =
+      sourceChat?.["type"] === "private" ? false : (parsedChat?.isGroup ?? false);
+  }
 
   // Photos (map "file" field PHOTO_1..PHOTO_4; skip missing; ignore caption_for_designers & metadata)
   const rawPhotos = Array.isArray(root["photos"]) ? root["photos"] : [];
@@ -317,13 +343,13 @@ export const FINAL_NOTE: NoteItem | null = data.finalNote ?? null;
 export const PHOTOS: PhonePhotoItem[] = data.photos ?? [];
 export const FILES: VirtualFileItem[] = Array.isArray(data.files)
   ? (data.files as unknown as VirtualFileItem[]).filter(
-      (item) => typeof item?.id === "string" && typeof item?.name === "string"
+      (item) => typeof item?.id === "string" && typeof item?.name === "string",
     )
   : [];
 
 export const HOME_APPS: AppId[] = HOME_DATA.activeApps;
 export const DOCK_APPS: AppId[] = (["whatsapp", "discord", "notes", "photos"] as const).filter(
-  (appId) => HOME_DATA.activeApps.includes(appId)
+  (appId) => HOME_DATA.activeApps.includes(appId),
 );
 
 export const APP_META: Record<AppId, { label: string }> = {

@@ -16,11 +16,11 @@ export function SerbWallpaper({
       className="serb-wallpaper-bg pointer-events-none absolute inset-0 overflow-hidden select-none"
     >
       {wallpaperText.length > 0 && (
-        <div className="absolute inset-0 flex items-center justify-center px-6">
+        <div className="absolute inset-x-0 top-[19%] flex items-center justify-center px-6">
           <p
             dir="auto"
             data-testid="lock-wallpaper-text"
-            className="font-display whitespace-pre-wrap text-center text-[76px] font-bold leading-[1.08] tracking-tight text-foreground/[0.08]"
+            className="font-display whitespace-pre-wrap text-center text-[38px] font-bold leading-[1.08] text-foreground/35"
           >
             {wallpaperText}
           </p>
