@@ -1,9 +1,11 @@
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { APP_META, HOME_DATA } from "@/data/serbData";
 import { totalUnreadMessages } from "@/lib/unread";
 import { useWhatsAppSession } from "@/lib/whatsappSession";
 import { useRiyadhClock } from "@/lib/riyadhClock";
+import { haptic } from "@/lib/phoneSettings";
 import type { AppId, ParsedHomeData, PhoneLaunchTarget } from "@/types/iphone";
 import { IosAppIcon } from "./IosAppIcon";
 import { SerbWallpaper } from "./SerbWallpaper";
@@ -25,21 +27,38 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
     onOpenApp({ appId });
   };
   const unread = totalUnreadMessages();
-  // Decorative apps stay closed; a light tick (Android only) confirms the press.
-  const tick = () => {
-    try {
-      navigator.vibrate?.(8);
-    } catch {
-      /* Unsupported. */
-    }
+  // System apps open like the story apps; a light tick (Android only) confirms the press.
+  const openSystem = (element: HTMLElement, appId: AppId) => {
+    haptic(8);
+    launch(element, appId);
   };
+  // iOS: pulling down on an empty part of the home page opens Search.
+  const pull = useRef<number | null>(null);
   return (
     <div
       dir="rtl"
       className="phone-home phone-safe-screen relative flex h-full w-full flex-col overflow-hidden text-foreground select-none"
     >
       <SerbWallpaper variant="home" />
-      <div className="home-page relative z-10 min-h-0 flex-1 px-6 pt-4">
+      <div
+        className="home-page relative z-10 min-h-0 flex-1 px-6 pt-4"
+        onPointerDown={(event) => {
+          if ((event.target as Element).closest("button")) {
+            pull.current = null;
+            return;
+          }
+          pull.current = event.clientY;
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+        }}
+        onPointerUp={(event) => {
+          const start = pull.current;
+          pull.current = null;
+          if (start !== null && event.clientY - start > 60) onOpenApp({ appId: "search" });
+        }}
+        onPointerCancel={() => {
+          pull.current = null;
+        }}
+      >
         {homeData.filesWidgetText.length > 0 && (
           <Button
             variant="ios"
@@ -87,7 +106,8 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
               variant="ios"
               size="unstyled"
               aria-label={app.label}
-              onClick={tick}
+              data-testid={`home-app-${app.id}`}
+              onClick={(event) => openSystem(event.currentTarget, app.id)}
               className="decorative-app flex flex-col items-center gap-1.5 rounded-none"
             >
               <SystemAppIcon id={app.id} clock={clock} />
@@ -108,6 +128,8 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
           size="unstyled"
           className="home-search-pill ios-dock decorative-app flex items-center gap-1 rounded-full px-3 py-1 text-[12px]"
           aria-label="بحث"
+          data-testid="home-search"
+          onClick={(event) => openSystem(event.currentTarget, "search")}
         >
           <Search className="h-3 w-3" />
           <span>بحث</span>
@@ -121,7 +143,8 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
               variant="ios"
               size="unstyled"
               aria-label={app.label}
-              onClick={tick}
+              data-testid={`dock-app-${app.id}`}
+              onClick={(event) => openSystem(event.currentTarget, app.id)}
               className="decorative-app rounded-[14px]"
             >
               <SystemAppIcon id={app.id} clock={clock} />

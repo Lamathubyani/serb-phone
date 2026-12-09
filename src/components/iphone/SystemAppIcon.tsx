@@ -1,4 +1,5 @@
 import type { RiyadhClockDisplay } from "@/lib/riyadhClock";
+import type { SystemAppId } from "@/types/iphone";
 import { IconArtwork } from "./IconArtwork";
 
 export const DECORATIVE_APPS = [
@@ -11,13 +12,14 @@ export const DECORATIVE_APPS = [
   { id: "camera", label: "الكاميرا" },
   { id: "mail", label: "البريد" },
   { id: "store", label: "App Store" },
-] as const;
+  { id: "glitch", label: "Glitch" },
+] as const satisfies readonly { id: SystemAppId; label: string }[];
 export const DECORATIVE_DOCK = [
   { id: "phone", label: "الهاتف" },
   { id: "safari", label: "Safari" },
   { id: "messages", label: "الرسائل" },
   { id: "music", label: "الموسيقى" },
-] as const;
+] as const satisfies readonly { id: SystemAppId; label: string }[];
 
 export function SystemAppIcon({
   id,

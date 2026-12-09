@@ -6,14 +6,12 @@ import {
   CircleDot,
   Heart,
   MessageCircle,
-  Mic,
   Phone,
   PhoneMissed,
   Pin,
   Plus,
   Search,
   Settings,
-  Sticker,
   User,
   Users,
   Video,
@@ -30,14 +28,26 @@ import {
   useWhatsAppSession,
   withCallMessages,
 } from "@/lib/whatsappSession";
-import type { ParsedWhatsAppChat, ParsedWhatsAppData } from "@/types/iphone";
+import type { ParsedWhatsAppChat, ParsedWhatsAppData, PhoneLaunchTarget } from "@/types/iphone";
 import { WhatsAppMembersView } from "./WhatsAppMembersView";
+import {
+  AttachSheet,
+  CommunitiesTab,
+  NewChatSheet,
+  UpdatesTab,
+  WhatsAppComposer,
+  sendWhatsAppMessage,
+  whatsappDrafts,
+  withSentMessages,
+} from "./WhatsAppExtras";
+import { CallScreen } from "./system/PhoneApp";
 
 interface WhatsAppAppProps {
   initialChatId?: string | undefined;
   initialPinned?: boolean;
   data?: ParsedWhatsAppData;
   owner?: string;
+  onOpenApp?: ((target: PhoneLaunchTarget) => void) | undefined;
 }
 const SENDER_TONES = [
   "text-serb-cyan",
@@ -51,15 +61,33 @@ function senderToneClass(name: string) {
   for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) % SENDER_TONES.length;
   return SENDER_TONES[Math.abs(hash)] ?? "text-serb-cyan";
 }
-function Avatar({ group = false, large = false }: { group?: boolean; large?: boolean }) {
+const AVATAR_SIZE = { xs: "h-7 w-7", md: "h-9 w-9", lg: "h-[52px] w-[52px]" } as const;
+const GLYPH_SIZE = { xs: "h-4 w-4", md: "h-5 w-5", lg: "h-7 w-7" } as const;
+function avatarTone(name: string) {
+  let hash = 0;
+  for (const char of name) hash = (hash * 17 + char.charCodeAt(0)) % 6;
+  return `wa-tone-${hash}`;
+}
+function Avatar({
+  group = false,
+  large = false,
+  size,
+  name = "",
+}: {
+  group?: boolean;
+  large?: boolean;
+  size?: keyof typeof AVATAR_SIZE;
+  name?: string;
+}) {
+  const key = size ?? (large ? "lg" : "md");
   return (
     <div
-      className={`wa-avatar flex shrink-0 items-center justify-center rounded-full text-icon-paper ${large ? "h-14 w-14" : "h-10 w-10"}`}
+      className={`wa-avatar ${avatarTone(name)} flex shrink-0 items-center justify-center rounded-full ${AVATAR_SIZE[key]}`}
     >
       {group ? (
-        <Users className={large ? "h-7 w-7" : "h-5 w-5"} fill="currentColor" />
+        <Users className={GLYPH_SIZE[key]} fill="currentColor" />
       ) : (
-        <User className={large ? "h-7 w-7" : "h-5 w-5"} fill="currentColor" />
+        <User className={GLYPH_SIZE[key]} fill="currentColor" />
       )}
     </div>
   );
@@ -107,9 +135,15 @@ export function WhatsAppApp({
   initialPinned = false,
   data = WHATSAPP_DATA,
   owner = LOCK_OWNER,
+  onOpenApp,
 }: WhatsAppAppProps) {
   const session = useWhatsAppSession();
-  const chats = sortWhatsAppChats(data.chats.map((chat) => withCallMessages(chat, session.callEvent)));
+  const { sent } = whatsappDrafts.use();
+  const chats = sortWhatsAppChats(
+    data.chats.map((chat) => withSentMessages(withCallMessages(chat, session.callEvent), sent)),
+  );
+  const [calling, setCalling] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<"attach" | "new" | null>(null);
   const [activeChatId, setActiveChatId] = useState<string | null>(initialChatId ?? null);
   const [showMembers, setShowMembers] = useState(false);
   const [pinnedIndex, setPinnedIndex] = useState(0);
@@ -183,9 +217,43 @@ export function WhatsAppApp({
     return () => clearTimeout(timer);
   }, [activeChatId, preparedChat, visitUnread, initialPinned, showMembers, session.callEvent]);
 
+  const sentHere = activeChatId ? (sent[activeChatId]?.length ?? 0) : 0;
+  useEffect(() => {
+    if (sentHere && canvas.current) canvas.current.scrollTop = canvas.current.scrollHeight;
+  }, [sentHere]);
+  const overlays = (
+    <>
+      {sheet === "attach" && <AttachSheet onClose={() => setSheet(null)} onOpenApp={onOpenApp} />}
+      {sheet === "new" && (
+        <NewChatSheet
+          chats={chats}
+          onClose={() => setSheet(null)}
+          onPick={(id) => {
+            setSheet(null);
+            setShowMembers(false);
+            setPinnedIndex(0);
+            setActiveChatId(id);
+          }}
+        />
+      )}
+      {calling && <CallScreen name={calling} onEnd={() => setCalling(null)} />}
+    </>
+  );
+
   if (activeChat) {
     if (showMembers)
-      return <WhatsAppMembersView chat={activeChat} owner={owner} onClose={() => setShowMembers(false)} />;
+      return (
+        <div className="relative h-full w-full">
+          <WhatsAppMembersView
+            chat={activeChat}
+            owner={owner}
+            onClose={() => setShowMembers(false)}
+            onCall={() => setCalling(activeChat.name)}
+            onOpenMedia={() => onOpenApp?.({ appId: "photos" })}
+          />
+          {overlays}
+        </div>
+      );
     const messages = activeChat.days.flatMap((day) => day.messages);
     const actualMessages = messages.filter((message) => !message.system);
     const firstUnreadId =
@@ -193,6 +261,9 @@ export function WhatsAppApp({
         ? actualMessages[Math.max(0, actualMessages.length - visitUnread)]?.id
         : undefined;
     const pinned = messages.filter((message) => message.pinned);
+    const backCount = chats
+      .filter((chat) => chat.id !== activeChat.id)
+      .reduce((sum, chat) => sum + unreadCount(chat, owner), 0);
     const activePinned = pinned[pinnedIndex % Math.max(1, pinned.length)];
     const members = activeChat.members
       .map((member) => (member.name === owner ? "أنت" : member.name))
@@ -202,9 +273,9 @@ export function WhatsAppApp({
       <div
         dir="rtl"
         key={activeChat.id}
-        className="rtl-push-view phone-safe-screen flex h-full w-full flex-col bg-whatsapp-bg text-foreground"
+        className="rtl-push-view phone-safe-screen relative flex h-full w-full flex-col bg-whatsapp-bg text-foreground"
       >
-        <div className="flex shrink-0 items-center gap-2 border-b border-border bg-whatsapp-chrome px-2 py-2">
+        <div className="wa-bar relative z-20 flex h-14 shrink-0 items-center gap-1.5 border-b border-foreground/8 pr-2 pl-3.5">
           <Button
             variant="ios"
             size="unstyled"
@@ -214,9 +285,10 @@ export function WhatsAppApp({
               setPreparedChat(null);
               setShowMembers(false);
             }}
-            className="h-9 w-7 shrink-0 text-ios-blue"
+            className="h-9 shrink-0 gap-0 text-[17px] text-foreground"
           >
-            <ChevronRight className="h-6 w-6" />
+            <ChevronRight className="h-7 w-7" />
+            {backCount > 0 && <span data-testid="whatsapp-back-count">{arabicDigits(backCount)}</span>}
           </Button>
           <Button
             variant="ios"
@@ -225,25 +297,29 @@ export function WhatsAppApp({
             onClick={() => {
               setShowMembers(true);
             }}
-            className="flex min-w-0 flex-1 justify-start gap-2 text-right"
+            className="flex min-w-0 flex-1 justify-start gap-2.5 text-right"
           >
-            <Avatar group={activeChat.isGroup} />
+            <Avatar group={activeChat.isGroup} name={activeChat.name} />
             <div className="min-w-0 flex-1">
               {activeChat.name && (
-                <p dir="auto" className="truncate whitespace-pre-line text-[15px] font-semibold">
+                <p dir="auto" className="truncate whitespace-pre-line text-[16.5px] font-semibold">
                   {activeChat.name}
                 </p>
               )}
               {activeChat.isGroup && (
-                <p dir="auto" className="truncate text-[10px] text-muted-foreground">
+                <p dir="auto" className="truncate text-[12.5px] text-whatsapp-text2">
                   {groupHint ? "اضغط هنا لمعلومات المجموعة" : members}
                 </p>
               )}
             </div>
           </Button>
-          <div aria-hidden="true" className="flex shrink-0 items-center gap-3 px-1 text-ios-blue">
-            <Video className="h-5 w-5" />
-            <Phone className="h-5 w-5" />
+          <div className="flex shrink-0 items-center gap-5 px-1 text-foreground">
+            <Button variant="ios" size="unstyled" aria-label="مكالمة فيديو" onClick={() => setCalling(activeChat.name)}>
+              <Video className="h-5 w-5" />
+            </Button>
+            <Button variant="ios" size="unstyled" aria-label="مكالمة صوتية" data-testid="whatsapp-voice-call" onClick={() => setCalling(activeChat.name)}>
+              <Phone className="h-5 w-5" />
+            </Button>
           </div>
         </div>
         {activePinned && (
@@ -259,13 +335,13 @@ export function WhatsAppApp({
               setTimeout(() => setHighlightedMsgId(null), 1600);
               setPinnedIndex((index) => (index + 1) % pinned.length);
             }}
-            className="flex w-full shrink-0 justify-start gap-2 border-b border-border bg-whatsapp-chrome px-3 py-2 text-right"
+            className="wa-bar relative z-20 flex w-full shrink-0 justify-start gap-2 border-b border-foreground/8 px-3.5 py-2 text-right"
           >
             <Pin className="h-3.5 w-3.5 shrink-0 text-whatsapp-green" />
             <p
               dir="auto"
               data-testid="whatsapp-pinned-text"
-              className="line-clamp-2 min-w-0 whitespace-pre-line text-[12px]"
+              className="line-clamp-2 min-w-0 whitespace-pre-line text-[13px]"
             >
               {activePinned.text}
             </p>
@@ -276,16 +352,16 @@ export function WhatsAppApp({
           <div
             ref={canvas}
             data-testid="whatsapp-message-canvas"
-            className="no-scrollbar relative h-full overflow-y-auto px-3 py-2"
+            className="no-scrollbar relative h-full overflow-y-auto px-2.5 pt-2 pb-3.5"
           >
             {activeChat.days.map((day, dayIndex) => (
               <div key={dayIndex}>
                 {day.label && (
-                  <div className="sticky top-0 z-10 flex justify-center py-2">
+                  <div className="pointer-events-none sticky top-1 z-10 mt-2.5 mb-2 flex justify-center">
                     <span
                       dir="auto"
                       data-testid="whatsapp-day-separator"
-                      className="rounded-lg bg-whatsapp-chrome/95 px-3 py-1 text-[11px] text-muted-foreground"
+                      className="rounded-[9px] bg-whatsapp-day px-3 py-1 text-[12.5px] font-semibold text-whatsapp-soft-text"
                     >
                       {arabicDigits(day.label)}
                     </span>
@@ -297,12 +373,16 @@ export function WhatsAppApp({
                     index === 0 ||
                     day.messages[index - 1]?.from !== message.from ||
                     day.messages[index - 1]?.system;
+                  const last =
+                    index === day.messages.length - 1 ||
+                    day.messages[index + 1]?.from !== message.from ||
+                    day.messages[index + 1]?.system;
                   if (message.system)
                     return (
                       <div
                         key={message.id}
                         data-testid="whatsapp-missed-call"
-                        className="my-3 flex items-center justify-center gap-2 text-[12px] text-muted-foreground"
+                        className="mx-auto my-3 flex w-fit items-center justify-center gap-2 rounded-[9px] bg-whatsapp-day px-3 py-1 text-[12.5px] text-whatsapp-soft-text"
                       >
                         <PhoneMissed className="h-4 w-4 text-ios-red" />
                         <span>مكالمة صوتية فائتة</span>
@@ -315,11 +395,11 @@ export function WhatsAppApp({
                         <div
                           ref={unreadDivider}
                           data-testid="whatsapp-unread-divider"
-                          className="my-3 flex justify-center"
+                          className="-mx-2.5 my-2.5 flex justify-center bg-foreground/6 py-1.5"
                         >
                           <span
                             dir="auto"
-                            className="rounded-full bg-whatsapp-chrome px-4 py-1.5 text-[12px] text-foreground/80"
+                            className="text-[13px] text-whatsapp-soft-text"
                           >
                             {`${arabicDigits(visitUnread)} ${visitUnread === 1 || visitUnread > 10 ? "رسالة" : "رسائل"} غير مقروءة`}
                           </span>
@@ -333,16 +413,21 @@ export function WhatsAppApp({
                         data-testid="whatsapp-message"
                         data-message-id={message.id}
                         data-direction={outgoing ? "outgoing" : "incoming"}
-                        className={`flex ${outgoing ? "justify-start" : "justify-end"} ${first ? "mt-2" : "mt-0.5"}`}
+                        className={`flex items-end gap-1.5 ${outgoing ? "justify-end" : "justify-start"} ${first ? "mt-2" : "mt-0.5"}`}
                       >
+                        {activeChat.isGroup && !outgoing && (
+                          <div className="w-7 shrink-0">
+                            {last && <Avatar size="xs" name={message.from} />}
+                          </div>
+                        )}
                         <div
-                          className={`wa-bubble relative max-w-[85%] rounded-lg px-2.5 py-1.5 ${outgoing ? "bg-whatsapp-out" : "bg-whatsapp-in"} ${first ? (outgoing ? "wa-tail-out" : "wa-tail-in") : ""} ${highlightedMsgId === message.id ? "ring-2 ring-whatsapp-green" : ""}`}
+                          className={`wa-bubble relative max-w-[78%] rounded-[18px] px-[9px] pt-1.5 pb-[7px] ${outgoing ? "bg-whatsapp-out" : "bg-whatsapp-in"} ${first ? (outgoing ? "wa-tail-out" : "wa-tail-in") : ""} ${highlightedMsgId === message.id ? "ring-2 ring-whatsapp-green" : ""}`}
                         >
                           {activeChat.isGroup && !outgoing && first && message.from && (
                             <p
                               dir="auto"
                               data-testid="whatsapp-message-sender"
-                              className={`mb-0.5 whitespace-pre-line text-[11px] font-semibold ${senderToneClass(message.from)}`}
+                              className={`mb-px whitespace-pre-line text-[14px] font-semibold ${senderToneClass(message.from)}`}
                             >
                               {message.from}
                             </p>
@@ -351,13 +436,13 @@ export function WhatsAppApp({
                             <p
                               dir="auto"
                               data-testid="whatsapp-message-text"
-                              className="whitespace-pre-line break-words text-[13px] leading-[1.55]"
+                              className={`wa-text ${outgoing ? "wa-text-out" : ""} whitespace-pre-line break-words text-[16.5px] leading-[1.32]`}
                             >
                               {message.text}
                             </p>
                           )}
                           {(message.t || outgoing) && (
-                            <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-foreground/55">
+                            <div className="absolute bottom-[5px] left-[9px] flex items-center gap-[3px] text-[11px] leading-none text-foreground/55">
                               {message.t && (
                                 <time dir="auto" data-testid="whatsapp-message-time">
                                   {message.pinned && activeChat.id === LOCKED_FILE?.hint.chat
@@ -380,18 +465,12 @@ export function WhatsAppApp({
             <div aria-hidden="true" className="wa-unread-space" />
           </div>
         </div>
-        <div
-          aria-hidden="true"
-          className="flex shrink-0 items-center gap-2 border-t border-border bg-whatsapp-chrome px-3 py-2 text-ios-blue"
-        >
-          <Plus className="h-6 w-6 shrink-0" />
-          <div className="flex min-w-0 flex-1 items-center justify-between rounded-full border border-border bg-whatsapp-list px-3 py-1.5">
-            <span className="text-[13px] text-muted-foreground">رسالة</span>
-            <Sticker className="h-5 w-5" />
-          </div>
-          <Camera className="h-6 w-6 shrink-0" />
-          <Mic className="h-6 w-6 shrink-0" />
-        </div>
+        <WhatsAppComposer
+          onSend={(text) => sendWhatsAppMessage(activeChat.id, owner, text)}
+          onAttach={() => setSheet("attach")}
+          onCamera={() => onOpenApp?.({ appId: "camera" })}
+        />
+        {overlays}
       </div>
     );
   }
@@ -409,33 +488,50 @@ export function WhatsAppApp({
       chat.days.some((day) => day.messages.some((message) => message.text.includes(query.trim())))
     );
   });
+  const totalUnread = chats.reduce((sum, chat) => sum + unreadCount(chat, owner), 0);
   const settings = tab === "الإعدادات";
   const calls = tab === "المكالمات";
+  const updates = tab === "التحديثات";
+  const communities = tab === "المجتمعات";
+  const chatList = !settings && !calls && !updates && !communities;
   return (
     <div
       dir="rtl"
-      className="phone-safe-screen flex h-full w-full flex-col bg-whatsapp-list text-foreground"
+      className="phone-safe-screen relative flex h-full w-full flex-col bg-whatsapp-list text-foreground"
     >
-      <div className="shrink-0 px-4 pb-2 pt-2">
-        <div className="mb-2 flex items-center justify-between">
-          <h1 className="text-[30px] font-bold">
-            {settings ? "الإعدادات" : calls ? "المكالمات" : "الدردشات"}
-          </h1>
-          {!settings && !calls && (
-            <div aria-hidden="true" className="flex items-center gap-3 text-ios-blue">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-whatsapp-chrome">
-                <Camera className="h-5 w-5" />
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-whatsapp-chrome">
-                <Plus className="h-5 w-5" />
-              </span>
-            </div>
+      <div className="shrink-0">
+        <div className="flex h-12 items-center justify-end gap-3 px-4 pt-1">
+          {chatList && (
+            <>
+              <Button
+                variant="ios"
+                size="unstyled"
+                aria-label="الكاميرا"
+                onClick={() => onOpenApp?.({ appId: "camera" })}
+                className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-whatsapp-field text-foreground"
+              >
+                <Camera className="h-[18px] w-[18px]" />
+              </Button>
+              <Button
+                variant="ios"
+                size="unstyled"
+                aria-label="دردشة جديدة"
+                data-testid="whatsapp-new-chat"
+                onClick={() => setSheet("new")}
+                className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-whatsapp-green text-hardware"
+              >
+                <Plus className="h-5 w-5" strokeWidth={2.5} />
+              </Button>
+            </>
           )}
         </div>
-        {!settings && !calls && (
+        <h1 className="px-4 pt-1.5 pb-3 text-[34px] font-bold leading-[1.15]">
+          {settings ? "الإعدادات" : calls ? "المكالمات" : updates ? "التحديثات" : communities ? "المجتمعات" : "الدردشات"}
+        </h1>
+        {chatList && (
           <>
-            <div className="flex items-center gap-2 rounded-lg bg-whatsapp-chrome px-3 py-2">
-              <Search className="h-4 w-4 text-muted-foreground" />
+            <div className="mx-4 flex h-[38px] items-center gap-[7px] rounded-[12px] bg-whatsapp-field px-[11px] text-whatsapp-text2">
+              <Search className="h-4 w-4" />
               <input
                 type="search"
                 dir="auto"
@@ -443,10 +539,10 @@ export function WhatsAppApp({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="بحث"
                 aria-label="بحث"
-                className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
+                className="min-w-0 flex-1 rounded-[6px] bg-transparent text-[17px] text-foreground outline-none placeholder:text-whatsapp-text2 focus-visible:ring-2 focus-visible:ring-whatsapp-green"
               />
             </div>
-            <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+            <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pt-3.5 pb-2">
               {FILTERS.map((label) => (
                 <Button
                   key={label}
@@ -454,7 +550,7 @@ export function WhatsAppApp({
                   size="unstyled"
                   aria-pressed={filter === label}
                   onClick={() => setFilter(label)}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] ${filter === label ? "bg-whatsapp-out text-whatsapp-green" : "bg-whatsapp-chrome text-muted-foreground"}`}
+                  className={`shrink-0 rounded-[18px] border px-3.5 py-1.5 text-[15px] font-medium ${filter === label ? "border-transparent bg-whatsapp-chip-on text-whatsapp-chip-on-text" : "border-whatsapp-chip-border text-whatsapp-chip-text"}`}
                 >
                   {label}
                 </Button>
@@ -464,9 +560,20 @@ export function WhatsAppApp({
         )}
       </div>
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
-        {settings ? (
+        {updates ? (
+          <UpdatesTab onOpenApp={onOpenApp} />
+        ) : communities ? (
+          <CommunitiesTab
+            chats={chats}
+            onOpenChat={(id) => {
+              setShowMembers(false);
+              setPinnedIndex(0);
+              setActiveChatId(id);
+            }}
+          />
+        ) : settings ? (
           <div className="mx-4 mt-3 flex items-center gap-3 border-b border-border py-4">
-            <Avatar large />
+            <Avatar large name={owner} />
             <div className="min-w-0 flex-1">
               {owner && (
                 <p dir="auto" className="text-[20px] font-semibold">
@@ -485,7 +592,8 @@ export function WhatsAppApp({
             </div>
           </div>
         ) : calls ? (
-          session.callEvent &&
+          <>
+          {session.callEvent &&
           INCOMING_CALL && (
             <Button
               variant="ios"
@@ -509,7 +617,33 @@ export function WhatsAppApp({
                 {formatMessageTime(session.callEvent.callTime)}
               </time>
             </Button>
-          )
+          )}
+          {[
+            { chat: "muath", name: "معاذ", kind: "صادرة", when: "أمس" },
+            { chat: "sarab-all", name: "سرب · كل الدفعات 🐝", kind: "مكالمة جماعية", when: "2 ديسمبر" },
+          ]
+            .filter((row) => chats.some((chat) => chat.id === row.chat))
+            .map((row) => (
+              <Button
+                key={row.chat}
+                variant="ios"
+                size="unstyled"
+                data-testid={`whatsapp-call-row-${row.chat}`}
+                onClick={() => setActiveChatId(row.chat)}
+                className="flex w-full justify-start gap-3 px-4 py-3 text-right"
+              >
+                <Avatar group={row.chat === "sarab-all"} large />
+                <div className="min-w-0 flex-1">
+                  <p dir="auto" className="truncate font-semibold">{row.name}</p>
+                  <div className="mt-1 flex items-center gap-1 text-[12px] text-muted-foreground">
+                    <Phone className="h-3.5 w-3.5" />
+                    <span>{row.kind}</span>
+                  </div>
+                </div>
+                <time dir="auto" className="text-[12px] text-muted-foreground">{arabicDigits(row.when)}</time>
+              </Button>
+            ))}
+          </>
         ) : (
           filtered.map((chat) => {
             const last = chat.days
@@ -530,51 +664,51 @@ export function WhatsAppApp({
                   setPinnedIndex(0);
                   setActiveChatId(chat.id);
                 }}
-                className="flex w-full justify-start gap-3 px-4 py-2.5 text-right hover:bg-whatsapp-chrome/60"
+                className="flex w-full items-start justify-start gap-3 rounded-none px-4 pt-2.5 text-right active:bg-whatsapp-field"
               >
-                <Avatar group={chat.isGroup} large />
-                <div className="min-w-0 flex-1 border-b border-border pb-3">
-                  <div className="flex items-center justify-between gap-2">
+                <Avatar group={chat.isGroup} large name={chat.name} />
+                <div className="min-w-0 flex-1 border-b-[0.5px] border-whatsapp-sep pb-[11px]">
+                  <div className="flex items-baseline justify-between gap-2">
                     {chat.name && (
-                      <span dir="auto" className="min-w-0 truncate text-[15px] font-semibold">
+                      <span dir="auto" className="min-w-0 truncate text-[17px] font-semibold">
                         {chat.name}
                       </span>
                     )}
                     {listTime(chat) && (
                       <time
                         dir="auto"
-                        className={`shrink-0 text-[11px] ${count ? "text-whatsapp-green" : "text-muted-foreground"}`}
+                        className={`shrink-0 text-[14px] ${count ? "text-whatsapp-green" : "text-whatsapp-text2"}`}
                       >
                         {listTime(chat)}
                       </time>
                     )}
                   </div>
-                  <div className="mt-1 flex items-start justify-between gap-2">
+                  <div className="mt-0.5 flex items-start justify-between gap-2.5">
                     <div className="flex min-w-0 items-start gap-1">
                       {outgoing && !chat.isGroup && (
                         <CheckCheck className="mt-0.5 h-4 w-4 shrink-0 text-whatsapp-read" />
                       )}
-                      {chat.previewText && (
+                      {(chat.previewText || sent[chat.id]?.length) && (
                         <p
                           dir="auto"
-                          className="line-clamp-2 whitespace-pre-line break-words text-[12px] leading-[1.5] text-muted-foreground"
+                          className="line-clamp-2 whitespace-pre-line break-words text-[15px] leading-[1.32] text-whatsapp-text2"
                         >
                           {prefix}
-                          {chat.previewText}
+                          {sent[chat.id]?.length ? last?.text : chat.previewText}
                         </p>
                       )}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-1.5 pt-[3px]">
                       {chat.pinned && (
                         <Pin
                           data-testid={`whatsapp-chat-pin-${chat.id}`}
-                          className="h-3.5 w-3.5 text-muted-foreground"
+                          className="h-3.5 w-3.5 rotate-45 fill-current text-whatsapp-text2"
                         />
                       )}
                       {count > 0 && (
                         <span
                           data-testid={`whatsapp-unread-${chat.id}`}
-                          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-whatsapp-green px-1 text-[11px] font-semibold text-hardware"
+                          className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-whatsapp-green px-1.5 text-[13px] font-semibold text-hardware"
                         >
                           {arabicDigits(count)}
                         </span>
@@ -588,7 +722,7 @@ export function WhatsAppApp({
         )}
       </div>
       <nav
-        className="grid shrink-0 grid-cols-5 border-t border-border bg-whatsapp-chrome px-1 pt-2 pb-1"
+        className="wa-bar grid shrink-0 grid-cols-5 border-t-[0.5px] border-whatsapp-sep px-1 pt-1.5 pb-1"
         aria-label="WhatsApp"
       >
         {TABS.map(({ label, icon: Icon }) => (
@@ -598,13 +732,30 @@ export function WhatsAppApp({
             size="unstyled"
             aria-pressed={tab === label}
             onClick={() => setTab(label)}
-            className={`flex flex-col gap-1 rounded-none py-1 text-[9px] ${tab === label ? "text-whatsapp-green" : "text-muted-foreground"}`}
+            className={`flex flex-col items-center gap-0.5 rounded-none py-1 text-[11px] ${tab === label ? "font-semibold text-foreground" : "font-medium text-whatsapp-text2"}`}
           >
-            <Icon className="h-5 w-5" />
+            <span aria-hidden="true" className="relative block h-7">
+              {label === "الإعدادات" ? (
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-whatsapp-avatar text-[13px] text-foreground">
+                  {Array.from(owner)[0]}
+                </span>
+              ) : (
+                <Icon className="h-[26px] w-[26px]" strokeWidth={tab === label ? 2.2 : 1.8} />
+              )}
+              {label === "الدردشات" && totalUnread > 0 && (
+                <span
+                  data-testid="whatsapp-tab-badge"
+                  className="absolute -top-[5px] -left-3.5 h-5 min-w-[22px] rounded-[10px] bg-whatsapp-green px-1.5 text-center text-[12.5px] leading-5 font-semibold text-hardware"
+                >
+                  {arabicDigits(totalUnread)}
+                </span>
+              )}
+            </span>
             <span>{label}</span>
           </Button>
         ))}
       </nav>
+      {overlays}
     </div>
   );
 }

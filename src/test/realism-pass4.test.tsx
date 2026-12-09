@@ -22,14 +22,20 @@ afterEach(() => {
   else Reflect.deleteProperty(navigator, "vibrate");
 });
 describe("Realism pass 4", () => {
-  it("lists Stratum then the locked file with exact metadata and opens the empty folder", () => {
-    expect(parseFileDisplayItems(rawData).map((item) => item.name)).toEqual(["Stratum", "لا تفتح"]);
-    render(<FilesApp />);
-    expect(screen.getAllByTestId("files-item-detail").map((el) => el.textContent)).toEqual([
-      "أمس · فارغ",
-      "أمس ٦:٠٩ ص",
+  it("lists Stratum first and the locked file last with exact metadata and opens the empty folder", () => {
+    expect(parseFileDisplayItems(rawData).map((item) => item.name)).toEqual([
+      "Stratum",
+      "سرب 🐝",
+      "Paper to Plain Words",
+      "لا تفتح",
     ]);
-    fireEvent.click(screen.getByTestId("files-folder-item"));
+    render(<FilesApp />);
+    const details = screen.getAllByTestId("files-item-detail").map((el) => el.textContent);
+    expect(details[0]).toBe("أمس · فارغ");
+    expect(details.at(-1)).toBe("أمس ٦:٠٩ ص");
+    const stratumFolder = screen.getAllByTestId("files-folder-item")[0];
+    if (!stratumFolder) throw new Error("Missing Stratum folder");
+    fireEvent.click(stratumFolder);
     expect(screen.getByRole("heading", { name: "Stratum" })).toBeInTheDocument();
     expect(screen.getByText("لا توجد عناصر")).toBeInTheDocument();
     const back = screen.getAllByRole("button", { name: "تصفح" })[0];
@@ -58,14 +64,14 @@ describe("Realism pass 4", () => {
     act(() => vi.advanceTimersByTime(400));
     expect(screen.getByTestId("passcode-dots")).toHaveAttribute("data-count", "0");
   });
-  it("places Stratum under the pinned section and counts all 3 notes", () => {
+  it("places Stratum under the pinned section and counts all 6 notes", () => {
     render(<NotesApp />);
     const stratum = NOTES_DATA.find((note) => note.title.startsWith("Stratum"));
     if (!stratum) throw new Error("Missing Stratum note");
     expect(
       within(screen.getByTestId("notes-pinned-section")).getByTestId("note-list-title").textContent,
     ).toBe(stratum.body.split("\n")[0]);
-    expect(screen.getByTestId("notes-count").textContent).toBe("٣ ملاحظات");
+    expect(screen.getByTestId("notes-count").textContent).toBe("٦ ملاحظات");
     expect(screen.getAllByTestId("note-list-title").map((el) => el.textContent)).toEqual(
       [stratum, ...NOTES_DATA.filter((note) => note !== stratum)].map(
         (note) => note.body.split("\n")[0],

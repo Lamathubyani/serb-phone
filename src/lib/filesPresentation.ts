@@ -1,9 +1,39 @@
 import rawData from "@/data/lost-phone-data.json";
+export interface FileDocument {
+  name: string;
+  kind: "doc" | "image";
+  size: string;
+  modified: string;
+  sharedBy: string;
+  body: string;
+  /** PHOTO_n key for image documents (resolved through PHOTO_ASSET_MAP). */
+  photo: string;
+}
 export interface FileDisplayItem {
   name: string;
   modified: string;
   folder: boolean;
   empty: boolean;
+  items: FileDocument[];
+}
+function parseDocuments(value: unknown): FileDocument[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const d = record(entry);
+    const name = text(d["name"]);
+    if (!name) return [];
+    return [
+      {
+        name,
+        kind: d["kind"] === "image" ? ("image" as const) : ("doc" as const),
+        size: text(d["size"]),
+        modified: text(d["modified"]),
+        sharedBy: text(d["sharedBy"]),
+        body: text(d["body"]),
+        photo: text(d["photo"]),
+      },
+    ];
+  });
 }
 function record(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
@@ -24,11 +54,12 @@ export function parseFileDisplayItems(raw: unknown): FileDisplayItem[] {
         modified: text(f["modified"]),
         folder: true,
         empty: f["empty"] === true,
+        items: parseDocuments(f["items"]),
       };
     }),
     ...files.map((value) => {
       const f = record(value);
-      return { name: text(f["name"]), modified: text(f["modified"]), folder: false, empty: false };
+      return { name: text(f["name"]), modified: text(f["modified"]), folder: false, empty: false, items: [] };
     }),
   ];
   const order = Array.isArray(list["order"]) ? list["order"] : [];

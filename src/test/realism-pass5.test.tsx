@@ -9,7 +9,9 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe("Final phone polish", () => {
   it("keeps the Latin Stratum folder title right aligned on its RTL page", () => {
     render(<FilesApp />);
-    fireEvent.click(screen.getByTestId("files-folder-item"));
+    const stratumFolder = screen.getAllByTestId("files-folder-item")[0];
+    if (!stratumFolder) throw new Error("Missing Stratum folder");
+    fireEvent.click(stratumFolder);
     const title = screen.getByRole("heading", { name: "Stratum" });
     expect(title).toHaveClass("text-right");
     expect(title.querySelector("bdi")?.textContent).toBe("Stratum");

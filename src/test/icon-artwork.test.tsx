@@ -23,6 +23,7 @@ describe("Icon artwork preserves existing home and notification contracts", () =
       "الكاميرا",
       "البريد",
       "App Store",
+      "Glitch",
     ]);
     for (const button of buttons) expect(button.querySelector("svg, img")).not.toBeNull();
   });

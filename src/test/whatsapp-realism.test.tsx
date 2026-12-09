@@ -61,7 +61,9 @@ describe("WhatsApp realism rules", () => {
     fireEvent.click(screen.getByRole("button", { name: "غير مقروءة" }));
     expect(screen.getAllByTestId(/^whatsapp-chat-row-/)).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "المجموعات" }));
-    expect(screen.getAllByTestId(/^whatsapp-chat-row-/)).toHaveLength(1);
+    expect(
+      screen.getAllByTestId(/^whatsapp-chat-row-/).map((row) => row.getAttribute("data-testid")),
+    ).toEqual(["whatsapp-chat-row-group-event8", "whatsapp-chat-row-sarab-all"]);
     fireEvent.click(screen.getByRole("button", { name: "المفضلة" }));
     expect(screen.queryAllByTestId(/^whatsapp-chat-row-/)).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "الإعدادات" }));

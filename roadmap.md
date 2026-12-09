@@ -110,3 +110,28 @@
 - [x] 1. Shared inline SVG artwork and isolated color tokens; retain all icon bounds, labels, order and flows
 - [x] 2. Label/order regression tests and all existing tests (59 passing)
 - [x] 3. Visual checks at 375×667 and 390×844, including reused notification/banner artwork; existing icon sizes and labels unchanged, no browser errors or warnings
+
+## SARAB content refinement & full functionality
+- [x] Keep every original WhatsApp chat, note, lock notification, Discord announce and locked-file reveal byte-for-byte (guarded by `src/test/fixtures/original-lost-phone-data.json`)
+- [x] Add SARAB story content: «سرب · كل الدفعات 🐝» group (batches 6, 7, 8), «نوف · الدفعة 7» chat, 3 notes, 2 Files folders with documents, Discord channel history — none of it spoils the «لا تفتح» reveal
+- [x] Activate every home, dock and search icon: Settings, Clock, Calendar, Weather, Maps, Calculator, Camera, Mail, App Store, Phone, Safari, Messages, Music, Search
+- [x] Activate dead controls in story apps: WhatsApp composer/calls/updates/communities/new chat, Notes compose/folders/trash, Files docs/recents/shared/sort/share, Discord history/composer/voice/status, Photos captures/favorites, lock-screen flashlight and camera
+- [x] Settings change the phone for real: airplane, Wi‑Fi, low power, Do Not Disturb, brightness, reduced motion, haptics, reset
+- [x] 93 tests, typecheck, production build, and browser walkthrough at desktop and 390×844
+
+## Names, Discord & batch references
+- [x] Only the six approved people remain (سعود، معاذ، فيصل، لمى، لمياء، فدوى); added characters reassigned to them
+- [x] Discord: announcement channels only (سرب: «الإعلان»; Holberton: two announcement channels), seven new curiosity-driven announcements in Saudi Arabic, file-gated part rewritten
+- [x] Every batch number removed from visible content, including six original lines (approved edits listed in the content test)
+- [x] 96 tests, typecheck, build, browser check of lock, Discord, the file reveal, WhatsApp, Mail and Contacts
+
+## WhatsApp redesign & Glitch in the Phone
+- [x] WhatsApp restyled after lostphonesa.com: true-black screens, frosted bars, 16.5px bubbles with tails, tinted avatars, bordered filter chips, white icons, info cards; data file byte-identical
+- [x] New «Glitch» app: signal tuning, Caesar cipher, phrase + lock, symbol restore, clue drawer, hints, progress, completion and restart
+- [x] 99 tests, typecheck, build, browser playthrough at 390×844 and desktop
+
+## Lock screen realism & SARAB notification
+- [x] iOS lock layout: padlock under the island, 21px date line, 100px clock, 50px blurred flashlight/camera shortcuts, «اسحب للأعلى للفتح» hint
+- [x] iOS status bar glyphs (cellular bars, Wi‑Fi fan, battery with red low-charge fill) on every screen
+- [x] SARAB notification arrives 2.6s after the lock screen loads, drops in, glows once, and opens Glitch when tapped
+- [x] Font stack asks for Apple Color Emoji first; Apple's emoji images are not bundled (Apple-licensed artwork)

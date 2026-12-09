@@ -1,0 +1,1205 @@
+{
+  "meta": {
+    "version": "1.0",
+    "built": "2026-12-05",
+    "story_now": "2026-12-06 (الأحد)",
+    "sources": [
+      "lost-phone-script.md v3",
+      "lost-phone-story-material.md",
+      "lost-phone-decisions.md"
+    ],
+    "placeholders": [
+      "PHOTO_1..PHOTO_4 (الصور تترفع في Lovable)"
+    ],
+    "schema_changes": [
+      "files[0].reveal.cta انشال: الملف بدون أزرار (11.2/7)، وسطر التسجيل رابط داخلي (link)",
+      "انضاف: lock.wallpaper، وwhatsapp.status، وmembers.role، وfiles[0].afterOpen، وwidget، وdiscord",
+      "src للمسودات: draft:D#، وللربط: glue، و§1/§2 للمادة",
+      "approx:true = وقت تقريبي اعتمده سعود"
+    ]
+  },
+  "lock": {
+    "owner": "سعود",
+    "title": "جوال سعود ضايع",
+    "subline": {
+      "text": "إذا لقيته… لا تفتح ملفاتي 👀",
+      "src": "draft:D1"
+    },
+    "wallpaper": {
+      "text": "Beyond the prompt",
+      "src": "§2 الشعار"
+    },
+    "unlock": "swipe",
+    "notifications": [
+      {
+        "app": "battery",
+        "t": "الآن",
+        "text": "٢٠٪ من البطارية متبقية",
+        "src": "glue 2 (نص نظام الآيفون)"
+      },
+      {
+        "app": "calendar",
+        "t": "3:50 م",
+        "text": "فعالية الدفعة 8 · اليوم ٤:٠٥ م",
+        "src": "glue 3 (اسم القروب + وقت الفعالية من سعود، 12-06)"
+      },
+      {
+        "app": "whatsapp",
+        "chat": "mom",
+        "from": "أمي",
+        "t": "1:36 ص",
+        "text": "تعال نم بالبيت",
+        "src": "§1 السهر / سعود ينام في طويق"
+      },
+      {
+        "app": "whatsapp",
+        "chat": "mom",
+        "from": "أمي",
+        "t": "12:58 ص",
+        "text": "تعال نم بالبيت",
+        "src": "§1 السهر / سعود ينام في طويق"
+      },
+      {
+        "app": "whatsapp",
+        "chat": "mom",
+        "from": "أمي",
+        "t": "11:47 م",
+        "text": "تعال نم بالبيت",
+        "src": "§1 السهر / سعود ينام في طويق"
+      },
+      {
+        "app": "whatsapp",
+        "chat": "group-event8",
+        "from": "معاذ",
+        "t": "أمس 13:59",
+        "text": "والله شوفي اكثر شي يركب عليه كذبة اوبسدين 👀",
+        "src": "§1 النكت الداخلية / كذبة أوبسيديان"
+      },
+      {
+        "app": "whatsapp",
+        "chat": "group-event8",
+        "from": "لمى",
+        "t": "أمس 04:43",
+        "text": "صرنا صباح🫩",
+        "src": "§1 السهر / نفس الليلة"
+      }
+    ],
+    "stackSameChat": true
+  },
+  "filesList": {
+    "order": [
+      "Stratum",
+      "لا تفتح"
+    ],
+    "folders": [
+      {
+        "name": "Stratum",
+        "modified": "أمس",
+        "empty": true,
+        "src": "§1 سعود / Stratum وأوبسيديان · التاريخ glue 4"
+      }
+    ]
+  },
+  "home": {
+    "activeApps": [
+      "whatsapp",
+      "notes",
+      "photos",
+      "files",
+      "discord"
+    ],
+    "decorativeApps": "non-clickable, chosen in design",
+    "badge": "files",
+    "widget": "files[0].widget",
+    "homeButton": "fixed"
+  },
+  "whatsapp": {
+    "status": {
+      "text": "ولله كفو ينطح كفو لين ما يبقى من الكفو كففوووووو",
+      "src": "§1 سعود / جملته الدايمة"
+    },
+    "order": [
+      "group-event8",
+      "mom",
+      "lama",
+      "muath"
+    ]
+  },
+  "chats": [
+    {
+      "id": "group-event8",
+      "name": "فعالية الدفعة 8",
+      "type": "group",
+      "members": [
+        {
+          "name": "سعود",
+          "role": "ليدر سرب",
+          "src": "draft:D12"
+        },
+        {
+          "name": "لمى",
+          "role": "عضوة",
+          "src": "draft:D12"
+        },
+        {
+          "name": "معاذ",
+          "role": "عضو",
+          "src": "draft:D12"
+        },
+        {
+          "name": "فدوى",
+          "role": "عضوة",
+          "src": "draft:D12"
+        },
+        {
+          "name": "فيصل",
+          "role": "عضو",
+          "src": "draft:D12"
+        },
+        {
+          "name": "لمياء",
+          "role": "منسقة سرب",
+          "note": "البوكس والزوايا والكراسي",
+          "src": "draft:D12+D13"
+        }
+      ],
+      "days": [
+        {
+          "label": "الجمعة",
+          "messages": [
+            {
+              "from": "معاذ",
+              "text": "أتوقع اني بخرج عن المألوف 😅",
+              "t": "23:29",
+              "approx": true,
+              "src": "§1 النكت الداخلية / أسلوب معاذ +إضافة"
+            },
+            {
+              "from": "معاذ",
+              "text": "لازم أذب ما اقدر",
+              "t": "23:30",
+              "approx": false,
+              "src": "§1 النكت الداخلية / أسلوب معاذ"
+            },
+            {
+              "from": "معاذ",
+              "text": "لازم اطلعهم من الجو",
+              "t": "23:31",
+              "approx": false,
+              "src": "§1 النكت الداخلية / أسلوب معاذ"
+            }
+          ]
+        },
+        {
+          "label": "أمس",
+          "messages": [
+            {
+              "from": "فيصل",
+              "text": "الوضع بيكون انا و الاستيج و الجمهور",
+              "t": "00:58",
+              "approx": true,
+              "src": "§1 أصعب شي / ما فيه سلايد لسرب، والحل +إضافة"
+            },
+            {
+              "from": "فيصل",
+              "text": "اصلا كلها ٣ دقايق اتكلم فيها عن المجتمع ما يحتاج احط اي سلايد",
+              "t": "00:59",
+              "approx": false,
+              "src": "§1 أصعب شي / ما فيه سلايد لسرب، والحل"
+            },
+            {
+              "from": "لمى",
+              "text": "صرنا صباح🫩",
+              "t": "04:43",
+              "approx": false,
+              "src": "§1 السهر / نفس الليلة"
+            },
+            {
+              "from": "سعود",
+              "text": "زي نحط فيصل ، @فيصل طلعة رحالي ما عندك مشكلة نطبل لك ببعض صورك من جامعة سعود ؟",
+              "t": "04:46",
+              "approx": false,
+              "src": "§1 اليومي / طلب سعود لصور فيصل"
+            },
+            {
+              "from": "سعود",
+              "text": "بسيناريو اننا نطلب منك خيره معينة وتسوي شيء معين وترسل الصور إثبات ان عندك خبره",
+              "t": "04:46",
+              "approx": false,
+              "src": "§1 اليومي / طلب سعود لصور فيصل"
+            },
+            {
+              "from": "لمى",
+              "text": "اول مرا اقعد صاحية للوقت هذا",
+              "t": "04:52",
+              "approx": false,
+              "src": "§1 السهر / لمى سهرت تشتغل على الجوال"
+            },
+            {
+              "from": "فيصل",
+              "text": "اي شي يخدم المجتمع حنا حاضرين",
+              "t": "04:58",
+              "approx": false,
+              "src": "§1 اليومي / صور فيصل"
+            },
+            {
+              "from": "فيصل",
+              "text": "نطبل للكل 😂🫂",
+              "t": "04:58",
+              "approx": false,
+              "src": "§1 اليومي / صور فيصل"
+            },
+            {
+              "from": "لمى",
+              "text": "نحتاج المكان هذا لاستقبال الدفعه الجديدة",
+              "t": "06:01",
+              "approx": false,
+              "src": "§2 ورقة الشوكولاتة"
+            },
+            {
+              "from": "سعود",
+              "text": "من أصبح أفلح",
+              "t": "06:23",
+              "approx": false,
+              "src": "§1 السهر / صباح معكوس"
+            },
+            {
+              "from": "سعود",
+              "text": "بس صباحنا معكوس",
+              "t": "06:23",
+              "approx": false,
+              "src": "§1 السهر / صباح معكوس"
+            },
+            {
+              "from": "لمى",
+              "text": "والله المفروض نايمين بس شربت ماتشا وانتظر مفعولها يخلص",
+              "t": "06:24",
+              "approx": false,
+              "src": "§1 السهر / ماتشا الفجر"
+            },
+            {
+              "from": "سعود",
+              "text": "اما الماتشا تشترك من النوم",
+              "t": "06:25",
+              "approx": true,
+              "src": "§1 السهر / ماتشا الفجر +إضافة"
+            },
+            {
+              "from": "سعود",
+              "text": "حظي كل صوري وانا مغمض",
+              "t": "12:59",
+              "approx": false,
+              "src": "§1 المحرج / صور سعود"
+            },
+            {
+              "from": "سعود",
+              "text": "معاذ وينييككك بسررععة؟",
+              "t": "13:45",
+              "approx": false,
+              "src": "§1 النكت الداخلية / معاذ والاسبريسو"
+            },
+            {
+              "from": "سعود",
+              "text": "معاذ: صبر اسوي الاسبريسو",
+              "t": "13:45",
+              "approx": false,
+              "src": "§1 النكت الداخلية / معاذ والاسبريسو"
+            },
+            {
+              "from": "معاذ",
+              "text": "عندك أنا مجلس معكم دايم😅",
+              "t": "13:45",
+              "approx": false,
+              "src": "§1 النكت الداخلية / معاذ دايم موجود"
+            },
+            {
+              "from": "سعود",
+              "text": "ايييييي",
+              "t": "13:46",
+              "approx": true,
+              "src": "§1 النكت الداخلية / معاذ دايم موجود +إضافة"
+            },
+            {
+              "from": "معاذ",
+              "text": "عجبتني",
+              "t": "13:46",
+              "approx": true,
+              "src": "§1 النكت الداخلية / معاذ والاسبريسو +إضافة"
+            },
+            {
+              "from": "معاذ",
+              "text": "الحين كوبين بس و فلات و تركي 🙂",
+              "t": "13:48",
+              "approx": false,
+              "src": "§1 اليومي / قهوة معاذ"
+            },
+            {
+              "from": "فدوى",
+              "text": "البنات يقولوا لي فدوى قهوه أقولهم لا🌚",
+              "t": "13:48",
+              "approx": false,
+              "src": "§1 اليومي / فدوى تخفف القهوة"
+            },
+            {
+              "from": "معاذ",
+              "text": "بس أنا ضد البور درنك",
+              "t": "13:51",
+              "approx": false,
+              "src": "§1 اليومي / قهوة معاذ"
+            },
+            {
+              "from": "فدوى",
+              "text": "شوف لنا لو بينكم انتم شي عليه",
+              "t": "13:58",
+              "approx": true,
+              "src": "§1 النكت الداخلية / كذبة أوبسيديان +إضافة"
+            },
+            {
+              "from": "معاذ",
+              "text": "والله شوفي اكثر شي يركب عليه كذبة اوبسدين 👀",
+              "t": "13:59",
+              "approx": false,
+              "src": "§1 النكت الداخلية / كذبة أوبسيديان"
+            },
+            {
+              "from": "فدوى",
+              "text": "خلينا على كذبة اوبسدين",
+              "t": "14:00",
+              "approx": true,
+              "src": "§1 النكت الداخلية / كذبة أوبسيديان +إضافة"
+            }
+          ]
+        }
+      ],
+      "pinned": true
+    },
+    {
+      "id": "mom",
+      "name": "أمي",
+      "type": "private",
+      "members": [
+        "سعود",
+        "أمي"
+      ],
+      "days": [
+        {
+          "label": "",
+          "messages": [
+            {
+              "from": "سعود",
+              "text": "بنام بطويق",
+              "t": "11:47 م",
+              "approx": false,
+              "src": "draft:D3"
+            },
+            {
+              "from": "أمي",
+              "text": "تعال نم بالبيت",
+              "t": "11:47 م",
+              "approx": false,
+              "src": "§1 السهر / سعود ينام في طويق"
+            },
+            {
+              "from": "سعود",
+              "text": "بنام بطويق",
+              "t": "12:58 ص",
+              "approx": false,
+              "src": "draft:D3"
+            },
+            {
+              "from": "أمي",
+              "text": "تعال نم بالبيت",
+              "t": "12:58 ص",
+              "approx": false,
+              "src": "§1 السهر / سعود ينام في طويق"
+            },
+            {
+              "from": "سعود",
+              "text": "بنام بطويق",
+              "t": "1:36 ص",
+              "approx": false,
+              "src": "draft:D3"
+            },
+            {
+              "from": "أمي",
+              "text": "تعال نم بالبيت",
+              "t": "1:36 ص",
+              "approx": false,
+              "src": "§1 السهر / سعود ينام في طويق"
+            },
+            {
+              "from": "سعود",
+              "text": "تم",
+              "t": "1:36 ص",
+              "approx": false,
+              "src": "glue"
+            }
+          ]
+        }
+      ],
+      "nameSrc": "draft:D2"
+    },
+    {
+      "id": "lama",
+      "name": "لمى",
+      "type": "private",
+      "members": [
+        "سعود",
+        "لمى"
+      ],
+      "days": [
+        {
+          "label": "27 أكتوبر",
+          "messages": [
+            {
+              "from": "لمى",
+              "text": "انطلق كومينتي الـ AI: Beyond the Prompt\nTrend Tech: ربط الـ AI بأوبسيديان\nPaper to Plain Words\nBuilding from Scratch",
+              "t": "21:13",
+              "approx": false,
+              "src": "§1 اليومي / بداية المجتمع +إضافة",
+              "composed": "جملة الإعلان + أسماء المسارات + مثال Trend Tech، اعتمدها سعود (11.7)"
+            }
+          ]
+        },
+        {
+          "label": "1 ديسمبر",
+          "messages": [
+            {
+              "from": "سعود",
+              "text": "الاثنين و الثلوث",
+              "t": "00:54",
+              "approx": false,
+              "src": "§1 اليومي / مواعيد المجتمع"
+            },
+            {
+              "from": "سعود",
+              "text": "وقدنا ما شاء الله 12 إلى 14 شخص",
+              "t": "00:54",
+              "approx": false,
+              "src": "§1 اليومي / مواعيد المجتمع"
+            },
+            {
+              "from": "سعود",
+              "text": "نصهم يجيون بين 4 و 5😂",
+              "t": "00:57",
+              "approx": false,
+              "src": "§1 اليومي / نكتة المواعيد"
+            },
+            {
+              "from": "لمى",
+              "text": "نفس الوضع عندنا بعد ١:٣٠ ما تلاقي احد🤕",
+              "t": "00:58",
+              "approx": false,
+              "src": "§1 اليومي / نكتة المواعيد"
+            }
+          ]
+        },
+        {
+          "label": "أمس",
+          "messages": [
+            {
+              "from": "سعود",
+              "text": "يوم الاكل العالمي على طاولتنا",
+              "t": "03:16",
+              "approx": false,
+              "src": "§1 اليومي / يوم الأكل العالمي"
+            },
+            {
+              "from": "سعود",
+              "text": "اول اجتماع لنا ما تصور",
+              "t": "03:18",
+              "approx": true,
+              "src": "§1 المحرج / أول اجتماع صباحي ما تصوّر +إضافة"
+            },
+            {
+              "from": "سعود",
+              "text": "وقتها",
+              "t": "03:18",
+              "approx": true,
+              "src": "§1 المحرج / أول اجتماع صباحي ما تصوّر +إضافة"
+            },
+            {
+              "from": "سعود",
+              "text": "الصباحي",
+              "t": "03:18",
+              "approx": true,
+              "src": "§1 المحرج / أول اجتماع صباحي ما تصوّر +إضافة"
+            },
+            {
+              "from": "لمى",
+              "text": "اول اجتماع لنا ما تصور😔",
+              "t": "03:19",
+              "approx": false,
+              "src": "§1 المحرج / رد لمى"
+            },
+            {
+              "from": "سعود",
+              "text": "انا الولد الوحيد",
+              "t": "03:20",
+              "approx": false,
+              "src": "§1 المحرج / أول اجتماع صباحي ما تصوّر"
+            },
+            {
+              "from": "سعود",
+              "text": "وكلكم بنات",
+              "t": "03:20",
+              "approx": false,
+              "src": "§1 المحرج / أول اجتماع صباحي ما تصوّر"
+            },
+            {
+              "from": "سعود",
+              "text": "استحيت اصور",
+              "t": "03:20",
+              "approx": false,
+              "src": "§1 المحرج / أول اجتماع صباحي ما تصوّر"
+            },
+            {
+              "from": "لمى",
+              "text": "شي حلو نوثق اللحظة",
+              "t": "03:21",
+              "approx": false,
+              "src": "§1 المحرج / رد لمى"
+            },
+            {
+              "from": "لمى",
+              "text": "نعوضها المرات الجاية",
+              "t": "03:21",
+              "approx": true,
+              "src": "§1 المحرج / رد لمى +إضافة"
+            },
+            {
+              "from": "سعود",
+              "text": "نقدر نصور ك الدفعة الأولى لسرب",
+              "t": "03:22",
+              "approx": true,
+              "src": "§1 المحرج / رد لمى +إضافة"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "muath",
+      "name": "معاذ",
+      "type": "private",
+      "members": [
+        "سعود",
+        "معاذ"
+      ],
+      "days": [
+        {
+          "label": "29 أكتوبر",
+          "messages": [
+            {
+              "from": "سعود",
+              "text": "توي اطلع من ذويق6",
+              "t": "00:41",
+              "approx": false,
+              "src": "§1 سعود / وقت خروجه",
+              "pinned": true
+            }
+          ]
+        },
+        {
+          "label": "30 أكتوبر",
+          "messages": [
+            {
+              "from": "معاذ",
+              "text": "كله من الشاهي",
+              "t": "22:58",
+              "approx": false,
+              "src": "§1 اليومي / حل معاذ لكل مشكلة (2)"
+            }
+          ]
+        },
+        {
+          "label": "1 نوفمبر",
+          "messages": [
+            {
+              "from": "معاذ",
+              "text": "مع كوب اسبريسو و ابريق شاي تنحل جميع المشاكل",
+              "t": "21:14",
+              "approx": false,
+              "src": "§1 اليومي / حل معاذ لكل مشكلة (1)"
+            }
+          ]
+        },
+        {
+          "label": "3 نوفمبر",
+          "messages": [
+            {
+              "from": "سعود",
+              "text": "والله ما تنلام ، آخر مرة سويت دبلوي جلست 5 ساعات 🫠",
+              "t": "01:17",
+              "approx": false,
+              "src": "§1 السهر / آخر نشر سواه سعود"
+            },
+            {
+              "from": "سعود",
+              "text": "ولله كفو ينطح كفو لين ما يبقى من الكفو كففوووووو",
+              "t": "01:18",
+              "approx": false,
+              "src": "§1 سعود / جملته الدايمة"
+            },
+            {
+              "from": "معاذ",
+              "text": "شغال اهم شي",
+              "t": "01:19",
+              "approx": true,
+              "src": "§1 السهر / ليلة إطلاق منصة درب +إضافة"
+            },
+            {
+              "from": "معاذ",
+              "text": "أنا في موت كلاس",
+              "t": "01:20",
+              "approx": false,
+              "src": "§1 السهر / ليلة إطلاق منصة درب"
+            },
+            {
+              "from": "سعود",
+              "text": "وربي ترا إنجازك مب بسيط ابد كسرت غينيس🤣🤣",
+              "t": "01:21",
+              "approx": true,
+              "src": "§1 السهر / ليلة إطلاق منصة درب +إضافة"
+            },
+            {
+              "from": "سعود",
+              "text": "إذا اللابتوب يطلب الرحمة ف قاعد اتخيل كيف وضع مخك الحين",
+              "t": "01:24",
+              "approx": false,
+              "src": "§1 السهر / نفس الليلة"
+            },
+            {
+              "from": "سعود",
+              "text": "اليوم وحده من المجتمع سوت سيشن",
+              "t": "18:50",
+              "approx": false,
+              "src": "§1 اليومي / دعم الأعضاء"
+            },
+            {
+              "from": "سعود",
+              "text": "ورحنا ندعمها",
+              "t": "18:50",
+              "approx": false,
+              "src": "§1 اليومي / دعم الأعضاء"
+            }
+          ]
+        },
+        {
+          "label": "9 نوفمبر",
+          "messages": [
+            {
+              "from": "معاذ",
+              "text": "حنا نحاول نشتغل بس الوضع صعب",
+              "t": "14:20",
+              "approx": true,
+              "src": "§1 سعود / الجبال (سياق)"
+            },
+            {
+              "from": "سعود",
+              "text": "الصعوبات لا تجابه إلا الجبال ✋🏻",
+              "t": "14:21",
+              "approx": false,
+              "src": "§1 سعود / الجبال"
+            },
+            {
+              "from": "سعود",
+              "text": "108 وكيل ؟",
+              "t": "21:17",
+              "approx": false,
+              "src": "§1 النكت الداخلية / الوكلاء"
+            },
+            {
+              "from": "سعود",
+              "text": "اتق الله",
+              "t": "21:17",
+              "approx": false,
+              "src": "§1 النكت الداخلية / الوكلاء"
+            },
+            {
+              "from": "معاذ",
+              "text": "طاحو بيد الشخص الغلط",
+              "t": "21:28",
+              "approx": false,
+              "src": "§1 النكت الداخلية / الوكلاء"
+            }
+          ]
+        },
+        {
+          "label": "13 نوفمبر",
+          "messages": [
+            {
+              "from": "سعود",
+              "text": "الكيبورد يبلع حروفي سكب",
+              "t": "14:32",
+              "approx": false,
+              "src": "§1 النكت الداخلية / كيبورد سعود"
+            }
+          ]
+        },
+        {
+          "label": "4 ديسمبر",
+          "messages": [
+            {
+              "from": "سعود",
+              "text": "انا من مجتمع سرب",
+              "t": "13:11",
+              "approx": false,
+              "src": "§1 أصعب شي / سرب غير النادي"
+            },
+            {
+              "from": "سعود",
+              "text": "مو من النادي",
+              "t": "13:11",
+              "approx": false,
+              "src": "§1 أصعب شي / سرب غير النادي"
+            }
+          ]
+        }
+      ],
+      "pinnedMessage": {
+        "dayIndex": 0,
+        "messageIndex": 0
+      }
+    }
+  ],
+  "notes": [
+    {
+      "title": "الجمعة: عندكم فعالية لأكثر من 100 شخص يوم الأحد 🙂",
+      "body": "الجمعة: عندكم فعالية لأكثر من 100 شخص يوم الأحد 🙂\nالأحد: حنا هنا.",
+      "src": "§1 أصعب شي / فعالية لأكثر من 100 شخص في يومين (صياغة معتمدة)"
+    },
+    {
+      "title": "كنت جالس بآمان الله… وفجأة صرت أجهّز فعالية لأكثر من 100 شخص 😅",
+      "body": "كنت جالس بآمان الله… وفجأة صرت أجهّز فعالية لأكثر من 100 شخص 😅",
+      "src": "§1 أصعب شي / المفاجأة (صياغة معتمدة)"
+    },
+    {
+      "title": "Stratum 🦅",
+      "body": "Stratum 🦅\nمشروعي من أكثر من شهرين.\nوأوبسيديان مو كذبة 😏\nالهدف: ذاكرة سرب.\nبيتا… والباقي قريب 🤫",
+      "src": "§1 سعود / Stratum وأوبسيديان، المرحلة 2 (صياغة معتمدة)"
+    }
+  ],
+  "photos": [
+    {
+      "file": "PHOTO_1",
+      "caption_for_designers": "الدفعة المسائية في أول اجتماع",
+      "src": "قرار سعود، سؤال 5"
+    },
+    {
+      "file": "PHOTO_2",
+      "caption_for_designers": "صور فيصل (من طلعة رحالي، حسب الرسالة 6 في القروب)",
+      "src": "§1 اليومي / صور فيصل"
+    },
+    {
+      "file": "PHOTO_3",
+      "caption_for_designers": "سعود وهو مغمض",
+      "src": "§1 المحرج / صور سعود"
+    },
+    {
+      "file": "PHOTO_4",
+      "caption_for_designers": "Graph view (أسماء الملفات مخفية)",
+      "src": "§1 سعود / Stratum وأوبسيديان، المرحلة 3"
+    },
+    {
+      "file": "PHOTO_5",
+      "caption_for_designers": "يوم الأكل العالمي على طاولتنا",
+      "src": "§1 اليومي / يوم الأكل العالمي · قرار سعود 12-06 (11.22)"
+    },
+    {
+      "file": "PHOTO_6",
+      "caption_for_designers": "معاذ يقدّم سيشن للمجتمع",
+      "src": "قرار سعود 12-06 (11.22)"
+    }
+  ],
+  "files": [
+    {
+      "name": "لا تفتح",
+      "passcode": "0041",
+      "hint": {
+        "text": "متى طلعت من طويق؟ معاذ يعرف 😏",
+        "src": "draft:D4",
+        "chat": "muath",
+        "pinned": true,
+        "dayIndex": 0,
+        "messageIndex": 0
+      },
+      "wrongAttempt1": {
+        "text": "غلط 🙂 جرب مرة ثانية",
+        "src": "draft:D5"
+      },
+      "openOnAttempt2": {
+        "text": "طيب طيب… تفضل 😅",
+        "src": "draft:D6"
+      },
+      "correct": {
+        "text": "حليته! واضح إنك قريت محادثاتي كلها 👀",
+        "src": "draft:D7"
+      },
+      "reveal": {
+        "lines": [
+          {
+            "text": "حنا الدفعة الأولى من سرب… والدفعة الثانية انفتحت لكم 🤫 صباحي ومسائي، والعدد قليل، فخلّوها بيننا.",
+            "src": "draft:D8 | §2 الدفعة الثانية من سرب"
+          },
+          {
+            "text": "سرب: ندرس كيف ندرب مودل، ونكتب برومبت ونطلق أسراب من المودلز",
+            "src": "draft:D9 | نص سعود"
+          },
+          {
+            "text": "نلتقي الاثنين والثلوث، وهالفعالية من شغلنا، وStratum يبني ذاكرة سرب.",
+            "src": "draft:D9"
+          },
+          {
+            "text": "سجّل من روم «الإعلان» في سيرفر سرب ←",
+            "src": "draft:D8b | (11.12)",
+            "link": {
+              "app": "discord",
+              "server": "serb",
+              "channel": "announce"
+            }
+          },
+          {
+            "text": "معك بطاقة اسئلة؟ بنسحب من الصندوق، واللي يطلع رقم السؤال يفوز: 4 فائزين بقسائم قهوة.",
+            "src": "draft:D10 | نص سعود · §2 السحب"
+          }
+        ]
+      },
+      "afterOpen": {
+        "delaySeconds": 2,
+        "priority": [
+          "whatsapp",
+          "discord",
+          "notes",
+          "photos"
+        ],
+        "onlyIfNotOpened": true,
+        "notifications": [
+          {
+            "app": "whatsapp",
+            "text": "خلينا على كذبة اوبسدين",
+            "src": "§1 النكت الداخلية / كذبة أوبسيديان +إضافة  (11.14: آخر رسالة في القروب ما أحد رد عليها)",
+            "chat": "group-event8",
+            "from": "فدوى",
+            "style": "unread"
+          },
+          {
+            "app": "discord",
+            "text": "سرب: رابط الدعوة هنا 👇",
+            "src": "draft:D11",
+            "server": "serb",
+            "channel": "announce"
+          },
+          {
+            "app": "notes",
+            "text": "تم تحديث ملاحظة: Stratum 🦅",
+            "src": "draft:D11 | «Stratum 🦅» أول سطر في الملاحظة 3"
+          },
+          {
+            "app": "photos",
+            "text": "ذكريات: أول اجتماع",
+            "src": "draft:D11 | توصل لصورة الدفعة المسائية"
+          }
+        ]
+      },
+      "widget": {
+        "text": "لا تفتح · آخر ملف",
+        "src": "draft:D16"
+      },
+      "modified": "أمس 06:09",
+      "incomingCall": {
+        "from": "لمى",
+        "chat": "lama",
+        "kind": "whatsapp-voice",
+        "trigger": "after-unlock",
+        "delaySeconds": 2,
+        "anywhere": true,
+        "vibrate": true,
+        "once": true,
+        "outcome": "drops-on-accept-or-decline",
+        "src": "قرار سعود 12-06 (بدل المنبه)",
+        "thenMessage": {
+          "from": "لمى",
+          "t": "الآن",
+          "text": "لحد يدري عن الملف!",
+          "src": "draft:D19",
+          "chat": "lama",
+          "unread": true
+        }
+      }
+    }
+  ],
+  "discord": {
+    "opensDirectly": true,
+    "servers": [
+      {
+        "id": "serb",
+        "name": "سرب",
+        "channels": [
+          {
+            "id": "welcome",
+            "name": "أهلًا",
+            "topic": {
+              "text": "سرب: ندرس كيف ندرب مودل، ونكتب برومبت ونطلق أسراب من المودلز",
+              "src": "نص سعود (D9)"
+            }
+          },
+          {
+            "id": "announce",
+            "name": "الإعلان",
+            "lockedUntil": "file:لا تفتح",
+            "lockedText": {
+              "text": "🔒 الإعلان؟ في ملف «لا تفتح»",
+              "src": "draft:D15"
+            },
+            "unlocked": {
+              "messages": [
+                {
+                  "text": "حنا الدفعة الأولى من سرب… والدفعة الثانية انفتحت لكم 🤫 صباحي ومسائي، والعدد قليل، فخلّوها بيننا.",
+                  "src": "draft:D8"
+                },
+                {
+                  "text": "سجّل هنا 👇",
+                  "src": "draft:D14"
+                },
+                {
+                  "text": "فكرة الجوال: لمياء ولمى 🤍",
+                  "src": "draft:D17"
+                }
+              ],
+              "copyInvite": {
+                "label": "انسخ هنا",
+                "url": "https://discord.gg/4BDQ6avkR6"
+              }
+            }
+          },
+          {
+            "id": "morning",
+            "name": "الصباحي",
+            "pinned": {
+              "text": "الاثنين والثلوث",
+              "src": "draft:D14"
+            }
+          },
+          {
+            "id": "evening",
+            "name": "المسائي",
+            "pinned": {
+              "text": "الاثنين والثلوث",
+              "src": "draft:D14"
+            }
+          },
+          {
+            "id": "trend-tech",
+            "name": "Trend Tech",
+            "topic": {
+              "text": "ربط الـ AI بأوبسيديان",
+              "src": "§1 اليومي / بداية المجتمع +إضافة"
+            }
+          },
+          {
+            "id": "paper-to-plain-words",
+            "name": "Paper to Plain Words",
+            "topic": {
+              "text": "ورقة بحثية، بكلام بسيط",
+              "src": "draft:D14"
+            }
+          },
+          {
+            "id": "building-from-scratch",
+            "name": "Building from Scratch",
+            "topic": {
+              "text": "نبني ونتدرب على مودل من الصفر",
+              "src": "draft:D14"
+            }
+          },
+          {
+            "id": "prompt-engineering",
+            "name": "Prompt Engineering",
+            "badge": "جديد",
+            "topic": {
+              "text": "كيف تكتب أوامر تطلع أفضل نتيجة",
+              "src": "draft:D14"
+            }
+          }
+        ]
+      },
+      {
+        "id": "holberton",
+        "name": "Holberton School",
+        "invite": null,
+        "categories": [
+          "General Infos",
+          "Community",
+          "Campus - 🇸🇦 Saudi Arabia"
+        ],
+        "channels": [
+          {
+            "id": "welcome",
+            "name": "welcome",
+            "category": "General Infos",
+            "kind": "text",
+            "locked": false,
+            "unread": true
+          },
+          {
+            "id": "rules",
+            "name": "rules",
+            "category": "General Infos",
+            "kind": "rules",
+            "locked": false,
+            "unread": false
+          },
+          {
+            "id": "infos-announcements",
+            "name": "announcements",
+            "category": "General Infos",
+            "kind": "text",
+            "locked": false,
+            "unread": false
+          },
+          {
+            "id": "incidents",
+            "name": "incidents",
+            "category": "General Infos",
+            "kind": "text",
+            "locked": false,
+            "unread": true
+          },
+          {
+            "id": "global",
+            "name": "global",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
+            "id": "random",
+            "name": "random",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
+            "id": "jobs",
+            "name": "jobs",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
+            "id": "events",
+            "name": "events",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "games",
+            "name": "games",
+            "category": "Community",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
+            "id": "announcements",
+            "name": "announcement",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "announcement",
+            "locked": true,
+            "unread": false,
+            "topic": {
+              "text": "أهلًا بالدفعة 8 👋 هنا القناة الرئيسية للتواصل مع هولبيرتون\nالدعوة توصلكم على الإيميل 📩",
+              "src": "draft:D14 | + D18  (11.14)"
+            }
+          },
+          {
+            "id": "general",
+            "name": "general",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": true,
+            "topic": {
+              "text": "سوالف الطلاب",
+              "src": "draft:D14"
+            }
+          },
+          {
+            "id": "sau-0626",
+            "name": "sau-0626",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "tuwaiq_tech",
+            "name": "tuwaiq_tech",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "انجازات-طويقيين",
+            "name": "انجازات-طويقيين",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": true
+          },
+          {
+            "id": "questions",
+            "name": "need-help",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "text",
+            "locked": true,
+            "unread": true,
+            "topic": {
+              "text": "اسأل، والمنتورز يردون",
+              "src": "draft:D14"
+            }
+          },
+          {
+            "id": "general-voice",
+            "name": "general-voice",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "voice",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "classroom-1",
+            "name": "classroom-1",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "voice",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "classroom-2",
+            "name": "classroom-2",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "voice",
+            "locked": true,
+            "unread": false
+          },
+          {
+            "id": "classroom-3",
+            "name": "classroom-3",
+            "category": "Campus - 🇸🇦 Saudi Arabia",
+            "kind": "voice",
+            "locked": true,
+            "unread": false
+          }
+        ]
+      }
+    ]
+  }
+}

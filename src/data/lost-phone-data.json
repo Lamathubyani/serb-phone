@@ -40,7 +40,7 @@
       {
         "app": "calendar",
         "t": "3:50 م",
-        "text": "فعالية الدفعة 8 · اليوم ٤:٠٥ م",
+        "text": "فعالية سرب · اليوم ٤:٠٥ م",
         "src": "glue 3 (اسم القروب + وقت الفعالية من سعود، 12-06)"
       },
       {
@@ -89,6 +89,8 @@
   "filesList": {
     "order": [
       "Stratum",
+      "سرب 🐝",
+      "Paper to Plain Words",
       "لا تفتح"
     ],
     "folders": [
@@ -97,6 +99,68 @@
         "modified": "أمس",
         "empty": true,
         "src": "§1 سعود / Stratum وأوبسيديان · التاريخ glue 4"
+      },
+      {
+        "name": "سرب 🐝",
+        "modified": "5 ديسمبر",
+        "src": "إضافة: محتوى سرب (Beyond the Prompt)",
+        "items": [
+          {
+            "name": "قواعد الكومينتي.txt",
+            "kind": "doc",
+            "size": "١ ك.ب",
+            "modified": "27 أكتوبر",
+            "sharedBy": "لمياء",
+            "body": "قواعد سرب 🐝\n\n١. ما فيه سؤال غبي، فيه سؤال ما انسأل\n٢. شارك اللي جربته حتى لو فشل\n٣. الدفعات كلها وحدة، ومن أي دفعة جيت\n٤. البرومبت بداية، مو النهاية\n٥. اللي يجي متأخر يجيب ماتشا للكل 🍵"
+          },
+          {
+            "name": "تجربة Qwen المحلي.md",
+            "kind": "doc",
+            "size": "٤ ك.ب",
+            "modified": "2 ديسمبر",
+            "sharedBy": "معاذ",
+            "body": "تجربة: مودل لغوي على اللابتوب بدون إنترنت\nكتبها: معاذ\n\nالخطوات\n١. نزّلت Ollama\n٢. سحبت مودل Qwen صغير (4B)\n٣. شغلته من الترمنال وسألته بالعربي\n\nالنتيجة\n• يجاوب بالعربي بشكل مقبول\n• أبطأ من النسخ السحابية بكثير\n• الخصوصية ١٠٠٪، ما يطلع شي من الجهاز\n\nالسؤال الجاي: نقدر نربطه بملاحظات أوبسيديان؟ 👀"
+          },
+          {
+            "name": "سيشن معاذ.jpg",
+            "kind": "image",
+            "size": "٢٫١ م.ب",
+            "modified": "3 نوفمبر",
+            "photo": "PHOTO_6",
+            "sharedBy": ""
+          },
+          {
+            "name": "يوم الأكل العالمي.jpg",
+            "kind": "image",
+            "size": "٣٫٤ م.ب",
+            "modified": "أمس",
+            "photo": "PHOTO_5",
+            "sharedBy": ""
+          }
+        ]
+      },
+      {
+        "name": "Paper to Plain Words",
+        "modified": "4 ديسمبر",
+        "src": "إضافة: محتوى سرب (Beyond the Prompt)",
+        "items": [
+          {
+            "name": "Attention Is All You Need — بكلام بسيط.pdf",
+            "kind": "doc",
+            "size": "٢٢٠ ك.ب",
+            "modified": "4 ديسمبر",
+            "sharedBy": "لمى",
+            "body": "Attention Is All You Need\nبكلام بسيط — شرح لمى\n\nالفكرة\nالمودلات القديمة تقرأ الجملة كلمة ورا كلمة. الورقة قالت: خلّ المودل يشوف الجملة كلها مرة وحدة، ويقرر لكل كلمة وش الكلمات اللي تهمها أكثر.\n\nمثال\n«سعود قال لأمه إنه بينام بطويق» — عشان يفهم المودل «إنه»، لازم ينتبه لـ«سعود» مو لـ«أمه».\n\nليش مهمة؟\nلأنها أساس أغلب المودلات اللي نستخدمها اليوم.\n\nسؤال للنقاش: وش يصير لو الجملة طويلة جدًا؟"
+          },
+          {
+            "name": "RAG — ليش المودل يحتاج مراجع.pdf",
+            "kind": "doc",
+            "size": "١٨٠ ك.ب",
+            "modified": "20 نوفمبر",
+            "sharedBy": "فيصل",
+            "body": "RAG بكلام بسيط\nشرح فيصل\n\nالمودل يعرف اللي تعلمه وقت التدريب بس. RAG يعني: قبل لا يجاوب، ندوّر له على المستندات المناسبة ونعطيه إياها يقرأها.\n\nزي طالب داخل اختبار open book: ما يحفظ كل شي، بس يعرف وين يدوّر.\n\nوهذا بالضبط اللي يسويه Stratum مع ملاحظات سرب 🦅"
+          }
+        ]
       }
     ]
   },
@@ -122,13 +186,15 @@
       "group-event8",
       "mom",
       "lama",
-      "muath"
+      "muath",
+      "sarab-all",
+      "fadwa"
     ]
   },
   "chats": [
     {
       "id": "group-event8",
-      "name": "فعالية الدفعة 8",
+      "name": "فعالية سرب",
       "type": "group",
       "members": [
         {
@@ -251,7 +317,7 @@
             },
             {
               "from": "لمى",
-              "text": "نحتاج المكان هذا لاستقبال الدفعه الجديدة",
+              "text": "نحتاج المكان هذا لاستقبال الجدد",
               "t": "06:01",
               "approx": false,
               "src": "§2 ورقة الشوكولاتة"
@@ -569,7 +635,7 @@
             },
             {
               "from": "سعود",
-              "text": "نقدر نصور ك الدفعة الأولى لسرب",
+              "text": "نقدر نصور كأول لقاء لسرب",
               "t": "03:22",
               "approx": true,
               "src": "§1 المحرج / رد لمى +إضافة"
@@ -761,6 +827,244 @@
         "dayIndex": 0,
         "messageIndex": 0
       }
+    },
+    {
+      "id": "sarab-all",
+      "name": "سرب · كل الدفعات 🐝",
+      "type": "group",
+      "members": [
+        {
+          "name": "سعود",
+          "role": "ليدر سرب",
+          "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+        },
+        {
+          "name": "لمياء",
+          "role": "منسقة سرب",
+          "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+        },
+        {
+          "name": "لمى",
+          "role": "عضوة",
+          "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+        },
+        {
+          "name": "معاذ",
+          "role": "عضو",
+          "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+        },
+        {
+          "name": "فيصل",
+          "role": "عضو",
+          "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+        },
+        {
+          "name": "فدوى",
+          "role": "عضوة",
+          "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+        }
+      ],
+      "days": [
+        {
+          "label": "2 ديسمبر",
+          "messages": [
+            {
+              "from": "معاذ",
+              "text": "شغّلت Qwen على لابتوبي بـ Ollama… بدون نت! بطيء شوي بس اشتغل 😭",
+              "t": "22:10",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "لمى",
+              "text": "كم رام عندك؟",
+              "t": "22:11",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "معاذ",
+              "text": "16، والمروحة تصارخ… عطيتها استراحة شاهي 🫖",
+              "t": "22:11",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "فدوى",
+              "text": "كنت أحسب سرب لناس معيّنين بس 👀 عادي أحضر وأنا مبتدئة؟",
+              "t": "22:40",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "لمياء",
+              "text": "عادي ونص! سرب يجمع ناس من مختلف الدفعات، الشرط الوحيد الفضول 🐝",
+              "t": "22:41",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "سعود",
+              "text": "حياك يا فدوى، جيبي معك سؤال واحد بس… والباقي علينا",
+              "t": "22:45",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            }
+          ]
+        },
+        {
+          "label": "4 ديسمبر",
+          "messages": [
+            {
+              "from": "لمى",
+              "text": "ورقة الأسبوع لـ Paper to Plain Words:\nAttention Is All You Need 📄\nمين يبي يشرح جزء؟",
+              "t": "20:02",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "فدوى",
+              "text": "آخذ الـ Positional Encoding… إذا فهمته 🫠",
+              "t": "20:05",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "فيصل",
+              "text": "أنا أطبل لكم بس 😂",
+              "t": "20:06",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "معاذ",
+              "text": "جربت برومبت يخلي المودل يشرح الورقة كأنه يكلم جدتي، طلع أوضح من المحاضرة",
+              "t": "20:31",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "لمى",
+              "text": "ارسله! ودي أجربه على ورقة الـ RAG",
+              "t": "20:33",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "سعود",
+              "text": "هذا بالضبط Beyond the Prompt… مو بس تكتب برومبت، تفهم ليش اشتغل",
+              "t": "20:40",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            }
+          ]
+        },
+        {
+          "label": "5 ديسمبر",
+          "messages": [
+            {
+              "from": "لمياء",
+              "text": "تذكير: بكرة فعالية سرب، اللي يقدر يجي بدري يساعد بالترتيب 🙏",
+              "t": "19:15",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "فدوى",
+              "text": "أجي بعد الكلاس",
+              "t": "19:20",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "فيصل",
+              "text": "وأنا معها",
+              "t": "19:21",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "سعود",
+              "text": "كفو 🐝 الدفعات كلها وحدة",
+              "t": "19:24",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fadwa",
+      "name": "فدوى",
+      "type": "private",
+      "members": [
+        "سعود",
+        "فدوى"
+      ],
+      "days": [
+        {
+          "label": "3 ديسمبر",
+          "messages": [
+            {
+              "from": "فدوى",
+              "text": "سعود، Stratum وش يسوي بالضبط؟ الكل يتكلم عنه 👀",
+              "t": "16:02",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "سعود",
+              "text": "ذاكرة سرب 🦅",
+              "t": "16:05",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "سعود",
+              "text": "كل سيشن، كل ورقة، كل تجربة فاشلة… تنحفظ وتترابط مع بعض",
+              "t": "16:05",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "فدوى",
+              "text": "يعني لو أحد جديد جا بعد سنة يلقى كل شي؟",
+              "t": "16:07",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "سعود",
+              "text": "بالضبط. ما نبي أحد يبدأ من الصفر",
+              "t": "16:08",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "فدوى",
+              "text": "طيب أبي أساعد، بس أنا لسا مبتدئة",
+              "t": "16:09",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "سعود",
+              "text": "أحسن شي 😄 المبتدئ يسأل الأسئلة اللي نسيناها",
+              "t": "16:11",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            },
+            {
+              "from": "سعود",
+              "text": "تعالي الثلوث 🤝",
+              "t": "16:11",
+              "approx": true,
+              "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+            }
+          ]
+        }
+      ]
     }
   ],
   "notes": [
@@ -778,12 +1082,27 @@
       "title": "Stratum 🦅",
       "body": "Stratum 🦅\nمشروعي من أكثر من شهرين.\nوأوبسيديان مو كذبة 😏\nالهدف: ذاكرة سرب.\nبيتا… والباقي قريب 🤫",
       "src": "§1 سعود / Stratum وأوبسيديان، المرحلة 2 (صياغة معتمدة)"
+    },
+    {
+      "title": "أدوات جربتها هالشهر 🧪",
+      "src": "إضافة: محتوى سرب (Beyond the Prompt)",
+      "body": "أدوات جربتها هالشهر 🧪\nOllama — مودل محلي على اللابتوب، بدون نت\nNotebookLM — رميت فيه ورقة وطلع لي بودكاست عنها 🎧\nCursor — كتب نص الكود… والنص الثاني أنا 😅\nWhisper — فرّغ تسجيل السيشن كامل\n\nالخلاصة: الأداة ما تفرق كثير… الفضول هو اللي يفرق"
+    },
+    {
+      "title": "قواعدي في البرومبت ✍️",
+      "src": "إضافة: محتوى سرب (Beyond the Prompt)",
+      "body": "قواعدي في البرومبت ✍️\n١. قل له مين هو قبل لا تقول له وش يسوي\n٢. عطه مثال… والمودل يمشي وراه\n٣. اطلب منه يفكر خطوة خطوة\n٤. لا تصدق أول جواب\n٥. البرومبت بداية، مو النهاية — Beyond the Prompt"
+    },
+    {
+      "title": "أفكار سيشنات جاية 💡",
+      "src": "إضافة: محتوى سرب (Beyond the Prompt)",
+      "body": "أفكار سيشنات جاية 💡\n- ندرّب مودل صغير يكتب بلهجتنا\n- سرب وكلاء يتناقشون مع بعض (بس مو 108 🙃)\n- لمى تعرض تجربتها مع أوبسيديان\n- معاذ: كيف تشغّل مودل بدون نت\n- كل واحد يطلع بشي بناه… مو بس شي سمع عنه"
     }
   ],
   "photos": [
     {
       "file": "PHOTO_1",
-      "caption_for_designers": "الدفعة المسائية في أول اجتماع",
+      "caption_for_designers": "المجموعة المسائية في أول اجتماع",
       "src": "قرار سعود، سؤال 5"
     },
     {
@@ -839,8 +1158,8 @@
       "reveal": {
         "lines": [
           {
-            "text": "حنا الدفعة الأولى من سرب… والدفعة الثانية انفتحت لكم 🤫 صباحي ومسائي، والعدد قليل، فخلّوها بيننا.",
-            "src": "draft:D8 | §2 الدفعة الثانية من سرب"
+            "text": "حنا أول من بدأ سرب… والحين الباب انفتح لكم 🤫 من مختلف الدفعات، صباحي ومسائي، والعدد قليل، فخلّوها بيننا.",
+            "src": "draft:D8 | §2 فتح سرب للجميع"
           },
           {
             "text": "سرب: ندرس كيف ندرب مودل، ونكتب برومبت ونطلق أسراب من المودلز",
@@ -898,7 +1217,7 @@
           {
             "app": "photos",
             "text": "ذكريات: أول اجتماع",
-            "src": "draft:D11 | توصل لصورة الدفعة المسائية"
+            "src": "draft:D11 | توصل لصورة المجموعة المسائية"
           }
         ]
       },
@@ -937,14 +1256,6 @@
         "name": "سرب",
         "channels": [
           {
-            "id": "welcome",
-            "name": "أهلًا",
-            "topic": {
-              "text": "سرب: ندرس كيف ندرب مودل، ونكتب برومبت ونطلق أسراب من المودلز",
-              "src": "نص سعود (D9)"
-            }
-          },
-          {
             "id": "announce",
             "name": "الإعلان",
             "lockedUntil": "file:لا تفتح",
@@ -955,72 +1266,63 @@
             "unlocked": {
               "messages": [
                 {
-                  "text": "حنا الدفعة الأولى من سرب… والدفعة الثانية انفتحت لكم 🤫 صباحي ومسائي، والعدد قليل، فخلّوها بيننا.",
-                  "src": "draft:D8"
+                  "text": "حنا أول من بدأ سرب… والحين الباب انفتح لكم 🤫 من مختلف الدفعات، صباحي ومسائي، والعدد قليل، فخلّوها بيننا.",
+                  "src": "draft:D8 (بدون أرقام دفعات)"
                 },
                 {
-                  "text": "سجّل هنا 👇",
-                  "src": "draft:D14"
-                },
-                {
-                  "text": "فكرة الجوال: لمياء ولمى 🤍",
-                  "src": "draft:D17"
+                  "text": "مبتدئ أو خبير؟ ما تفرق… الأسئلة الغريبة مرحّب فيها أكثر 👇",
+                  "src": "إضافة: محتوى سرب (Beyond the Prompt)"
                 }
               ],
               "copyInvite": {
                 "label": "انسخ هنا",
                 "url": "https://discord.gg/4BDQ6avkR6"
               }
-            }
-          },
-          {
-            "id": "morning",
-            "name": "الصباحي",
-            "pinned": {
-              "text": "الاثنين والثلوث",
-              "src": "draft:D14"
-            }
-          },
-          {
-            "id": "evening",
-            "name": "المسائي",
-            "pinned": {
-              "text": "الاثنين والثلوث",
-              "src": "draft:D14"
-            }
-          },
-          {
-            "id": "trend-tech",
-            "name": "Trend Tech",
-            "topic": {
-              "text": "ربط الـ AI بأوبسيديان",
-              "src": "§1 اليومي / بداية المجتمع +إضافة"
-            }
-          },
-          {
-            "id": "paper-to-plain-words",
-            "name": "Paper to Plain Words",
-            "topic": {
-              "text": "ورقة بحثية، بكلام بسيط",
-              "src": "draft:D14"
-            }
-          },
-          {
-            "id": "building-from-scratch",
-            "name": "Building from Scratch",
-            "topic": {
-              "text": "نبني ونتدرب على مودل من الصفر",
-              "src": "draft:D14"
-            }
-          },
-          {
-            "id": "prompt-engineering",
-            "name": "Prompt Engineering",
-            "badge": "جديد",
-            "topic": {
-              "text": "كيف تكتب أوامر تطلع أفضل نتيجة",
-              "src": "draft:D14"
-            }
+            },
+            "messages": [
+              {
+                "from": "سرب",
+                "t": "27 أكتوبر 21:00",
+                "text": "مو كل شيء يبدأ بفكرة واضحة… أحيانًا مجرد تجربة صغيرة تفتح لك باب ما كنت متوقعه.",
+                "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+              },
+              {
+                "from": "سرب",
+                "t": "3 نوفمبر 20:30",
+                "text": "جربنا نخلي مودل صغير يشتغل بدون إنترنت على لابتوب عادي. اشتغل… والمروحة ما سامحتنا 😅 التفاصيل؟ قريب.",
+                "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+              },
+              {
+                "from": "سرب",
+                "t": "18 نوفمبر 19:00",
+                "text": "وش ممكن يصير لو جمعنا أكثر من عقل، وخلينا الذكاء الاصطناعي نقطة البداية؟ 👀",
+                "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+              },
+              {
+                "from": "سرب",
+                "t": "25 نوفمبر 22:10",
+                "text": "ورقة بحثية من ٢٠١٧ غيّرت كل شي نستخدمه اليوم… وشرحناها بكلام يفهمه الكل. الورقة الجاية؟ أنت تختارها.",
+                "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+              },
+              {
+                "from": "سرب",
+                "t": "1 ديسمبر 23:40",
+                "text": "فيه شي نبنيه من أكثر من شهرين… ذاكرة ما تنسى. 🦅",
+                "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+              },
+              {
+                "from": "سرب",
+                "t": "4 ديسمبر 21:15",
+                "text": "التجربة الجاية مختلفة… مو المطلوب تعرف كل شيء، المطلوب يكون عندك فضول تكتشف.",
+                "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+              },
+              {
+                "from": "سرب",
+                "t": "6 ديسمبر 01:30",
+                "text": "Beyond the Prompt.\nلأن اللي يصير بعد كتابة البرومبت هو بداية الحكاية.",
+                "src": "إضافة: محتوى سرب (Beyond the Prompt)"
+              }
+            ]
           }
         ]
       },
@@ -1030,26 +1332,9 @@
         "invite": null,
         "categories": [
           "General Infos",
-          "Community",
           "Campus - 🇸🇦 Saudi Arabia"
         ],
         "channels": [
-          {
-            "id": "welcome",
-            "name": "welcome",
-            "category": "General Infos",
-            "kind": "text",
-            "locked": false,
-            "unread": true
-          },
-          {
-            "id": "rules",
-            "name": "rules",
-            "category": "General Infos",
-            "kind": "rules",
-            "locked": false,
-            "unread": false
-          },
           {
             "id": "infos-announcements",
             "name": "announcements",
@@ -1059,54 +1344,6 @@
             "unread": false
           },
           {
-            "id": "incidents",
-            "name": "incidents",
-            "category": "General Infos",
-            "kind": "text",
-            "locked": false,
-            "unread": true
-          },
-          {
-            "id": "global",
-            "name": "global",
-            "category": "Community",
-            "kind": "text",
-            "locked": true,
-            "unread": true
-          },
-          {
-            "id": "random",
-            "name": "random",
-            "category": "Community",
-            "kind": "text",
-            "locked": true,
-            "unread": true
-          },
-          {
-            "id": "jobs",
-            "name": "jobs",
-            "category": "Community",
-            "kind": "text",
-            "locked": true,
-            "unread": true
-          },
-          {
-            "id": "events",
-            "name": "events",
-            "category": "Community",
-            "kind": "text",
-            "locked": true,
-            "unread": false
-          },
-          {
-            "id": "games",
-            "name": "games",
-            "category": "Community",
-            "kind": "text",
-            "locked": true,
-            "unread": true
-          },
-          {
             "id": "announcements",
             "name": "announcement",
             "category": "Campus - 🇸🇦 Saudi Arabia",
@@ -1114,89 +1351,9 @@
             "locked": true,
             "unread": false,
             "topic": {
-              "text": "أهلًا بالدفعة 8 👋 هنا القناة الرئيسية للتواصل مع هولبيرتون\nالدعوة توصلكم على الإيميل 📩",
-              "src": "draft:D14 | + D18  (11.14)"
+              "text": "أهلًا بجميع الدفعات 👋 هنا القناة الرئيسية للتواصل مع هولبيرتون\nالدعوة توصلكم على الإيميل 📩",
+              "src": "draft:D14 | + D18 (بدون رقم دفعة)"
             }
-          },
-          {
-            "id": "general",
-            "name": "general",
-            "category": "Campus - 🇸🇦 Saudi Arabia",
-            "kind": "text",
-            "locked": true,
-            "unread": true,
-            "topic": {
-              "text": "سوالف الطلاب",
-              "src": "draft:D14"
-            }
-          },
-          {
-            "id": "sau-0626",
-            "name": "sau-0626",
-            "category": "Campus - 🇸🇦 Saudi Arabia",
-            "kind": "text",
-            "locked": true,
-            "unread": false
-          },
-          {
-            "id": "tuwaiq_tech",
-            "name": "tuwaiq_tech",
-            "category": "Campus - 🇸🇦 Saudi Arabia",
-            "kind": "text",
-            "locked": true,
-            "unread": false
-          },
-          {
-            "id": "انجازات-طويقيين",
-            "name": "انجازات-طويقيين",
-            "category": "Campus - 🇸🇦 Saudi Arabia",
-            "kind": "text",
-            "locked": true,
-            "unread": true
-          },
-          {
-            "id": "questions",
-            "name": "need-help",
-            "category": "Campus - 🇸🇦 Saudi Arabia",
-            "kind": "text",
-            "locked": true,
-            "unread": true,
-            "topic": {
-              "text": "اسأل، والمنتورز يردون",
-              "src": "draft:D14"
-            }
-          },
-          {
-            "id": "general-voice",
-            "name": "general-voice",
-            "category": "Campus - 🇸🇦 Saudi Arabia",
-            "kind": "voice",
-            "locked": true,
-            "unread": false
-          },
-          {
-            "id": "classroom-1",
-            "name": "classroom-1",
-            "category": "Campus - 🇸🇦 Saudi Arabia",
-            "kind": "voice",
-            "locked": true,
-            "unread": false
-          },
-          {
-            "id": "classroom-2",
-            "name": "classroom-2",
-            "category": "Campus - 🇸🇦 Saudi Arabia",
-            "kind": "voice",
-            "locked": true,
-            "unread": false
-          },
-          {
-            "id": "classroom-3",
-            "name": "classroom-3",
-            "category": "Campus - 🇸🇦 Saudi Arabia",
-            "kind": "voice",
-            "locked": true,
-            "unread": false
           }
         ]
       }

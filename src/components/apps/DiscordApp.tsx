@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronDown, Gift, Hash, Headphones, ListChecks, Lock, Megaphone, Mic, Pin, Plus, Settings, Smile, Sticker, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Gift, Hash, HeadphoneOff, Headphones, ListChecks, Lock, Megaphone, Mic, MicOff, Pin, Plus, SendHorizontal, Settings, Smile, Sticker, Volume2 } from "lucide-react";
+import { formatMessageTime } from "@/lib/messageTime";
+import { createPhoneStore } from "@/lib/phoneStore";
 import serbIcon from "@/assets/serb-server-icon.png";
 import holbertonIcon from "@/assets/holberton-server-icon.png";
 import { Button } from "@/components/ui/button";
@@ -11,6 +13,16 @@ interface DiscordAppProps {
   data?: ParsedDiscordData;
   onSelectRoute?: (link: FileLink) => void;
   onOpenLockedFile?: () => void;
+}
+/** Messages the visitor posts during this session, keyed by "server/channel". */
+export const discordDrafts = createPhoneStore<{ sent: Record<string, { text: string; t: string }[]> }>({ sent: {} }, "serb.discordSent");
+const STATUS = [
+  { id: "online", label: "Online", dot: "bg-ios-green" },
+  { id: "idle", label: "Idle", dot: "bg-ios-amber" },
+  { id: "dnd", label: "Do Not Disturb", dot: "bg-ios-red" },
+] as const;
+function Author({ name }: { name: string }) {
+  return <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-discord-blurple text-[13px] font-semibold">{Array.from(name)[0]}</div>;
 }
 function ServerIcon({ id, name }: { id: string; name: string }) {
   const src = id === "serb" ? serbIcon : id === "holberton" ? holbertonIcon : null;
@@ -28,6 +40,14 @@ export function DiscordApp({ serverId, channelId, data = DISCORD_DATA, onSelectR
   const [copied, setCopied] = useState(false);
   const [showChat, setShowChat] = useState(true);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [muted, setMuted] = useState(false);
+  const [deafened, setDeafened] = useState(false);
+  const [status, setStatus] = useState<(typeof STATUS)[number]["id"]>("online");
+  const [statusMenu, setStatusMenu] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const { sent } = discordDrafts.use();
+  const feed = useRef<HTMLDivElement>(null);
   const activeServer = data.servers.find(s => s.id === serverId) ?? data.servers[0] ?? null;
   const requested = activeServer?.channels.find(c => c.id === channelId);
   const activeChannel = requested?.kind !== "voice" ? requested ?? activeServer?.channels.find(c => c.kind !== "voice") ?? null : null;
@@ -39,7 +59,12 @@ export function DiscordApp({ serverId, channelId, data = DISCORD_DATA, onSelectR
   }, []);
   useEffect(() => { clearTimeout(copyTimer.current); setCopied(false); }, [activeServer?.id, activeChannel?.id]);
   const selectChannel = (channel: ParsedDiscordChannel) => {
-    if (channel.kind === "voice" || !activeServer) return;
+    if (channel.kind === "voice") {
+      setNotice(channel.locked ? "🔒 Voice channel — campus members only" : `Joined voice: ${channel.name}`);
+      setTimeout(() => setNotice(null), 2200);
+      return;
+    }
+    if (!activeServer) return;
     setShowChat(true);
     onSelectRoute?.({ server: activeServer.id, channel: channel.id });
   };
@@ -86,10 +111,15 @@ export function DiscordApp({ serverId, channelId, data = DISCORD_DATA, onSelectR
             </> : activeServer.channels.map(renderChannel)}
           </div>
         </>}
-        <div className="flex shrink-0 items-center gap-2 bg-discord-rail px-2 py-3">
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-discord-blurple"><DiscordMark /><span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-discord-rail bg-ios-green" /></div>
-          <div className="min-w-0 flex-1"><p dir="auto" className="w-fit max-w-full truncate text-[13px] font-semibold">{data.owner}</p><p className="text-[10px] text-discord-muted">Online</p></div>
-          <div aria-hidden="true" className="flex gap-2 text-discord-muted"><Mic className="h-4 w-4" /><Headphones className="h-4 w-4" /><Settings className="h-4 w-4" /></div>
+        <div className="relative flex shrink-0 items-center gap-2 bg-discord-rail px-2 py-3">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-discord-blurple"><DiscordMark /><span data-testid="discord-status-dot" className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-discord-rail ${STATUS.find(x => x.id === status)?.dot}`} /></div>
+          <div className="min-w-0 flex-1"><p dir="auto" className="w-fit max-w-full truncate text-[13px] font-semibold">{data.owner}</p><p className="text-[10px] text-discord-muted">{notice ?? STATUS.find(x => x.id === status)?.label}</p></div>
+          <div className="flex gap-3 text-discord-muted">
+            <Button variant="ios" size="unstyled" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={muted} onClick={() => setMuted(m => !m)} className={muted ? "text-ios-red" : ""}>{muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}</Button>
+            <Button variant="ios" size="unstyled" aria-label={deafened ? "Undeafen" : "Deafen"} aria-pressed={deafened} onClick={() => { setDeafened(d => !d); if (!deafened) setMuted(true); }} className={deafened ? "text-ios-red" : ""}>{deafened ? <HeadphoneOff className="h-4 w-4" /> : <Headphones className="h-4 w-4" />}</Button>
+            <Button variant="ios" size="unstyled" aria-label="User Settings" data-testid="discord-user-settings" onClick={() => setStatusMenu(m => !m)}><Settings className="h-4 w-4" /></Button>
+          </div>
+          {statusMenu && <div data-testid="discord-status-menu" className="absolute bottom-16 left-2 z-20 w-52 overflow-hidden rounded-lg bg-discord-rail py-1 shadow-2xl">{STATUS.map(x => <Button key={x.id} variant="ios" size="unstyled" onClick={() => { setStatus(x.id); setStatusMenu(false); }} className="flex w-full justify-start gap-2 px-3 py-2 text-[13px] hover:bg-discord-input"><span className={`h-2.5 w-2.5 rounded-full ${x.dot}`} />{x.label}{status === x.id && <Check className="ml-auto h-4 w-4" />}</Button>)}</div>}
         </div>
       </aside>
     </div>
@@ -99,13 +129,22 @@ export function DiscordApp({ serverId, channelId, data = DISCORD_DATA, onSelectR
         <div className="min-w-0 flex-1"><p dir="ltr" data-testid="discord-active-channel" className="text-left text-[15px] font-bold whitespace-pre-line">{"# "}<bdi dir="auto">{activeChannel.name}</bdi></p>{activeChannel.topicText && <p dir="auto" data-testid="discord-channel-topic" className="mt-1 text-[11px] leading-relaxed whitespace-pre-line text-discord-muted">{activeChannel.topicText}</p>}</div>
       </header>
       {activeChannel.pinnedText && <div className="flex shrink-0 items-start gap-2 border-b border-discord-rail px-4 py-2 text-[12px]"><Pin data-testid="discord-pin-icon" className="h-4 w-4 shrink-0 text-discord-muted" /><div><span className="text-discord-muted">Pinned</span><p dir="auto" data-testid="discord-channel-pinned" className="whitespace-pre-line">{activeChannel.pinnedText}</p></div></div>}
-      <div className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5">
+      <div ref={feed} className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5">
         <div><div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-discord-input"><ChannelIcon channel={activeChannel} /></div><h2 dir="ltr" className="text-left whitespace-pre-line break-words text-[23px] font-bold">Welcome to #<bdi dir="auto">{activeChannel.name}</bdi>!</h2><p dir="ltr" className="mt-2 text-left text-[13px] text-discord-muted">This is the start of the #<bdi dir="auto">{activeChannel.name}</bdi> channel.</p></div>
         {activeChannel.topicText && <div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-discord-blurple"><ServerIcon id={activeServer.id} name={activeServer.name} /></div><div className="min-w-0"><p dir="auto" className="text-[13px] font-semibold">{activeServer.name}</p><p dir="auto" data-testid="discord-topic-message" className="mt-1 whitespace-pre-line text-[13px] leading-relaxed">{activeChannel.topicText}</p></div></div>}
+        {activeChannel.locked && <p data-testid="discord-no-access" className="rounded-lg bg-discord-sidebar p-3 text-left text-[13px] text-discord-muted"><Lock className="mr-1 inline h-3.5 w-3.5" />You do not have permission to view the message history of this channel.</p>}
+        {activeChannel.history.map((m, i) => <div key={`h${i}`} data-testid="discord-history-message" className="flex items-start gap-3"><Author name={m.from} /><div className="min-w-0 flex-1"><p className="text-[13px]"><bdi dir="auto" className="font-bold">{m.from}</bdi> <span dir="auto" className="ml-1 text-[10px] text-discord-muted">{formatMessageTime(m.t)}</span></p><p dir="auto" className="mt-0.5 whitespace-pre-line text-[13px] leading-relaxed">{m.text}</p></div></div>)}
+        {(sent[`${activeServer.id}/${activeChannel.id}`] ?? []).map((m, i) => <div key={`s${i}`} data-testid="discord-sent-message" className="flex items-start gap-3"><Author name={data.owner} /><div className="min-w-0 flex-1"><p className="text-[13px]"><bdi dir="auto" className="font-bold">{data.owner}</bdi> <span className="ml-1 text-[10px] text-discord-muted">{formatMessageTime(m.t)}</span></p><p dir="auto" className="mt-0.5 whitespace-pre-line text-[13px] leading-relaxed">{m.text}</p></div></div>)}
         {activeChannel.lockGated && !fileOpened && activeChannel.lockedText && <Button variant="ios" size="unstyled" data-testid="discord-locked-text" onClick={() => onOpenLockedFile?.()} className="w-full justify-start rounded-lg bg-discord-sidebar p-3 text-start text-[13px] leading-relaxed"><span dir="auto" className="whitespace-pre-line">{activeChannel.lockedText}</span></Button>}
-        {activeChannel.lockGated && fileOpened && <div className="space-y-4" data-testid="discord-unlocked-feed">{activeChannel.unlockedMessages.map((message, index) => <Fragment key={index}><div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-discord-blurple">{Array.from(data.owner)[0]}</div><div className="min-w-0 flex-1">{data.owner && <p dir="auto" data-testid="discord-message-author" className="text-[13px] font-bold">{data.owner}</p>}<p dir="auto" data-testid="discord-unlocked-message" className="mt-1 whitespace-pre-line text-[13px] leading-relaxed">{message}</p></div></div>{message === "سجّل هنا 👇" && inviteBlock()}</Fragment>)}{!activeChannel.unlockedMessages.includes("سجّل هنا 👇") && inviteBlock()}</div>}
+        {activeChannel.lockGated && fileOpened && <div className="space-y-4" data-testid="discord-unlocked-feed">{activeChannel.unlockedMessages.map((message, index) => <Fragment key={index}><div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-discord-blurple">{Array.from(data.owner)[0]}</div><div className="min-w-0 flex-1">{data.owner && <p dir="auto" data-testid="discord-message-author" className="text-[13px] font-bold">{data.owner}</p>}<p dir="auto" data-testid="discord-unlocked-message" className="mt-1 whitespace-pre-line text-[13px] leading-relaxed">{message}</p></div></div>{message.endsWith("👇") && inviteBlock()}</Fragment>)}{!activeChannel.unlockedMessages.some(m => m.endsWith("👇")) && inviteBlock()}</div>}
       </div>
-      <div aria-hidden="true" className="mx-3 mb-3 flex shrink-0 items-center gap-2 rounded-lg bg-discord-input px-3 py-3 text-discord-muted"><Plus className="h-5 w-5 shrink-0" /><span dir="ltr" className="min-w-0 flex-1 truncate text-left text-[12px]">Message #<bdi dir="auto">{activeChannel.name}</bdi></span><Gift className="h-4 w-4 shrink-0" /><span className="text-[9px] font-bold">GIF</span><Sticker className="h-4 w-4 shrink-0" /><Smile className="h-4 w-4 shrink-0" /></div>
+      {activeServer.id !== "serb" || activeChannel.locked || activeChannel.lockGated || activeChannel.kind === "announcement" || activeChannel.kind === "rules"
+        ? <div data-testid="discord-readonly" className="mx-3 mb-3 flex shrink-0 items-center justify-center gap-2 rounded-lg bg-discord-input px-3 py-3 text-[12px] text-discord-muted"><Lock className="h-4 w-4" />You do not have permission to send messages in this channel.</div>
+        : <form data-testid="discord-composer" onSubmit={e => { e.preventDefault(); const text = draft.trim(); if (!text) return; const key = `${activeServer.id}/${activeChannel.id}`; discordDrafts.set(st => ({ sent: { ...st.sent, [key]: [...(st.sent[key] ?? []), { text, t: new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()) }] } })); setDraft(""); requestAnimationFrame(() => { if (feed.current) feed.current.scrollTop = feed.current.scrollHeight; }); }} className="mx-3 mb-3 flex shrink-0 items-center gap-2 rounded-lg bg-discord-input px-3 py-2 text-discord-muted">
+            <Button variant="ios" size="unstyled" aria-label="Add emoji" onClick={() => setDraft(d => `${d}🐝`)}><Plus className="h-5 w-5 shrink-0" /></Button>
+            <input dir="auto" aria-label={`Message #${activeChannel.name}`} data-testid="discord-input" value={draft} onChange={e => setDraft(e.target.value)} placeholder={`Message #${activeChannel.name}`} className="min-w-0 flex-1 bg-transparent py-1 text-[13px] text-icon-paper outline-none placeholder:text-discord-muted" />
+            {draft.trim() ? <Button variant="ios" size="unstyled" type="submit" aria-label="Send" data-testid="discord-send" className="text-discord-blurple"><SendHorizontal className="h-5 w-5" /></Button> : <><Button variant="ios" size="unstyled" aria-label="GIF" onClick={() => setDraft(d => `${d}🎉`)}><Gift className="h-4 w-4 shrink-0" /></Button><Button variant="ios" size="unstyled" aria-label="Sticker" onClick={() => setDraft(d => `${d}🫡`)}><Sticker className="h-4 w-4 shrink-0" /></Button><Button variant="ios" size="unstyled" aria-label="Emoji" onClick={() => setDraft(d => `${d}😂`)}><Smile className="h-4 w-4 shrink-0" /></Button></>}
+          </form>}
     </section>}
   </div>;
 }

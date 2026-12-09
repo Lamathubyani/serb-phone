@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Signal, Wifi } from "lucide-react";
+import { Moon, Plane } from "lucide-react";
+import { usePhoneSettings } from "@/lib/phoneSettings";
 import { isUnlockSwipe } from "@/lib/phoneGestures";
 
 const SCREEN_WIDTH = 393;
@@ -37,6 +38,7 @@ export function IphoneFrame({
   const [scale, setScale] = useState(1);
   const [isMobileFullscreen, setIsMobileFullscreen] = useState(false);
   const startYRef = useRef<number | null>(null);
+  const settings = usePhoneSettings();
   const lastTapRef = useRef<number>(0);
 
   useEffect(() => {
@@ -148,37 +150,64 @@ export function IphoneFrame({
     </div>
   );
 
+  const dimmer =
+    settings.brightness < 100 ? (
+      <div
+        aria-hidden="true"
+        data-testid="brightness-dimmer"
+        className="pointer-events-none absolute inset-0 z-[45] bg-hardware"
+        style={{ opacity: (100 - settings.brightness) / 100 }}
+      />
+    ) : null;
   const systemChrome = (
     <>
+      {dimmer}
       <div
         dir="ltr"
         data-testid="phone-status-bar"
         className="phone-status-bar pointer-events-none absolute inset-x-0 top-0 z-40 flex items-center justify-between text-icon-paper"
       >
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-[5px]">
           <svg
             data-battery-percent="19"
-            aria-label="البطارية"
-            viewBox="0 0 28 14"
-            className="h-3.5 w-7"
+            aria-label="البطارية ١٩٪"
+            viewBox="0 0 27 13"
+            className="h-[13px] w-[27px]"
             fill="none"
           >
+            <rect x="0.5" y="0.5" width="23" height="12" rx="3.8" stroke="currentColor" strokeOpacity="0.4" />
             <rect
-              x="1"
-              y="1"
-              width="23"
-              height="12"
-              rx="3"
-              stroke="currentColor"
-              strokeOpacity="0.55"
+              x="2"
+              y="2"
+              width="4.2"
+              height="9"
+              rx="2"
+              fill="currentColor"
+              className={settings.lowPower ? "text-ios-amber" : "text-ios-red"}
+              data-low-power={settings.lowPower || undefined}
             />
-            <rect x="3" y="3" width="3.8" height="8" rx="1" fill="currentColor" />
-            <path d="M26 5v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path d="M25 4.4v4.2c.8-.3 1.4-1.2 1.4-2.1S25.8 4.7 25 4.4Z" fill="currentColor" fillOpacity="0.45" />
           </svg>
-          <Wifi className="h-3.5 w-3.5" />
-          <Signal className="h-3.5 w-3.5" />
+          {settings.wifi && !settings.airplane && (
+            <svg data-testid="status-wifi" aria-label="Wi‑Fi" viewBox="0 0 16 12" className="h-3 w-4" fill="currentColor">
+              <path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .9C5.2.9 2.7 2 .8 3.8L2 5C3.6 3.5 5.7 2.6 8 2.6Z" />
+              <path d="M8 6c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.9 6.9 0 0 0 8 4.3c-1.9 0-3.6.7-4.8 1.9l1.2 1.2C5.4 6.5 6.6 6 8 6Z" />
+              <path d="M8 9.3c.5 0 1 .2 1.3.5L8 11.2 6.7 9.8c.3-.3.8-.5 1.3-.5Z" />
+            </svg>
+          )}
+          {settings.airplane ? (
+            <Plane data-testid="status-airplane" className="h-3.5 w-3.5 fill-current" />
+          ) : (
+            <svg aria-label="الشبكة" viewBox="0 0 17 11" className="h-[11px] w-[17px]" fill="currentColor">
+              <rect x="0" y="7.5" width="3" height="3.5" rx="0.9" />
+              <rect x="4.6" y="5.2" width="3" height="5.8" rx="0.9" />
+              <rect x="9.2" y="2.7" width="3" height="8.3" rx="0.9" />
+              <rect x="13.8" y="0" width="3" height="11" rx="0.9" fillOpacity="0.35" />
+            </svg>
+          )}
+          {settings.dnd && <Moon data-testid="status-dnd" className="h-3 w-3 fill-current" />}
         </div>
-        <span dir="auto" className="font-display text-[14px] font-semibold tabular-nums">
+        <span dir="auto" className="font-display text-[16px] font-semibold tabular-nums">
           {timeStr}
         </span>
       </div>

@@ -5,6 +5,12 @@ export interface DiscordCopyInvite {
   url: string;
 }
 
+export interface DiscordHistoryMessage {
+  from: string;
+  t: string;
+  text: string;
+}
+
 export interface ParsedDiscordChannel {
   id: string;
   name: string;
@@ -19,6 +25,8 @@ export interface ParsedDiscordChannel {
   kind: string;
   locked: boolean;
   unread: boolean;
+  /** Earlier community discussion shown above the composer (never the gated announce feed). */
+  history: DiscordHistoryMessage[];
 }
 
 export interface ParsedDiscordServer {
@@ -100,6 +108,11 @@ export function parseDiscordData(raw: unknown): ParsedDiscordData {
         kind: readString(c["kind"]) || "text",
         locked: c["locked"] === true,
         unread: c["unread"] === true,
+        history: (Array.isArray(c["messages"]) ? c["messages"] : []).flatMap((m) =>
+          isRecord(m) && readString(m["text"])
+            ? [{ from: readString(m["from"]), t: readString(m["t"]), text: readString(m["text"]) }]
+            : [],
+        ),
       });
     }
 

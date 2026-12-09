@@ -20,7 +20,7 @@ afterEach(() => {
 describe("Discord app", () => {
   it("keeps Arabic channel names left-aligned beside their icons in both servers", () => {
     const view = render(<DiscordApp serverId="serb" channelId="announce" />);
-    for (const id of ["announce", "morning", "evening", "welcome"]) {
+    for (const id of ["announce"]) {
       const name = screen.getByTestId(`discord-channel-name-${id}`);
       expect(name).toHaveClass("text-left");
       expect(name).not.toHaveClass("text-right", "text-start");
@@ -29,8 +29,8 @@ describe("Discord app", () => {
     }
     expect(screen.getByTestId("discord-active-channel")).toHaveClass("text-left");
     expect(screen.getByTestId("discord-active-channel")).toHaveAttribute("dir", "ltr");
-    view.rerender(<DiscordApp serverId="holberton" channelId="انجازات-طويقيين" />);
-    expect(screen.getByTestId("discord-channel-name-انجازات-طويقيين")).toHaveClass("text-left");
+    view.rerender(<DiscordApp serverId="holberton" channelId="announcements" />);
+    expect(screen.getByTestId("discord-channel-name-announcements")).toHaveClass("text-left");
   });
 
   it("shows lockedText when the file is unopened and unlocked messages + copy button when opened", async () => {
@@ -67,20 +67,19 @@ describe("Discord app", () => {
     const messageEls = screen.getAllByTestId("discord-unlocked-message");
     const messages = messageEls.map((el) => el.textContent);
     expect(messages).toEqual(announce.unlocked.messages.map((m) => m.text));
-    expect(messages).toHaveLength(3);
+    expect(messages).toHaveLength(2);
 
     const authors = screen.getAllByTestId("discord-message-author").map((el) => el.textContent);
-    expect(authors).toEqual([rawData.lock.owner, rawData.lock.owner, rawData.lock.owner]);
+    expect(authors).toEqual([rawData.lock.owner, rawData.lock.owner]);
 
     const copyBtn = screen.getByTestId("discord-copy-invite");
     expect(copyBtn.textContent).toBe(announce.unlocked.copyInvite.label);
 
-    // Invite button appears after «سجّل هنا 👇» and before «فكرة الجوال: لمياء ولمى 🤍»
+    // Invite button appears right after the line that points down (👇)
     const secondMsg = messageEls[1];
-    const thirdMsg = messageEls[2];
-    if (!secondMsg || !thirdMsg) throw new Error("Expected 3 unlocked messages");
+    if (!secondMsg) throw new Error("Expected 2 unlocked messages");
     expect(secondMsg.compareDocumentPosition(copyBtn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(copyBtn.compareDocumentPosition(thirdMsg) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText(/فكرة الجوال/)).not.toBeInTheDocument();
 
     // Discord-style invite card: server name and a Join link to the exact invite URL, no invented counts
     const card = screen.getByTestId("discord-invite-card");
@@ -148,9 +147,10 @@ describe("Discord app", () => {
     if (!serb || !holberton) throw new Error("Populated serb and holberton servers required");
 
     const view = render(
-      <DiscordApp serverId="serb" channelId="welcome" onSelectRoute={onSelectRoute} />,
+      <DiscordApp serverId="serb" channelId="announce" onSelectRoute={onSelectRoute} />,
     );
 
+    expect(serb.channels.map((ch) => ch.id)).toEqual(["announce"]);
     for (const ch of serb.channels) {
       const el = screen.getByTestId(`discord-channel-${ch.id}`);
       expect(screen.getByTestId(`discord-channel-name-${ch.id}`).textContent).toBe(ch.name);
@@ -160,7 +160,7 @@ describe("Discord app", () => {
     }
 
     fireEvent.click(screen.getByTestId("discord-server-holberton"));
-    expect(onSelectRoute).toHaveBeenCalledWith({ server: "holberton", channel: "welcome" });
+    expect(onSelectRoute).toHaveBeenCalledWith({ server: "holberton", channel: "infos-announcements" });
 
     view.rerender(
       <DiscordApp serverId="holberton" channelId="announcements" onSelectRoute={onSelectRoute} />,
@@ -172,11 +172,7 @@ describe("Discord app", () => {
     }
     expect(screen.queryByTestId("discord-copy-invite")).not.toBeInTheDocument();
     expect(screen.queryByTestId("discord-invite-card")).not.toBeInTheDocument();
-
-    // Pinned message renders with pin icon
-    view.rerender(<DiscordApp serverId="serb" channelId="morning" onSelectRoute={onSelectRoute} />);
-    expect(screen.getByTestId("discord-pin-icon")).toBeInTheDocument();
-    expect(screen.getByTestId("discord-channel-pinned").textContent).toBe("الاثنين والثلوث");
+    expect(holberton.channels.map((ch) => ch.id)).toEqual(["infos-announcements", "announcements"]);
   });
 
   it("keeps the line break in the holberton announcements topic and hides internal fields", () => {

@@ -7,11 +7,15 @@ import {
   useState,
   type Ref,
 } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Heart, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PHOTOS_DATA } from "@/data/serbData";
 import { photoCountLabel, photosWithImages } from "@/lib/photoPresentation";
-import type { ParsedPhotoItem } from "@/types/iphone";
+import type { ParsedPhotoItem, PhoneLaunchTarget } from "@/types/iphone";
+import { removeCapture, useCameraRoll } from "@/lib/cameraRoll";
+import { createPhoneStore } from "@/lib/phoneStore";
+
+const favorites = createPhoneStore<{ ids: string[] }>({ ids: [] }, "serb.favPhotos");
 export interface PhotosAppHandle {
   openPhoto: (index: number) => void;
   closePhoto: () => void;
@@ -20,14 +24,29 @@ interface PhotosAppProps {
   photos?: ParsedPhotoItem[];
   initialPhotoIndex?: number | undefined;
   ref?: Ref<PhotosAppHandle>;
+  /** "latest-capture" opens the newest Camera shot. */
+  focus?: string | undefined;
+  onOpenApp?: ((target: PhoneLaunchTarget) => void) | undefined;
 }
 function resolvePhotoIndex(photos: ParsedPhotoItem[], targetIndex: number) {
   return targetIndex >= 0 && targetIndex < photos.length ? targetIndex : null;
 }
-export function PhotosApp({ photos = PHOTOS_DATA, initialPhotoIndex, ref }: PhotosAppProps) {
-  const images = useMemo(() => photosWithImages(photos), [photos]);
+export function PhotosApp({ photos = PHOTOS_DATA, initialPhotoIndex, ref, focus, onOpenApp }: PhotosAppProps) {
+  const shots = useCameraRoll();
+  const fav = favorites.use().ids;
+  const images = useMemo(
+    () => [
+      ...photosWithImages(photos),
+      ...shots.map((shot) => ({ id: shot.id, file: shot.kind === "video" ? "CAPTURE_VIDEO" : "CAPTURE", url: shot.url, sourceIndex: -1 })),
+    ],
+    [photos, shots],
+  );
   const [selectedIndex, setSelectedIndex] = useState<number | null>(() =>
-    initialPhotoIndex !== undefined ? resolvePhotoIndex(images, initialPhotoIndex) : null,
+    focus === "latest-capture" && shots.length
+      ? images.length - 1
+      : initialPhotoIndex !== undefined
+        ? resolvePhotoIndex(images, initialPhotoIndex)
+        : null,
   );
   const gridScroll = useRef<HTMLDivElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
@@ -126,7 +145,20 @@ export function PhotosApp({ photos = PHOTOS_DATA, initialPhotoIndex, ref }: Phot
       className="phone-safe-screen relative flex h-full w-full flex-col bg-hardware text-foreground"
     >
       <header className="shrink-0 px-4 pt-2 pb-3">
-        <h1 className="text-[30px] font-bold">الصور</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-[30px] font-bold">الصور</h1>
+          {onOpenApp && (
+            <Button
+              variant="ios"
+              size="unstyled"
+              aria-label="الكاميرا"
+              onClick={() => onOpenApp({ appId: "camera" })}
+              className="h-8 w-8 rounded-full bg-foreground/10 text-ios-blue"
+            >
+              <Camera className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
         <p data-testid="photos-count" className="mt-1 text-[13px] text-muted-foreground">
           {photoCountLabel(images.length)}
         </p>
@@ -161,6 +193,12 @@ export function PhotosApp({ photos = PHOTOS_DATA, initialPhotoIndex, ref }: Phot
                   draggable={false}
                   className="h-full w-full object-cover"
                 />
+                {photo.file === "CAPTURE_VIDEO" && (
+                  <Play className="absolute bottom-1 left-1 h-4 w-4 fill-current text-icon-paper" />
+                )}
+                {fav.includes(photo.id) && (
+                  <Heart className="absolute bottom-1 right-1 h-3.5 w-3.5 fill-current text-icon-paper" />
+                )}
               </Button>
             ))}
           </div>
@@ -244,6 +282,38 @@ export function PhotosApp({ photos = PHOTOS_DATA, initialPhotoIndex, ref }: Phot
               </>
             )}
           </div>
+          <footer className="flex shrink-0 items-center justify-around py-2 text-ios-blue">
+            <Button
+              variant="ios"
+              size="unstyled"
+              aria-label={fav.includes(activePhoto.id) ? "إزالة من المفضلة" : "إضافة للمفضلة"}
+              aria-pressed={fav.includes(activePhoto.id)}
+              data-testid="photo-favorite"
+              onClick={() =>
+                favorites.set((st) => ({
+                  ids: st.ids.includes(activePhoto.id)
+                    ? st.ids.filter((id) => id !== activePhoto.id)
+                    : [...st.ids, activePhoto.id],
+                }))
+              }
+            >
+              <Heart className={`h-6 w-6 ${fav.includes(activePhoto.id) ? "fill-current" : ""}`} />
+            </Button>
+            {activePhoto.sourceIndex === -1 && (
+              <Button
+                variant="ios"
+                size="unstyled"
+                aria-label="حذف الصورة"
+                data-testid="photo-delete"
+                onClick={() => {
+                  removeCapture(activePhoto.id);
+                  setSelectedIndex(null);
+                }}
+              >
+                <Trash2 className="h-6 w-6" />
+              </Button>
+            )}
+          </footer>
         </div>
       )}
     </div>

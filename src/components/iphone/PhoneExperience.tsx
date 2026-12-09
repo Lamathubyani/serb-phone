@@ -7,6 +7,22 @@ import { FilesApp } from "@/components/apps/FilesApp";
 import { NotesApp } from "@/components/apps/NotesApp";
 import { PhotosApp } from "@/components/apps/PhotosApp";
 import { WhatsAppApp } from "@/components/apps/WhatsAppApp";
+import { SettingsApp } from "@/components/apps/system/SettingsApp";
+import { ClockApp } from "@/components/apps/system/ClockApp";
+import { CalendarApp } from "@/components/apps/system/CalendarApp";
+import { WeatherApp } from "@/components/apps/system/WeatherApp";
+import { MapsApp } from "@/components/apps/system/MapsApp";
+import { CalculatorApp } from "@/components/apps/system/CalculatorApp";
+import { CameraApp } from "@/components/apps/system/CameraApp";
+import { MailApp } from "@/components/apps/system/MailApp";
+import { AppStoreApp } from "@/components/apps/system/AppStoreApp";
+import { PhoneApp } from "@/components/apps/system/PhoneApp";
+import { SafariApp } from "@/components/apps/system/SafariApp";
+import { MessagesApp } from "@/components/apps/system/MessagesApp";
+import { MusicApp } from "@/components/apps/system/MusicApp";
+import { SearchApp } from "@/components/apps/system/SearchApp";
+import { GlitchApp } from "@/components/apps/system/GlitchApp";
+import { prefersReducedMotion } from "@/lib/phoneSettings";
 import { AppSwitcher } from "@/components/iphone/AppSwitcher";
 import { FinalRevealModal } from "@/components/iphone/FinalRevealModal";
 import { HomeScreen } from "@/components/iphone/HomeScreen";
@@ -69,6 +85,9 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   const [photoIndex, setPhotoIndex] = useState<number | undefined>(undefined);
   const [noteTitle, setNoteTitle] = useState<string | undefined>(undefined);
   const [filesOpenLocked, setFilesOpenLocked] = useState(false);
+  const [focus, setFocus] = useState<string | undefined>(undefined);
+  /** Bumped on every launch so a re-launch with a new focus remounts the app at that item. */
+  const [launchKey, setLaunchKey] = useState(0);
   const [jumpToPinned, setJumpToPinned] = useState(false);
   const [revealOpen, setRevealOpen] = useState(false);
   const [autoRevealed, setAutoRevealed] = useState(false);
@@ -91,7 +110,7 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   useEffect(() => {
     if (!activeApp || !appLayer.current || !appLayer.current.animate) return;
     cancelAppMotion();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     const motion = phoneMotion(originTransform(), false, reduced);
     appAnimation.current = appLayer.current.animate(motion.frames, motion.options);
     return cancelAppMotion;
@@ -119,11 +138,13 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
       if (target.appId === "discord") {
         openDiscord({
           server: target.discordServerId ?? "serb",
-          channel: target.discordChannelId ?? "welcome",
+          channel: target.discordChannelId ?? "announce",
         });
         return;
       }
       trackOpenedApp(target.appId);
+      setFocus(target.focus);
+      setLaunchKey((k) => k + 1);
       setJumpToPinned(target.whatsappPinned === true);
       setFilesOpenLocked(target.filesOpenLocked === true);
       setIsLocked(false);
@@ -136,9 +157,10 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
       if (target.noteTitle !== undefined) setNoteTitle(target.noteTitle);
       else if (target.appId === "notes") setNoteTitle(undefined);
       setActiveApp(target.appId);
-      setRecentApps((prev) =>
-        [target.appId, ...prev.filter((id) => id !== target.appId)].slice(0, 5),
-      );
+      if (target.appId !== "search")
+        setRecentApps((prev) =>
+          [target.appId, ...prev.filter((id) => id !== target.appId)].slice(0, 5),
+        );
       setVisitedApps((prev) => (prev.includes(target.appId) ? prev : [...prev, target.appId]));
     },
     [openDiscord, cancelAppMotion],
@@ -187,7 +209,7 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
         closing.current = false;
       };
       if (appLayer.current?.animate) {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reduced = prefersReducedMotion();
         const motion = phoneMotion(originTransform(), true, reduced);
         const animation = appLayer.current.animate(motion.frames, { ...motion.options, fill: "forwards" });
         appAnimation.current = animation;
@@ -206,20 +228,61 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
         return (
           <DiscordApp
             serverId={discordDestination?.server ?? "serb"}
-            channelId={discordDestination?.channel ?? discordChannelId ?? "welcome"}
+            channelId={discordDestination?.channel ?? discordChannelId ?? "announce"}
             onSelectRoute={openDiscord}
             onOpenLockedFile={() => openApp({ appId: "files", filesOpenLocked: true })}
           />
         );
       case "whatsapp":
-        return <WhatsAppApp initialChatId={whatsappChatId} initialPinned={jumpToPinned} />;
+        return (
+          <WhatsAppApp initialChatId={whatsappChatId} initialPinned={jumpToPinned} onOpenApp={openApp} />
+        );
       case "photos":
-        return <PhotosApp photos={PHOTOS_DATA} initialPhotoIndex={photoIndex} />;
+        return (
+          <PhotosApp
+            photos={PHOTOS_DATA}
+            initialPhotoIndex={photoIndex}
+            focus={focus}
+            onOpenApp={openApp}
+          />
+        );
       case "notes":
         return <NotesApp notes={NOTES_DATA} initialNoteTitle={noteTitle} />;
+      case "settings":
+        return <SettingsApp key={launchKey} focus={focus} onOpenApp={openApp} />;
+      case "clock":
+        return <ClockApp focus={focus} onOpenApp={openApp} />;
+      case "calendar":
+        return <CalendarApp key={launchKey} focus={focus} onOpenApp={openApp} />;
+      case "weather":
+        return <WeatherApp focus={focus} onOpenApp={openApp} />;
+      case "maps":
+        return <MapsApp key={launchKey} focus={focus} onOpenApp={openApp} />;
+      case "calculator":
+        return <CalculatorApp focus={focus} onOpenApp={openApp} />;
+      case "camera":
+        return <CameraApp focus={focus} onOpenApp={openApp} />;
+      case "mail":
+        return <MailApp key={launchKey} focus={focus} onOpenApp={openApp} />;
+      case "store":
+        return <AppStoreApp focus={focus} onOpenApp={openApp} />;
+      case "phone":
+        return <PhoneApp key={launchKey} focus={focus} onOpenApp={openApp} />;
+      case "safari":
+        return <SafariApp key={launchKey} focus={focus} onOpenApp={openApp} />;
+      case "messages":
+        return <MessagesApp focus={focus} onOpenApp={openApp} />;
+      case "music":
+        return <MusicApp focus={focus} onOpenApp={openApp} />;
+      case "search":
+        return <SearchApp focus={focus} onOpenApp={openApp} />;
+      case "glitch":
+        return <GlitchApp focus={focus} onOpenApp={openApp} />;
       case "files":
         return (
           <FilesApp
+            key={launchKey}
+            initialFolder={focus}
             initialOpen={filesOpenLocked}
             onOpenHint={(chat) =>
               openApp({ appId: "whatsapp", whatsappChatId: chat, whatsappPinned: true })

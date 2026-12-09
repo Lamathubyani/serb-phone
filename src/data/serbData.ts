@@ -9,6 +9,7 @@ import muathSession from "@/assets/photos/muath-community-session.webp";
 import stratumGraph from "@/assets/photos/stratum-graph-view.webp";
 import type {
   AppId,
+  CoreAppId,
   DiscordChannel,
   LockNotificationItem,
   LostPhoneData,
@@ -37,7 +38,7 @@ export const PHOTO_ASSET_MAP: Record<string, readonly string[]> = {
   PHOTO_6: [muathSession],
 };
 
-const VALID_APP_IDS: readonly AppId[] = ["whatsapp", "discord", "notes", "photos", "files"];
+const VALID_APP_IDS: readonly CoreAppId[] = ["whatsapp", "discord", "notes", "photos", "files"];
 const RESERVED_WA_KEYS = new Set([
   "status",
   "order",
@@ -62,10 +63,10 @@ function readTextField(value: unknown): string {
   return "";
 }
 
-function normalizeAppId(value: unknown): AppId | null {
+function normalizeAppId(value: unknown): CoreAppId | null {
   if (typeof value !== "string") return null;
   const lower = value.toLowerCase();
-  return (VALID_APP_IDS as readonly string[]).includes(lower) ? (lower as AppId) : null;
+  return (VALID_APP_IDS as readonly string[]).includes(lower) ? (lower as CoreAppId) : null;
 }
 
 function parseBadgeApps(badge: unknown): AppId[] {
@@ -76,7 +77,7 @@ function parseBadgeApps(badge: unknown): AppId[] {
     return matched ? [matched] : badge.length > 0 ? ["files"] : [];
   }
   if (Array.isArray(badge)) {
-    const apps = badge.map(normalizeAppId).filter((id): id is AppId => id !== null);
+    const apps = badge.map(normalizeAppId).filter((id): id is CoreAppId => id !== null);
     return Array.from(new Set(apps));
   }
   if (isRecord(badge)) {
@@ -367,4 +368,19 @@ export const APP_META: Record<AppId, { label: string }> = {
   notes: { label: "الملاحظات" },
   photos: { label: "الصور" },
   files: { label: "الملفات" },
+  settings: { label: "الإعدادات" },
+  clock: { label: "الساعة" },
+  calendar: { label: "التقويم" },
+  weather: { label: "الطقس" },
+  maps: { label: "الخرائط" },
+  calculator: { label: "الحاسبة" },
+  camera: { label: "الكاميرا" },
+  mail: { label: "البريد" },
+  store: { label: "App Store" },
+  phone: { label: "الهاتف" },
+  safari: { label: "Safari" },
+  messages: { label: "الرسائل" },
+  music: { label: "الموسيقى" },
+  search: { label: "بحث" },
+  glitch: { label: "Glitch" },
 };

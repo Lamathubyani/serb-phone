@@ -21,8 +21,11 @@ import {
   type FileLink,
   type LockedFile,
 } from "@/lib/fileExperience";
-import { FILE_DISPLAY_ITEMS } from "@/lib/filesPresentation";
+import { FILE_DISPLAY_ITEMS, type FileDocument } from "@/lib/filesPresentation";
 import { formatMessageTime } from "@/lib/messageTime";
+import { copyTextToClipboard } from "@/lib/discordData";
+import { PHOTO_ASSET_MAP } from "@/data/serbData";
+import { Check, Image as ImageIcon } from "lucide-react";
 export { isFileOpened } from "@/lib/fileExperience";
 
 interface FilesAppProps {
@@ -30,18 +33,38 @@ interface FilesAppProps {
   initialOpen?: boolean;
   onOpenHint?: (chat: string) => void;
   onOpenDiscord?: (link: FileLink) => void;
+  /** "Folder" or "Folder/Document" to open on launch (from Mail, Calendar, Search…). */
+  initialFolder?: string | undefined;
+}
+type Sort = "default" | "name";
+function DocIcon({ doc }: { doc: FileDocument }) {
+  return doc.kind === "image" ? (
+    <ImageIcon className="h-10 w-10 shrink-0 text-serb-cyan" />
+  ) : (
+    <FileText className="h-10 w-10 shrink-0 text-icon-paper" />
+  );
 }
 export function FilesApp({
   file = LOCKED_FILE,
   initialOpen = false,
   onOpenHint,
   onOpenDiscord,
+  initialFolder,
 }: FilesAppProps) {
+  const [focusFolder = null, focusDoc] = initialFolder ? initialFolder.split(/\/(.*)/s) : [];
+  const [doc, setDoc] = useState<FileDocument | null>(() =>
+    FILE_DISPLAY_ITEMS.find((item) => item.name === focusFolder)?.items.find((d) => d.name === focusDoc) ?? null,
+  );
+  const [sort, setSort] = useState<Sort>("default");
+  const [menu, setMenu] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [screen, setScreen] = useState<"list" | "code" | "feedback" | "reveal">(() => {
     if (!initialOpen || !file) return "list";
     return isFileOpened() ? "reveal" : "code";
   });
-  const [folderName, setFolderName] = useState<string | null>(null);
+  const [folderName, setFolderName] = useState<string | null>(() =>
+    FILE_DISPLAY_ITEMS.some((item) => item.folder && item.name === focusFolder) ? focusFolder : null,
+  );
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("تصفح");
   const [digits, setDigits] = useState("");
@@ -84,10 +107,83 @@ export function FilesApp({
       timer.current = setTimeout(reveal, 1100);
     }
   };
+  if (doc) {
+    const image = doc.kind === "image" ? PHOTO_ASSET_MAP[doc.photo]?.[0] : undefined;
+    return (
+      <div
+        dir="rtl"
+        data-testid="file-doc-viewer"
+        className="rtl-push-view phone-safe-screen flex h-full w-full flex-col bg-ios-surface text-foreground"
+      >
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-border/60 px-4 py-3">
+          <Button
+            variant="ios"
+            size="unstyled"
+            onClick={() => setDoc(null)}
+            className="justify-self-start text-[17px] font-semibold text-ios-blue"
+          >
+            تم
+          </Button>
+          <p dir="auto" className="max-w-[200px] truncate text-[15px] font-semibold">{doc.name}</p>
+          <Button
+            variant="ios"
+            size="unstyled"
+            aria-label="مشاركة"
+            onClick={async () => {
+              if (await copyTextToClipboard(doc.body || doc.name)) {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }
+            }}
+            className="justify-self-end text-ios-blue"
+          >
+            {copied ? <Check className="h-[22px] w-[22px]" /> : <Share className="h-[22px] w-[22px]" />}
+          </Button>
+        </div>
+        <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-5">
+          {image ? (
+            <img src={image} alt="" className="w-full rounded-[12px] object-contain" />
+          ) : (
+            <p dir="auto" data-testid="file-doc-body" className="whitespace-pre-wrap break-words text-[15px] leading-8">
+              {doc.body}
+            </p>
+          )}
+          {(doc.sharedBy || doc.size) && (
+            <p className="mt-6 text-center text-[11px] text-muted-foreground">
+              {[doc.size, doc.sharedBy && `شاركه: ${doc.sharedBy}`].filter(Boolean).join(" · ")}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+  const allDocs = FILE_DISPLAY_ITEMS.flatMap((item) => item.items.map((d) => ({ ...d, folder: item.name })));
+  const docRow = (d: FileDocument & { folder?: string }, detail?: string) => (
+    <Button
+      key={`${d.folder ?? ""}/${d.name}`}
+      variant="ios"
+      size="unstyled"
+      data-testid="files-doc-item"
+      onClick={() => setDoc(d)}
+      className="flex min-h-16 w-full justify-start gap-4 rounded-none border-b border-border py-3 text-right"
+    >
+      <DocIcon doc={d} />
+      <span className="min-w-0 flex-1">
+        <span dir="auto" className="block truncate text-[16px] font-medium">{d.name}</span>
+        <span dir="auto" className="mt-1 block text-[12px] text-muted-foreground">
+          {detail ?? [formatMessageTime(d.modified), d.size].filter(Boolean).join(" · ")}
+        </span>
+      </span>
+    </Button>
+  );
+  const rootItems = FILE_DISPLAY_ITEMS.filter(
+    (item) => (item.folder || file?.name === item.name) && item.name.includes(query),
+  );
+  const sortedRoot = sort === "name" ? [...rootItems].sort((a, b) => a.name.localeCompare(b.name, "ar")) : rootItems;
   return (
     <div
       dir="rtl"
-      className="phone-safe-screen flex h-full w-full flex-col bg-ios-surface text-foreground"
+      className="phone-safe-screen relative flex h-full w-full flex-col bg-ios-surface text-foreground"
     >
       {screen === "reveal" && file && (
         <div
@@ -104,7 +200,21 @@ export function FilesApp({
             تم
           </Button>
           <p className="truncate text-[17px] font-semibold">{file.name}</p>
-          <Share aria-hidden="true" className="h-[22px] w-[22px] justify-self-end text-ios-blue" />
+          <Button
+            variant="ios"
+            size="unstyled"
+            aria-label="مشاركة"
+            data-testid="file-quicklook-share"
+            onClick={async () => {
+              if (await copyTextToClipboard(file.lines.map((line) => line.text).join("\n"))) {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }
+            }}
+            className="justify-self-end text-ios-blue"
+          >
+            {copied ? <Check className="h-[22px] w-[22px]" /> : <Share className="h-[22px] w-[22px]" />}
+          </Button>
         </div>
       )}
       {screen !== "list" && screen !== "reveal" && (
@@ -133,7 +243,10 @@ export function FilesApp({
               <Button
                 variant="ios"
                 size="unstyled"
-                onClick={() => setFolderName(null)}
+                onClick={() => {
+                  setFolderName(null);
+                  setTab("تصفح");
+                }}
                 className="gap-0.5 text-[16px]"
               >
                 <ChevronRight className="h-5 w-5" />
@@ -143,15 +256,42 @@ export function FilesApp({
                 variant="ios"
                 size="unstyled"
                 aria-label="…"
+                data-testid="files-menu"
+                onClick={() => setMenu((m) => !m)}
                 className="flex h-7 w-7 items-center justify-center rounded-full bg-ios-surface-elevated"
               >
                 <MoreHorizontal className="h-5 w-5" />
               </Button>
             </div>
+            {menu && (
+              <div
+                data-testid="files-menu-sheet"
+                className="absolute top-14 left-4 z-30 w-52 overflow-hidden rounded-[12px] bg-ios-surface-elevated text-foreground shadow-2xl"
+              >
+                {([
+                  ["default", "الترتيب الافتراضي"],
+                  ["name", "حسب الاسم"],
+                ] as const).map(([id, label]) => (
+                  <Button
+                    key={id}
+                    variant="ios"
+                    size="unstyled"
+                    onClick={() => {
+                      setSort(id);
+                      setMenu(false);
+                    }}
+                    className="flex w-full justify-between rounded-none border-b border-border px-4 py-3 text-[15px] last:border-b-0"
+                  >
+                    {label}
+                    {sort === id && <Check className="h-4 w-4 text-ios-blue" />}
+                  </Button>
+                ))}
+              </div>
+            )}
             <h1 className="mt-3 text-right text-[30px] font-bold">
-              <bdi dir="auto">{folderName ?? "على الـ iPhone"}</bdi>
+              <bdi dir="auto">{tab === "حديثة" ? "حديثة" : tab === "مشترك" ? "مشترك" : (folderName ?? "على الـ iPhone")}</bdi>
             </h1>
-            {!folderName && (
+            {!folderName && tab === "تصفح" && (
               <div className="mt-3 flex items-center gap-2 rounded-lg bg-ios-surface-elevated px-3 py-2">
                 <Search className="h-4 w-4 text-muted-foreground" />
                 <input
@@ -165,15 +305,30 @@ export function FilesApp({
               </div>
             )}
           </header>
-          {folderName ? (
-            <div key={folderName} className="rtl-push-view flex min-h-0 flex-1 items-center justify-center text-[17px] text-muted-foreground">
-              لا توجد عناصر
+          {tab === "حديثة" ? (
+            <div data-testid="files-recents" className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4">
+              {allDocs.filter((d) => d.kind === "doc").map((d) => docRow(d, `${d.folder} · ${formatMessageTime(d.modified)}`))}
             </div>
+          ) : tab === "مشترك" ? (
+            <div data-testid="files-shared" className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4">
+              {allDocs.filter((d) => d.sharedBy).map((d) => docRow(d, `شاركه: ${d.sharedBy}`))}
+            </div>
+          ) : folderName ? (
+            (() => {
+              const docs = FILE_DISPLAY_ITEMS.find((item) => item.name === folderName)?.items ?? [];
+              return docs.length ? (
+                <div key={folderName} data-testid="files-folder-contents" className="rtl-push-view no-scrollbar min-h-0 flex-1 overflow-y-auto px-4">
+                  {(sort === "name" ? [...docs].sort((a, b) => a.name.localeCompare(b.name, "ar")) : docs).map((d) => docRow(d))}
+                </div>
+              ) : (
+                <div key={folderName} className="rtl-push-view flex min-h-0 flex-1 items-center justify-center text-[17px] text-muted-foreground">
+                  لا توجد عناصر
+                </div>
+              );
+            })()
           ) : (
             <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4">
-              {FILE_DISPLAY_ITEMS.filter(
-                (item) => (item.folder || file?.name === item.name) && item.name.includes(query),
-              ).map((item) => (
+              {sortedRoot.map((item) => (
                 <Button
                   key={item.name}
                   variant="ios"
@@ -210,6 +365,7 @@ export function FilesApp({
                     >
                       {item.modified ? formatMessageTime(item.modified) : null}
                       {item.empty ? `${item.modified ? " · " : ""}فارغ` : ""}
+                      {item.items.length ? ` · ${item.items.length.toLocaleString("ar-SA")} عناصر` : ""}
                     </span>
                   </span>
                 </Button>
@@ -227,7 +383,10 @@ export function FilesApp({
                 variant="ios"
                 size="unstyled"
                 aria-pressed={tab === label}
-                onClick={() => setTab(label)}
+                onClick={() => {
+                  setTab(label);
+                  if (label === "تصفح" && tab === "تصفح") setFolderName(null);
+                }}
                 className={`flex flex-col gap-1 text-[10px] ${tab === label ? "text-ios-blue" : "text-muted-foreground"}`}
               >
                 <Icon className="h-5 w-5" />

@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import sarabIcon from "@/assets/serb-server-icon.png";
+import { haptic } from "@/lib/phoneSettings";
 import { Camera, Flashlight, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LOCK_DATA, WHATSAPP_DATA } from "@/data/serbData";
@@ -38,6 +40,16 @@ export function LockScreen({
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [drag, setDrag] = useState(0);
   const [leaving, setLeaving] = useState(false);
+  const [torch, setTorch] = useState(false);
+  // A single SARAB notification arrives a few seconds after the lock screen appears.
+  const [sarabArrived, setSarabArrived] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSarabArrived(true);
+      haptic(12);
+    }, 2600);
+    return () => clearTimeout(timer);
+  }, []);
   const start = useRef<number | null>(null);
   const clock = useRiyadhClock();
   const groups = notificationGroups(lockData.notifications, lockData.stackSameChat);
@@ -74,6 +86,8 @@ export function LockScreen({
                 ? { appId: "whatsapp", whatsappChatId: notif.chat }
                 : { appId: "whatsapp" },
             );
+          else if (app === "calendar") onUnlock({ appId: "calendar", focus: "2026-12-06" });
+          else if (app === "battery") onUnlock({ appId: "settings", focus: "battery" });
         }}
         className="lock-notification relative flex min-h-[68px] w-full items-center gap-3 rounded-[22px] px-3 py-2.5 text-right transition active:scale-[0.98]"
       >
@@ -123,13 +137,21 @@ export function LockScreen({
       }}
     >
       <SerbWallpaper variant="lock" />
-      <div className="relative z-10 shrink-0 pt-3 text-center">
+      {torch && (
+        <div
+          aria-hidden="true"
+          data-testid="lock-torch-glow"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-1/2 bg-gradient-to-b from-icon-paper/25 to-transparent"
+        />
+      )}
+      <div className="relative z-10 shrink-0 text-center">
         <div className="relative flex flex-col items-center">
+          <Lock aria-hidden="true" className="lock-padlock h-[15px] w-[15px]" strokeWidth={2.4} />
           {gregorianDate && (
             <p
               dir="auto"
               data-testid="lock-gregorian-date"
-              className="text-[15px] font-medium text-foreground/90"
+              className="lock-date font-display mt-2 text-[21px] font-semibold text-foreground/90"
             >
               {gregorianDate}
             </p>
@@ -138,7 +160,7 @@ export function LockScreen({
             <p
               dir="auto"
               data-testid="lock-hijri-date"
-              className="mt-0.5 text-[12.5px] text-foreground/70"
+              className="text-[12.5px] font-medium text-foreground/65"
             >
               {hijriDate}
             </p>
@@ -147,7 +169,7 @@ export function LockScreen({
             <time
               dir="auto"
               data-testid="lock-clock"
-              className="lock-clock font-display mt-1.5 text-[82px] font-semibold leading-[1.08] tabular-nums"
+              className="lock-clock font-display text-[100px] font-semibold leading-none tabular-nums"
             >
               {timeStr}
             </time>
@@ -168,6 +190,37 @@ export function LockScreen({
       </div>
       <div className="lock-notification-list no-scrollbar relative z-10 mt-4 min-h-0 flex-1 overflow-y-auto pb-3">
         <div className="flex flex-col gap-2">
+          {sarabArrived && (
+            <Button
+              variant="ios"
+              size="unstyled"
+              data-testid="lock-sarab-notification"
+              aria-label="إشعار من SARAB: فيه شيء يستحق الاكتشاف"
+              onClick={() => onUnlock({ appId: "glitch" })}
+              className="lock-notification lock-notification-arrive relative flex w-full items-start gap-3 rounded-[22px] px-3 py-2.5 text-right active:scale-[0.98]"
+            >
+              <img
+                src={sarabIcon}
+                alt=""
+                draggable={false}
+                className="mt-0.5 h-[38px] w-[38px] shrink-0 rounded-[9px] bg-hardware object-contain"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2">
+                  <span dir="ltr" className="text-[12.5px] font-semibold tracking-wide text-foreground/60">
+                    SARAB
+                  </span>
+                  <span className="shrink-0 text-[10.5px] text-foreground/55">الآن</span>
+                </span>
+                <span dir="auto" className="mt-0.5 block text-[14.5px] font-semibold">
+                  فيه شيء يستحق الاكتشاف 👀
+                </span>
+                <span dir="auto" className="mt-0.5 block text-[13px] leading-[1.45] text-foreground/85">
+                  مو كل شيء يبدأ بإجابة... أحيانًا يبدأ بسؤال واحد.
+                </span>
+              </span>
+            </Button>
+          )}
           {groups.map((group, groupIndex) => {
             const top = group[0];
             if (!top) return null;
@@ -232,7 +285,10 @@ export function LockScreen({
           variant="ios"
           size="unstyled"
           aria-label="المصباح"
-          className="lock-shortcut h-12 w-12 rounded-full text-foreground"
+          aria-pressed={torch}
+          data-testid="lock-flashlight"
+          onClick={() => setTorch((on) => !on)}
+          className={`lock-shortcut h-[50px] w-[50px] rounded-full ${torch ? "text-hardware" : "text-foreground"}`}
         >
           <Flashlight className="h-5 w-5" />
         </Button>
@@ -241,13 +297,17 @@ export function LockScreen({
           size="unstyled"
           onClick={() => onUnlock()}
           aria-label="فتح الشاشة"
-          className="h-12 w-20 rounded-full"
-        />
+          className="lock-swipe-hint h-12 rounded-full px-3 text-[13px] font-medium text-foreground/60"
+        >
+          <span aria-hidden="true">اسحب للأعلى للفتح</span>
+        </Button>
         <Button
           variant="ios"
           size="unstyled"
           aria-label="الكاميرا"
-          className="lock-shortcut h-12 w-12 rounded-full text-foreground"
+          data-testid="lock-camera"
+          onClick={() => onUnlock({ appId: "camera" })}
+          className="lock-shortcut h-[50px] w-[50px] rounded-full text-foreground"
         >
           <Camera className="h-5 w-5" />
         </Button>

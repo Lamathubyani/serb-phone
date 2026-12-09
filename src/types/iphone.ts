@@ -1,4 +1,23 @@
-export type AppId = "whatsapp" | "discord" | "notes" | "photos" | "files";
+/** The five story apps parsed from lost-phone-data.json. */
+export type CoreAppId = "whatsapp" | "discord" | "notes" | "photos" | "files";
+/** Built-in iPhone apps on the home grid, dock and Spotlight. */
+export type SystemAppId =
+  | "settings"
+  | "clock"
+  | "calendar"
+  | "weather"
+  | "maps"
+  | "calculator"
+  | "camera"
+  | "mail"
+  | "store"
+  | "phone"
+  | "safari"
+  | "messages"
+  | "music"
+  | "search"
+  | "glitch";
+export type AppId = CoreAppId | SystemAppId;
 
 export type TeamMemberId = string;
 
@@ -171,6 +190,8 @@ export interface PhoneLaunchTarget {
   photoIndex?: number;
   noteTitle?: string;
   filesOpenLocked?: boolean;
+  /** Item a system app should open on launch (mail id, event date, settings page…). */
+  focus?: string;
 }
 
 export interface BannerNotification {

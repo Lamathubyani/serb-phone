@@ -39,10 +39,10 @@ describe("Serb Lost Phone Structural Rules", () => {
     expect(formatRiyadhClock(new Date("2026-12-05T06:05:00.000Z")).timeStr).toBe("٩:٠٥");
   });
 
-  it("exposes only the five kept app definitions and uses سرب", () => {
-    expect(Object.keys(APP_META).sort()).toEqual(
-      ["discord", "files", "notes", "photos", "whatsapp"].sort()
-    );
+  it("keeps the five story apps parsed from JSON, labels every system app, and uses سرب", () => {
+    for (const id of ["discord", "files", "notes", "photos", "whatsapp"])
+      expect(Object.keys(APP_META)).toContain(id);
+    expect(Object.keys(APP_META)).toHaveLength(20);
     expect(DISCORD_SERVER_NAME).toBe("سرب");
   });
 });
