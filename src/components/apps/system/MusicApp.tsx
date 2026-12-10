@@ -79,6 +79,13 @@ interface PlayerState {
   volume: number;
 }
 export const player = createPhoneStore<PlayerState>({ playlistId: PLAYLISTS[0]!.id, trackId: null, playing: false, position: 0, volume: 0.7 });
+/** The phone's media volume (0–1), shared by the Music slider and the side volume buttons. */
+export function setMediaVolume(value: number) {
+  const volume = Math.round(Math.min(1, Math.max(0, value)) * 16) / 16;
+  player.set({ volume });
+  if (master) master.gain.value = volume * 0.18;
+  return volume;
+}
 const findTrack = (id: string | null) => PLAYLISTS.flatMap((p) => p.tracks).find((t) => t.id === id) ?? null;
 const listOf = (id: string) => PLAYLISTS.find((p) => p.id === id) ?? PLAYLISTS[0]!;
 function play(playlistId: string, trackId: string) {

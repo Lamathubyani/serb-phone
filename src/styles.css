@@ -589,23 +589,10 @@
   --phone-bottom-inset: 28px;
   --phone-left-inset: 0px;
   --phone-right-inset: 0px;
-  /* Device notch / home-bar space. Only the full-screen phone sits against the device edges;
-     the framed phone on larger screens never takes it. */
+  /* The phone is always drawn in its frame, away from the device edges, so the device's own
+     notch and home bar never push its status bar or home indicator. */
   --device-safe-top: 0px;
   --device-safe-bottom: 0px;
-}
-
-@media (max-width: 599px) {
-  :root {
-    /* A bar pinned over the page edge (measured into --stage-top/--stage-bottom) already
-       covers the notch or home bar, so only the part it leaves uncovered is added. */
-    --device-safe-top: max(0px, env(safe-area-inset-top, 0px) - var(--stage-top, 0px));
-    --device-safe-bottom: max(0px, env(safe-area-inset-bottom, 0px) - var(--stage-bottom, 0px));
-    --phone-top-inset: calc(var(--device-safe-top) + 60px);
-    --phone-bottom-inset: calc(var(--device-safe-bottom) + 28px);
-    --phone-left-inset: env(safe-area-inset-left, 0px);
-    --phone-right-inset: env(safe-area-inset-right, 0px);
-  }
 }
 
 /* The full-screen phone answers to its own screen height, not the window's, so the compact
@@ -619,8 +606,12 @@
 .phone-stage {
   box-sizing: border-box;
   height: var(--stage-height, 100dvh);
-  padding-top: var(--stage-top, 0px);
-  padding-bottom: var(--stage-bottom, 0px);
+  /* The framed phone keeps clear of bars pinned over the page and of the device's own
+     notch and home bar. */
+  padding: calc(var(--stage-top, 0px) + max(8px, env(safe-area-inset-top, 0px)))
+    max(8px, env(safe-area-inset-right, 0px))
+    calc(var(--stage-bottom, 0px) + max(8px, env(safe-area-inset-bottom, 0px)))
+    max(8px, env(safe-area-inset-left, 0px));
 }
 @media (min-width: 600px) {
   .phone-stage {
@@ -778,16 +769,32 @@
   inset: 0;
   pointer-events: none;
 }
+/* iOS stack: the cards behind show only as thin edges under the top card, never through it
+   (the cards are translucent, so a full-size card behind read as a white box). */
 .notification-peek {
   position: absolute;
-  inset: 0;
-  border-radius: 22px;
+  top: auto;
+  border-radius: 0 0 14px 14px;
+  border-top: 0;
+  backdrop-filter: none;
+  background: var(--notification-glass);
+}
+.notification-peek:hover {
+  background: var(--notification-glass);
 }
 .peek-0 {
-  transform: translateY(6px) scaleX(0.96);
+  left: 12px;
+  right: 12px;
+  bottom: -7px;
+  height: 8px;
+  opacity: 0.75;
 }
 .peek-1 {
-  transform: translateY(12px) scaleX(0.92);
+  left: 24px;
+  right: 24px;
+  bottom: -12px;
+  height: 6px;
+  opacity: 0.45;
 }
 .app-motion-layer {
   position: absolute;

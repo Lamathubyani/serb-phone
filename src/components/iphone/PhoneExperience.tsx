@@ -73,6 +73,7 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   }, [discordDestination?.server, discordDestination?.channel]);
   const { timeStr, gregorianDate, hijriDate } = useRiyadhClock();
   const [isLocked, setIsLocked] = useState(!discordDestination);
+  const [screenOff, setScreenOff] = useState(false);
   const [activeApp, setActiveApp] = useState<AppId | null>(discordDestination ? "discord" : null);
   useEffect(() => {
     if (!isLocked) scheduleIncomingCall();
@@ -309,10 +310,19 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
         onOpenSwitcher={() => {
           if (!isLocked) setShowSwitcher((s) => !s);
         }}
+        screenOff={screenOff}
+        onWake={() => setScreenOff(false)}
         onToggleLock={() => {
+          // Side button, like an iPhone: a press turns the screen off and locks it;
+          // the next press (or a tap) wakes it on the lock screen.
+          if (screenOff) {
+            setScreenOff(false);
+            return;
+          }
           setShowSwitcher(false);
           setActiveApp(null);
-          setIsLocked((l) => !l);
+          setIsLocked(true);
+          setScreenOff(true);
         }}
         onTapIsland={() => {
           if (!isLocked && activeApp) handleSwipeHome();
@@ -388,6 +398,7 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
           aria-label={isLocked ? "فتح الشاشة" : "شاشة القفل"}
           title={isLocked ? "فتح الشاشة" : "شاشة القفل"}
           onClick={() => {
+            setScreenOff(false);
             setShowSwitcher(false);
             setActiveApp(null);
             setIsLocked((locked) => !locked);
@@ -402,6 +413,7 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
           aria-label="مبدل التطبيقات"
           title="مبدل التطبيقات"
           onClick={() => {
+            setScreenOff(false);
             if (isLocked) setIsLocked(false);
             setShowSwitcher((shown) => !shown);
           }}

@@ -33,7 +33,7 @@ use the editor.
 
 - **Static Local Data Source (`src/data/lost-phone-data.json` + `src/data/serbData.ts`):** Load all phone content exclusively from local JSON with empty-state defaults and no backend, auth, analytics, or external CDNs.
 - **iPhone Experience Shell (`src/components/iphone/` + `src/components/apps/`):** Keep the hardware frame, wallpaper, lock/home screens, and 5 app modules (WhatsApp, Discord, Notes, Photos, Files) separate from data so each simulated app stays modular.
-- **Responsive Mobile Full-Screen vs Desktop Frame:** Render full-screen without hardware frame or side buttons below 600px; share safe-area-aware status chrome and Dynamic Island across mobile and desktop so app headers never overlap it.
+- **Framed phone on every screen:** Always draw the iPhone in its frame (owner request, Dec 2026), scaled uniformly to the stage measured by `src/lib/stageInsets.ts` (visible viewport minus bars pinned over the page, plus device safe areas as stage padding). The side button turns the screen off and on; the volume buttons step the Music media volume with an iOS-style pill.
 - **Phone appearance tokens:** Keep wallpaper, hardware, glass, widget, and illustrated app-icon colors in the global semantic theme (`src/styles.css`), so the simulated screens stay visually consistent.
 - **Shared phone routing:** Render the same PhoneExperience shell from the index and Discord destination routes so deep links retain phone framing and existing app hooks.
 - **Locked file session:** Parse only public display fields in fileExperience; keep file-open persistence, attempt counting, and notification scheduling independent of app mounts so navigation does not restart them.

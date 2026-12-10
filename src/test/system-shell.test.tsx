@@ -70,3 +70,25 @@ describe("System-shell notification and unread rules", () => {
     expect(totalUnreadMessages()).toBe(7);
   });
 });
+
+describe("Side buttons", () => {
+  it("power turns the screen off and on, and volume buttons step the media volume", async () => {
+    const { render: r, screen: s, fireEvent: f, cleanup: c } = await import("@testing-library/react");
+    const { SerbPhoneExperience } = await import("@/components/iphone/PhoneExperience");
+    const { player } = await import("@/components/apps/system/MusicApp");
+    r(<SerbPhoneExperience />);
+    const off = s.getByTestId("screen-off");
+    expect(off).toHaveAttribute("aria-hidden", "true");
+    f.click(s.getByTestId("power-button"));
+    expect(off).toHaveAttribute("aria-hidden", "false");
+    f.click(s.getByTestId("power-button"));
+    expect(off).toHaveAttribute("aria-hidden", "true");
+    const before = player.get().volume;
+    f.click(s.getByTestId("volume-down"));
+    expect(player.get().volume).toBeLessThan(before);
+    f.click(s.getByTestId("volume-up"));
+    expect(player.get().volume).toBeCloseTo(Math.round(before * 16) / 16);
+    expect(s.getByTestId("volume-hud")).toHaveAttribute("aria-hidden", "false");
+    c();
+  });
+});
