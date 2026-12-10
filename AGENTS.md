@@ -32,6 +32,7 @@ use the editor.
 ## Architecture Decisions
 
 - **Static Local Data Source (`src/data/lost-phone-data.json` + `src/data/serbData.ts`):** Load all phone content exclusively from local JSON with empty-state defaults and no backend, auth, analytics, or external CDNs.
+- **Live weather (owner request, Dec 2026):** The Weather app is the one exception to local-only data: it reads Open-Meteo (`src/lib/liveWeather.ts`, free, no key, called from the browser, cached 10 minutes) and falls back to the sample values in `phoneContent.ts` when it cannot reach it, saying so on screen.
 - **iPhone Experience Shell (`src/components/iphone/` + `src/components/apps/`):** Keep the hardware frame, wallpaper, lock/home screens, and 5 app modules (WhatsApp, Discord, Notes, Photos, Files) separate from data so each simulated app stays modular.
 - **Framed phone on every screen:** Always draw the iPhone in its frame (owner request, Dec 2026), scaled uniformly to the stage measured by `src/lib/stageInsets.ts` (visible viewport minus bars pinned over the page, plus device safe areas as stage padding). The side button turns the screen off and on; the volume buttons step the Music media volume with an iOS-style pill.
 - **Phone appearance tokens:** Keep wallpaper, hardware, glass, widget, and illustrated app-icon colors in the global semantic theme (`src/styles.css`), so the simulated screens stay visually consistent.

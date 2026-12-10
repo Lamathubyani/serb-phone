@@ -494,15 +494,19 @@ export interface WeatherCity {
   id: string;
   name: string;
   timeZone: string;
+  /** Coordinates for the live forecast (Open-Meteo). */
+  lat: number;
+  lon: number;
+  /** Local sample values, used only when the live forecast cannot be reached. */
   high: number;
   low: number;
   pattern: ("sun" | "cloud" | "partly" | "rain" | "wind")[];
 }
 export const WEATHER_CITIES: WeatherCity[] = [
-  { id: "riyadh", name: "الرياض", timeZone: "Asia/Riyadh", high: 23, low: 11, pattern: ["sun", "sun", "partly", "sun", "wind", "sun", "cloud"] },
-  { id: "jeddah", name: "جدة", timeZone: "Asia/Riyadh", high: 30, low: 22, pattern: ["partly", "sun", "sun", "cloud", "sun", "rain", "sun"] },
-  { id: "abha", name: "أبها", timeZone: "Asia/Riyadh", high: 19, low: 8, pattern: ["cloud", "rain", "partly", "cloud", "sun", "partly", "rain"] },
-  { id: "dammam", name: "الدمام", timeZone: "Asia/Riyadh", high: 24, low: 14, pattern: ["wind", "sun", "partly", "sun", "cloud", "sun", "sun"] },
+  { id: "riyadh", name: "الرياض", timeZone: "Asia/Riyadh", lat: 24.7136, lon: 46.6753, high: 23, low: 11, pattern: ["sun", "sun", "partly", "sun", "wind", "sun", "cloud"] },
+  { id: "jeddah", name: "جدة", timeZone: "Asia/Riyadh", lat: 21.4858, lon: 39.1925, high: 30, low: 22, pattern: ["partly", "sun", "sun", "cloud", "sun", "rain", "sun"] },
+  { id: "abha", name: "أبها", timeZone: "Asia/Riyadh", lat: 18.2164, lon: 42.5053, high: 19, low: 8, pattern: ["cloud", "rain", "partly", "cloud", "sun", "partly", "rain"] },
+  { id: "dammam", name: "الدمام", timeZone: "Asia/Riyadh", lat: 26.4207, lon: 50.0888, high: 24, low: 14, pattern: ["wind", "sun", "partly", "sun", "cloud", "sun", "sun"] },
 ];
 
 /* ───────────── Clock ───────────── */
