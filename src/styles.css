@@ -589,14 +589,44 @@
   --phone-bottom-inset: 28px;
   --phone-left-inset: 0px;
   --phone-right-inset: 0px;
+  /* Device notch / home-bar space. Only the full-screen phone sits against the device edges;
+     the framed phone on larger screens never takes it. */
+  --device-safe-top: 0px;
+  --device-safe-bottom: 0px;
 }
 
 @media (max-width: 599px) {
   :root {
-    --phone-top-inset: calc(env(safe-area-inset-top, 0px) + 60px);
-    --phone-bottom-inset: calc(env(safe-area-inset-bottom, 0px) + 28px);
+    /* A bar pinned over the page edge (measured into --stage-top/--stage-bottom) already
+       covers the notch or home bar, so only the part it leaves uncovered is added. */
+    --device-safe-top: max(0px, env(safe-area-inset-top, 0px) - var(--stage-top, 0px));
+    --device-safe-bottom: max(0px, env(safe-area-inset-bottom, 0px) - var(--stage-bottom, 0px));
+    --phone-top-inset: calc(var(--device-safe-top) + 60px);
+    --phone-bottom-inset: calc(var(--device-safe-bottom) + 28px);
     --phone-left-inset: env(safe-area-inset-left, 0px);
     --phone-right-inset: env(safe-area-inset-right, 0px);
+  }
+}
+
+/* The full-screen phone answers to its own screen height, not the window's, so the compact
+   rules below follow the space actually left after browser and preview bars. */
+.phone-fullscreen-screen {
+  container: phone-screen / size;
+}
+
+/* The stage is the visible viewport minus bars pinned over it from outside the app
+   (src/lib/stageInsets.ts); the phone is laid out only inside what is left. */
+.phone-stage {
+  box-sizing: border-box;
+  height: var(--stage-height, 100dvh);
+  padding-top: var(--stage-top, 0px);
+  padding-bottom: var(--stage-bottom, 0px);
+}
+@media (min-width: 600px) {
+  .phone-stage {
+    height: auto;
+    min-height: var(--stage-height, 100dvh);
+    padding: calc(var(--stage-top, 0px) + 16px) 12px calc(var(--stage-bottom, 0px) + 16px);
   }
 }
 
@@ -641,12 +671,12 @@
 
 /* Shared iOS chrome and home system icons. */
 .phone-status-bar {
-  height: calc(env(safe-area-inset-top, 0px) + 52px);
-  padding: calc(env(safe-area-inset-top, 0px) + 8px) max(24px, env(safe-area-inset-right, 0px)) 0
-    max(24px, env(safe-area-inset-left, 0px));
+  height: calc(var(--device-safe-top) + 52px);
+  padding: calc(var(--device-safe-top) + 8px) max(24px, var(--phone-right-inset)) 0
+    max(24px, var(--phone-left-inset));
 }
 .phone-island {
-  top: calc(env(safe-area-inset-top, 0px) + 11px);
+  top: calc(var(--device-safe-top) + 11px);
 }
 .files-medium-widget {
   background: var(--widget-paper);
@@ -850,7 +880,7 @@
 .call-pulse {
   animation: call-pulse 2s ease-in-out infinite;
 }
-@media (max-height: 820px) and (max-width: 599px) {
+@container phone-screen (max-height: 820px) {
   .home-icon-grid {
     row-gap: 14px;
   }
@@ -924,7 +954,7 @@
 @keyframes phone-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes banner-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
 .banner-exit { animation: banner-out 180ms ease-in both; }
-@media (max-height: 700px) and (max-width: 599px) {
+@container phone-screen (max-height: 700px) {
   .file-keypad-layout { gap: 10px; }
 }
 
@@ -975,20 +1005,20 @@
 
 /* Short screens (iPhone Safari with its address bar, iPhone SE): keep every home row
    clear of the dock and keep the lock notifications above the wallpaper logo. */
-@media (max-height: 720px) and (max-width: 599px) {
+@container phone-screen (max-height: 720px) {
   .home-page { padding-top: 4px; }
   .files-medium-widget { min-height: 72px; margin-bottom: 12px; padding: 10px 12px; }
   .home-icon-grid { row-gap: 14px; }
   .home-search-pill { display: none; }
   .home-dock { padding-top: 10px; padding-bottom: 10px; }
 }
-@media (max-height: 820px) and (max-width: 599px) {
+@container phone-screen (max-height: 820px) {
   .lock-clock { font-size: 76px; margin-top: 0; }
   .lock-date { font-size: 18px; margin-top: 4px; }
   .lost-mode-card { margin-top: 6px; padding-top: 7px; padding-bottom: 7px; }
   .lock-notification { min-height: 58px; padding-top: 7px; padding-bottom: 7px; }
   .lock-logo-gap { height: 13%; }
-  [data-wallpaper="lock"] { background-position: center calc(100% + 4vh); }
+  [data-wallpaper="lock"] { background-position: center calc(100% + 4cqh); }
 }
 
 /* Lock notifications scroll; a soft fade at the bottom shows there is more below instead of
@@ -999,15 +1029,13 @@
 }
 /* Short phone screens (Safari with toolbars, preview bars, iPhone SE): tighten the top of the
    lock screen so at least three notifications stay readable. */
-@media (max-height: 700px) and (max-width: 599px) {
+@container phone-screen (max-height: 700px) {
   .lock-padlock { margin-top: 0; }
   .lock-clock { font-size: 60px; }
   .lock-date { font-size: 16px; margin-top: 2px; }
   .lost-mode-card { margin-top: 4px; padding-top: 5px; padding-bottom: 5px; }
   .lock-notification-list { margin-top: 10px; }
   .lock-notification { min-height: 54px; padding-top: 6px; padding-bottom: 6px; }
-  .lock-logo-gap { height: 7%; }
-  [data-wallpaper="lock"] { background-position: center calc(100% + 8vh); }
 }
 
 /* WhatsApp status viewer: the active segment fills over the 4s auto-advance. */

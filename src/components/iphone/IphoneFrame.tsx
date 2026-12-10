@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Moon, Plane } from "lucide-react";
 import { usePhoneSettings } from "@/lib/phoneSettings";
 import { isUnlockSwipe } from "@/lib/phoneGestures";
+import { readStageInsets, useStageInsets } from "@/lib/stageInsets";
 
 const SCREEN_WIDTH = 393;
 const SCREEN_HEIGHT = 852;
@@ -13,6 +14,12 @@ const MOBILE_BREAKPOINT_PX = 600;
 /** Space the stage keeps around the frame: its vertical padding plus the control row under the phone. */
 const STAGE_VERTICAL_SPACE = 72;
 const STAGE_HORIZONTAL_SPACE = 32;
+/** Shortest full-screen height every screen fits without cutting a row (iPhone SE, 375×667). */
+const MIN_FULLSCREEN_HEIGHT = 667;
+/** Widest full-screen phone layout (iPhone Pro Max); a shrunk screen never stretches past it. */
+const MAX_FULLSCREEN_WIDTH = 430;
+/** Width-to-height of the stubbiest phone screen (iPhone SE is 0.56). */
+const MAX_FULLSCREEN_ASPECT = 0.6;
 /** Measure before the first paint in the browser so the frame never flashes at the wrong size. */
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -46,40 +53,23 @@ export function IphoneFrame({
   const settings = usePhoneSettings();
   const lastTapRef = useRef<number>(0);
 
+  // Re-fit whenever the usable stage changes: browser bars, rotation, or a banner/toolbar
+  // pinned over the page appearing or going away.
+  const stage = useStageInsets();
   useIsomorphicLayoutEffect(() => {
-    const updateViewport = () => {
-      // The visual viewport follows mobile toolbars, split view and pinch zoom; fall back to the window.
-      const viewportWidth = Math.min(
-        window.innerWidth,
-        window.visualViewport?.width ?? window.innerWidth,
-      );
-      const viewportHeight = Math.min(
-        window.innerHeight,
-        window.visualViewport?.height ?? window.innerHeight,
-      );
-      const mobile = window.innerWidth < MOBILE_BREAKPOINT_PX;
-      setIsMobileFullscreen(mobile);
-      if (mobile) {
-        setScale(1);
-        return;
-      }
-      // Scale the whole device uniformly so its proportions never change, only its size.
-      const availableHeight = Math.max(120, viewportHeight - STAGE_VERTICAL_SPACE);
-      const availableWidth = Math.max(120, viewportWidth - STAGE_HORIZONTAL_SPACE);
-      const nextScale = Math.min(1, availableHeight / PHONE_HEIGHT, availableWidth / PHONE_WIDTH);
-      setScale(Math.floor(nextScale * 1000) / 1000);
-    };
-
-    updateViewport();
-    window.addEventListener("resize", updateViewport);
-    window.addEventListener("orientationchange", updateViewport);
-    window.visualViewport?.addEventListener("resize", updateViewport);
-    return () => {
-      window.removeEventListener("resize", updateViewport);
-      window.removeEventListener("orientationchange", updateViewport);
-      window.visualViewport?.removeEventListener("resize", updateViewport);
-    };
-  }, []);
+    const { width, height, top, bottom } = stage ?? readStageInsets();
+    const mobile = window.innerWidth < MOBILE_BREAKPOINT_PX;
+    setIsMobileFullscreen(mobile);
+    if (mobile) {
+      setScale(1);
+      return;
+    }
+    // Scale the whole device uniformly so its proportions never change, only its size.
+    const availableHeight = Math.max(120, (height || window.innerHeight) - top - bottom - STAGE_VERTICAL_SPACE);
+    const availableWidth = Math.max(120, (width || window.innerWidth) - STAGE_HORIZONTAL_SPACE);
+    const nextScale = Math.min(1, availableHeight / PHONE_HEIGHT, availableWidth / PHONE_WIDTH);
+    setScale(Math.floor(nextScale * 1000) / 1000);
+  }, [stage]);
 
   const handleHomeBarDown = (event: React.PointerEvent<HTMLDivElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -162,9 +152,9 @@ export function IphoneFrame({
       title="اسحب للأعلى للخروج · اضغط مرتين لمبدل التطبيقات"
       className="absolute inset-x-0 bottom-0 z-50 flex cursor-grab touch-none items-end justify-center pt-2 active:cursor-grabbing"
       style={{
-        paddingBottom: "max(8px, env(safe-area-inset-bottom, 0px))",
-        paddingLeft: "env(safe-area-inset-left, 0px)",
-        paddingRight: "env(safe-area-inset-right, 0px)",
+        paddingBottom: "max(8px, var(--device-safe-bottom))",
+        paddingLeft: "var(--phone-left-inset)",
+        paddingRight: "var(--phone-right-inset)",
       }}
     >
       <div className="h-[5px] w-[134px] rounded-full bg-foreground/85 shadow-sm transition-all hover:bg-foreground" />
@@ -244,27 +234,51 @@ export function IphoneFrame({
   );
 
   if (isMobileFullscreen) {
+    // Below the shortest screen the layout was built for, draw the screen at that height and
+    // shrink it uniformly, so every row stays visible instead of being cut off.
+    const usableHeight = stage ? stage.height - stage.top - stage.bottom : 0;
+    const fit = usableHeight > 0 ? Math.min(1, usableHeight / MIN_FULLSCREEN_HEIGHT) : 1;
+    // Keep a phone's proportions: never wider than the widest phone layout, centred if narrower.
+    const logicalWidth = stage
+      ? Math.min(stage.width / fit, MAX_FULLSCREEN_WIDTH, MIN_FULLSCREEN_HEIGHT * MAX_FULLSCREEN_ASPECT)
+      : 0;
+    const screenStyle =
+      fit < 1 && stage
+        ? {
+            left: `${(stage.width - logicalWidth * fit) / 2}px`,
+            width: `${logicalWidth}px`,
+            height: `${MIN_FULLSCREEN_HEIGHT}px`,
+            transform: `scale(${fit})`,
+            transformOrigin: "0 0",
+          }
+        : undefined;
     return (
       <div
-        className="relative h-dvh w-full overflow-hidden bg-background"
+        className="relative h-full w-full overflow-hidden bg-background"
         data-testid="iphone-fullscreen"
+        data-fit={fit < 1 ? fit.toFixed(3) : undefined}
       >
-        {isLocked && <div className="absolute inset-0">{lockBackground}</div>}
         <div
-          className="relative h-full w-full overflow-hidden transition-[transform,border-radius] duration-150"
-          style={screenMotion}
+          className="phone-fullscreen-screen absolute top-0 left-0 h-full w-full overflow-hidden"
+          style={screenStyle}
         >
-          {children}
+          {isLocked && <div className="absolute inset-0">{lockBackground}</div>}
+          <div
+            className="relative h-full w-full overflow-hidden transition-[transform,border-radius] duration-150"
+            style={screenMotion}
+          >
+            {children}
+          </div>
+          {systemChrome}
+          {homeIndicator}
         </div>
-        {systemChrome}
-        {homeIndicator}
       </div>
     );
   }
 
   return (
     <div
-      className="relative flex shrink-0 items-center justify-center max-[599px]:!h-dvh max-[599px]:!w-full"
+      className="relative flex shrink-0 items-center justify-center max-[599px]:!h-full max-[599px]:!w-full"
       style={{ width: `${PHONE_WIDTH * scale}px`, height: `${PHONE_HEIGHT * scale}px` }}
       data-testid="iphone-frame"
       data-screen-width={SCREEN_WIDTH}

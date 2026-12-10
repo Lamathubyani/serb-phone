@@ -13,7 +13,7 @@ afterEach(cleanup);
  * This test guards the hooks that measurement depends on.
  */
 const css = readFileSync(resolve(__dirname, "../styles.css"), "utf8");
-const block = css.slice(css.indexOf("@media (max-height: 720px) and (max-width: 599px)"));
+const block = css.slice(css.indexOf("@container phone-screen (max-height: 720px)"));
 
 describe("Short-screen layout", () => {
   it("keeps the compact rules for short phone screens", () => {

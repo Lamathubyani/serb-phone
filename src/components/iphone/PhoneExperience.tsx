@@ -296,7 +296,10 @@ export function SerbPhoneExperience({ discordDestination }: { discordDestination
   };
 
   return (
-    <main className="serb-stage-bg relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden p-0 min-[600px]:h-auto min-[600px]:min-h-dvh min-[600px]:px-3 min-[600px]:py-4">
+    <main
+      data-phone-stage
+      className="phone-stage serb-stage-bg relative flex w-full flex-col items-center justify-center overflow-hidden"
+    >
       <IphoneFrame
         lockBackground={<HomeScreen onOpenApp={openApp} onOpenReveal={() => setRevealOpen(true)} />}
         timeStr={timeStr}
