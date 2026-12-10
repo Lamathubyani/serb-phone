@@ -991,6 +991,25 @@
   [data-wallpaper="lock"] { background-position: center calc(100% + 4vh); }
 }
 
+/* Lock notifications scroll; a soft fade at the bottom shows there is more below instead of
+   a card being cut off mid-line. */
+.lock-notification-list {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+}
+/* Short phone screens (Safari with toolbars, preview bars, iPhone SE): tighten the top of the
+   lock screen so at least three notifications stay readable. */
+@media (max-height: 700px) and (max-width: 599px) {
+  .lock-padlock { margin-top: 0; }
+  .lock-clock { font-size: 60px; }
+  .lock-date { font-size: 16px; margin-top: 2px; }
+  .lost-mode-card { margin-top: 4px; padding-top: 5px; padding-bottom: 5px; }
+  .lock-notification-list { margin-top: 10px; }
+  .lock-notification { min-height: 54px; padding-top: 6px; padding-bottom: 6px; }
+  .lock-logo-gap { height: 7%; }
+  [data-wallpaper="lock"] { background-position: center calc(100% + 8vh); }
+}
+
 /* WhatsApp status viewer: the active segment fills over the 4s auto-advance. */
 @keyframes status-fill { from { width: 0; } to { width: 100%; } }
 .status-progress { animation: status-fill 4s linear both; }
