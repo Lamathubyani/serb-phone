@@ -140,7 +140,7 @@ export function MapsApp({ focus, onOpenApp }: SystemAppProps) {
           {route ? (
             <p data-testid="map-eta" className="mt-3 text-[15px]">
               <Navigation className="me-1 inline h-4 w-4 text-ios-blue" />
-              {arabicDigits(route.mode === "car" ? selected.minutes ?? 2 : (selected.minutes ?? 2) * 4)} دقيقة {route.mode === "car" ? "بالسيارة" : "مشي"} من أكاديمية طويق
+              {arabicDigits(route.mode === "car" ? selected.minutes ?? 2 : (selected.minutes ?? 2) * 4)} دقيقة {route.mode === "car" ? "بالسيارة" : "مشي"} من مقر سرب
             </p>
           ) : null}
           <div className="mt-3 flex gap-2">

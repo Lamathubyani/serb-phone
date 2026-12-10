@@ -10,7 +10,7 @@ const MODES: Mode[] = ["فيديو", "صورة", "بورتريه"];
 const W = 390;
 const H = 520;
 
-/** Paint the simulated viewfinder: Saud's desk at Tuwaiq (back) or a sleepy selfie (front). */
+/** Paint the simulated viewfinder: Saud's desk at the SARAB venue (back) or a sleepy selfie (front). */
 export function paintScene(ctx: CanvasRenderingContext2D, t: number, front: boolean, zoom: number, portrait: boolean) {
   const sway = Math.sin(t / 900) * 3;
   ctx.save();
@@ -252,6 +252,12 @@ export function CameraApp({ onOpenApp }: SystemAppProps) {
           <canvas ref={canvas} width={W} height={H} data-testid="camera-viewfinder" className="h-full w-full object-cover" />
         )}
         {!live && <span className="absolute top-2 right-2 rounded bg-hardware/50 px-1.5 py-0.5 text-[10px]">محاكاة</span>}
+        <p
+          data-testid="camera-privacy-notice"
+          className="pointer-events-none absolute inset-x-0 bottom-[52px] mx-auto w-fit max-w-[92%] whitespace-nowrap rounded-full bg-hardware/55 px-3 py-1 text-center text-[11px] leading-4 text-icon-paper/85 backdrop-blur-sm"
+        >
+          ملاحظة: الصورة ما تنحفظ، وبمجرد تحديث الصفحة تختفي.
+        </p>
         {flashing && <div className="absolute inset-0 bg-icon-paper" />}
         <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2" dir="ltr">
           {[0.5, 1, 2, 3].map((z) => (

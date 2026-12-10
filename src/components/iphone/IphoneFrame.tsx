@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Moon, Plane } from "lucide-react";
 import { usePhoneSettings } from "@/lib/phoneSettings";
@@ -10,6 +10,11 @@ const FRAME_PADDING = 10;
 const PHONE_WIDTH = SCREEN_WIDTH + FRAME_PADDING * 2;
 const PHONE_HEIGHT = SCREEN_HEIGHT + FRAME_PADDING * 2;
 const MOBILE_BREAKPOINT_PX = 600;
+/** Space the stage keeps around the frame: its vertical padding plus the control row under the phone. */
+const STAGE_VERTICAL_SPACE = 72;
+const STAGE_HORIZONTAL_SPACE = 32;
+/** Measure before the first paint in the browser so the frame never flashes at the wrong size. */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 interface IphoneFrameProps {
   lockBackground?: ReactNode;
@@ -41,23 +46,39 @@ export function IphoneFrame({
   const settings = usePhoneSettings();
   const lastTapRef = useRef<number>(0);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const updateViewport = () => {
+      // The visual viewport follows mobile toolbars, split view and pinch zoom; fall back to the window.
+      const viewportWidth = Math.min(
+        window.innerWidth,
+        window.visualViewport?.width ?? window.innerWidth,
+      );
+      const viewportHeight = Math.min(
+        window.innerHeight,
+        window.visualViewport?.height ?? window.innerHeight,
+      );
       const mobile = window.innerWidth < MOBILE_BREAKPOINT_PX;
       setIsMobileFullscreen(mobile);
       if (mobile) {
         setScale(1);
         return;
       }
-      const availableHeight = Math.max(120, window.innerHeight - 72);
-      const availableWidth = Math.max(120, window.innerWidth - 32);
+      // Scale the whole device uniformly so its proportions never change, only its size.
+      const availableHeight = Math.max(120, viewportHeight - STAGE_VERTICAL_SPACE);
+      const availableWidth = Math.max(120, viewportWidth - STAGE_HORIZONTAL_SPACE);
       const nextScale = Math.min(1, availableHeight / PHONE_HEIGHT, availableWidth / PHONE_WIDTH);
-      setScale(Number(nextScale.toFixed(3)));
+      setScale(Math.floor(nextScale * 1000) / 1000);
     };
 
     updateViewport();
     window.addEventListener("resize", updateViewport);
-    return () => window.removeEventListener("resize", updateViewport);
+    window.addEventListener("orientationchange", updateViewport);
+    window.visualViewport?.addEventListener("resize", updateViewport);
+    return () => {
+      window.removeEventListener("resize", updateViewport);
+      window.removeEventListener("orientationchange", updateViewport);
+      window.visualViewport?.removeEventListener("resize", updateViewport);
+    };
   }, []);
 
   const handleHomeBarDown = (event: React.PointerEvent<HTMLDivElement>) => {

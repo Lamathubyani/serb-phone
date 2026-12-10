@@ -44,14 +44,43 @@ const APPROVED_EDITS: Record<string, string> = {
     "حنا أول من بدأ سرب… والحين الباب انفتح لكم 🤫 من مختلف الدفعات، صباحي ومسائي، والعدد قليل، فخلّوها بيننا.",
   "الدفعة المسائية في أول اجتماع": "المجموعة المسائية في أول اجتماع",
 };
+/**
+ * Owner-requested wording pass (Dec 2026): academy name out («فريق التنظيم» / «المقر»),
+ * Saud and his mother's chat rewritten in natural Saudi dialect with the same turns and times.
+ * Keyed by path because the original repeats the same line.
+ */
+const APPROVED_PATH_EDITS: Record<string, [string, string]> = {
+  "lock/notifications/2/text": ["تعال نم بالبيت", "قلت لك تعال نم بالبيت"],
+  "lock/notifications/3/text": ["تعال نم بالبيت", "سعود الساعة صارت وحدة! تعال نم بالبيت"],
+  "lock/notifications/4/text": ["تعال نم بالبيت", "لا يا ولدي، تعال نم بالبيت"],
+  "chats/mom/days/0/messages/0/text": [
+    "بنام بطويق",
+    "يمه بنام بالمقر الليلة، باقي ترتيبات للفعالية",
+  ],
+  "chats/mom/days/0/messages/1/text": ["تعال نم بالبيت", "لا يا ولدي، تعال نم بالبيت"],
+  "chats/mom/days/0/messages/2/text": ["بنام بطويق", "والله يمه ما خلصنا، بنام هنا"],
+  "chats/mom/days/0/messages/3/text": ["تعال نم بالبيت", "سعود الساعة صارت وحدة! تعال نم بالبيت"],
+  "chats/mom/days/0/messages/4/text": [
+    "بنام بطويق",
+    "نامي انتي يمه، بنام هنا وأرجع بكرة بعد الفعالية",
+  ],
+  "chats/mom/days/0/messages/5/text": ["تعال نم بالبيت", "قلت لك تعال نم بالبيت"],
+  "chats/muath/days/0/messages/0/text": ["توي اطلع من ذويق6", "توي اطلع من المقر"],
+  "files/0/hint/text": ["متى طلعت من طويق؟ معاذ يعرف 😏", "متى طلعت من المقر؟ معاذ يعرف 😏"],
+};
 /** Apply the approved edits and drop provenance notes (never shown) before comparing. */
-function approved(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(approved);
+function approved(value: unknown, path = ""): unknown {
+  if (Array.isArray(value)) return value.map((v, i) => approved(v, `${path}/${i}`));
   if (value && typeof value === "object")
     return Object.fromEntries(
-      Object.entries(value).filter(([k]) => k !== "src").map(([k, v]) => [k, approved(v)]),
+      Object.entries(value)
+        .filter(([k]) => k !== "src")
+        .map(([k, v]) => [k, approved(v, `${path}/${k}`)]),
     );
-  return typeof value === "string" ? (APPROVED_EDITS[value] ?? value) : value;
+  if (typeof value !== "string") return value;
+  const byPath = APPROVED_PATH_EDITS[path.replace(/^\//, "")];
+  if (byPath && byPath[0] === value) return byPath[1];
+  return APPROVED_EDITS[value] ?? value;
 }
 
 const ALLOWED_PEOPLE = ["سعود", "معاذ", "فيصل", "لمى", "لمياء", "فدوى"];
@@ -71,13 +100,15 @@ describe("Story content is preserved and only extended", () => {
     for (const before of list(at(original, "chats"))) {
       const after = list(at(current, "chats")).find((chat) => at(chat, "id") === at(before, "id"));
       expect(after).toBeDefined();
-      expect(approved(after)).toEqual(approved(before));
+      const path = `chats/${String(at(before, "id"))}`;
+      expect(approved(after, path)).toEqual(approved(before, path));
     }
     expect(list(at(current, "whatsapp", "order")).slice(0, 4)).toEqual(at(original, "whatsapp", "order"));
   });
 
   it("keeps lock, locked file, photos, home and original notes apart from approved edits", () => {
-    for (const key of ["lock", "files", "photos", "home"]) expect(approved(at(current, key))).toEqual(approved(at(original, key)));
+    for (const key of ["lock", "files", "photos", "home"])
+      expect(approved(at(current, key), key)).toEqual(approved(at(original, key), key));
     expect(approved(list(at(current, "notes")).slice(0, 3))).toEqual(approved(at(original, "notes")));
     const announce = (d: unknown) => list(at(d, "discord", "servers", 0, "channels")).find((ch) => at(ch, "id") === "announce");
     for (const key of ["lockedUntil", "lockedText"]) expect(at(announce(current), key)).toEqual(at(announce(original), key));

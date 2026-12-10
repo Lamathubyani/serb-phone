@@ -168,10 +168,10 @@ export function NewChatSheet({ chats, onClose, onPick }: { chats: ParsedWhatsApp
 
 /* ───────── Updates (status) tab ───────── */
 const STATUSES = [
-  { id: "lama", name: "لمى", t: "أمس 4:45 ص", text: "سهرة طويق 🌙\nصرنا صباح", tone: "bg-serb-violet" },
-  { id: "muath", name: "معاذ", t: "2 ديسمبر", text: "Qwen شغّال على لابتوبي بدون نت 🤯\nالمروحة ما وافقت", tone: "bg-serb-cyan" },
-  { id: "fadwa", name: "فدوى", t: "4 ديسمبر", text: "أول مرة أفهم الـ Attention 😭📄\nPaper to Plain Words", tone: "bg-ios-amber" },
-  { id: "lamyaa", name: "لمياء", t: "5 ديسمبر", text: "بكرة فعالية سرب 🐝\nالبوكس جاهز… والكراسي؟ 😅", tone: "bg-serb-coral" },
+  { id: "lama", name: "لمى", t: "أمس 4:45 ص", text: "سهرانين للفعالية 🌙\nوصرنا الصباح 🫩", tone: "bg-serb-violet" },
+  { id: "muath", name: "معاذ", t: "2 ديسمبر", text: "شغّلت Qwen على لابتوبي بدون نت 🤯\nبس المروحة معترضة", tone: "bg-serb-cyan" },
+  { id: "fadwa", name: "فدوى", t: "4 ديسمبر", text: "أخيرًا فهمت الـ Attention 😭📄\nشكرًا Paper to Plain Words", tone: "bg-ios-amber" },
+  { id: "lamyaa", name: "لمياء", t: "5 ديسمبر", text: "بكرة فعالية سرب 🐝\nالبوكس جاهز… باقي الكراسي 😅", tone: "bg-serb-coral" },
 ];
 export function UpdatesTab({ onOpenApp }: { onOpenApp?: ((t: PhoneLaunchTarget) => void) | undefined }) {
   const [viewing, setViewing] = useState<number | null>(null);

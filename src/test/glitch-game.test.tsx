@@ -56,7 +56,7 @@ describe("Glitch in the Phone playthrough", () => {
 
     // Stage 2: a wrong key gives feedback, key 3 decodes.
     fireEvent.click(screen.getByTestId("glitch-decode"));
-    expect(screen.getByTestId("glitch-feedback").textContent).toContain("جرّب مفتاحًا ثانيًا");
+    expect(screen.getByTestId("glitch-feedback").textContent).toContain("جرّب مفتاح ثاني");
     for (let i = 0; i < 3; i += 1) fireEvent.click(screen.getByRole("button", { name: "زد المفتاح" }));
     fireEvent.click(screen.getByTestId("glitch-decode"));
     expect(screen.getByTestId("glitch-decoded").textContent).toBe("THE PROMPT");

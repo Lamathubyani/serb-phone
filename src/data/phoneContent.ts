@@ -87,13 +87,13 @@ export const MAIL: MailItem[] = [
   {
     id: "hall-confirm",
     box: "inbox",
-    from: "أكاديمية طويق — الفعاليات",
+    from: "فريق التنظيم",
     to: "سعود",
     subject: "تأكيد حجز القاعة — الأحد 6 ديسمبر",
     date: "4 ديسمبر",
     order: 80,
     body:
-      "مرحبًا سعود،\n\nتم تأكيد حجز القاعة الرئيسية لفعالية سرب:\nالتاريخ: الأحد 6 ديسمبر\nالوقت: 3:30 م – 6:00 م\nالسعة: 120 شخص\n\nنرجو إعادة ترتيب القاعة بعد الانتهاء.\n\nفريق الفعاليات",
+      "مرحبًا سعود،\n\nتم تأكيد حجز القاعة الرئيسية لفعالية سرب:\nالتاريخ: الأحد 6 ديسمبر\nالوقت: 3:30 م – 6:00 م\nالسعة: 120 شخص\n\nنرجو إعادة ترتيب القاعة بعد الانتهاء.\n\nفريق التنظيم",
     action: { label: "عرض في التقويم", target: { appId: "calendar", focus: "2026-12-06" } },
   },
   {
@@ -162,7 +162,7 @@ export const MAIL: MailItem[] = [
     id: "hall-request",
     box: "sent",
     from: "سعود",
-    to: "أكاديمية طويق — الفعاليات",
+    to: "فريق التنظيم",
     subject: "طلب حجز قاعة لفعالية سرب",
     date: "1 ديسمبر",
     order: 59,
@@ -214,7 +214,7 @@ export const CALENDAR_EVENTS: CalendarEvent[] = [
     date: "2026-11-03",
     start: "17:00",
     end: "18:00",
-    location: "أكاديمية طويق",
+    location: "مقر سرب",
     tone: "green",
   },
   {
@@ -243,7 +243,7 @@ export const CALENDAR_EVENTS: CalendarEvent[] = [
     date: "2026-12-06",
     start: "14:30",
     end: "15:45",
-    location: "أكاديمية طويق",
+    location: "مقر سرب",
     notes: "البوكس والزوايا والكراسي",
     tone: "amber",
   },
@@ -253,7 +253,7 @@ export const CALENDAR_EVENTS: CalendarEvent[] = [
     date: "2026-12-06",
     start: "16:05",
     end: "18:00",
-    location: "أكاديمية طويق — القاعة الرئيسية",
+    location: "القاعة الرئيسية",
     notes: "فعالية لأكثر من 100 شخص 🙂",
     tone: "coral",
     link: { label: "فتح قروب الفعالية", target: { appId: "whatsapp", whatsappChatId: "group-event8" } },
@@ -281,8 +281,8 @@ export const CALENDAR_EVENTS: CalendarEvent[] = [
 ];
 /** Weekly SARAB meetups: Monday and Tuesday, morning and evening (since launch week). */
 export const RECURRING_EVENTS = [
-  { id: "morning", title: "سرب · الصباحي ☀️", weekdays: [1, 2], start: "10:00", end: "11:30", tone: "cyan" as EventTone, location: "أكاديمية طويق" },
-  { id: "evening", title: "سرب · المسائي 🌙", weekdays: [1, 2], start: "19:00", end: "21:00", tone: "violet" as EventTone, location: "أكاديمية طويق" },
+  { id: "morning", title: "سرب · الصباحي ☀️", weekdays: [1, 2], start: "10:00", end: "11:30", tone: "cyan" as EventTone, location: "مقر سرب" },
+  { id: "evening", title: "سرب · المسائي 🌙", weekdays: [1, 2], start: "19:00", end: "21:00", tone: "violet" as EventTone, location: "مقر سرب" },
 ];
 export const RECURRING_FROM = "2026-10-26";
 
@@ -296,7 +296,7 @@ export interface SmsThread {
 export const SMS_THREADS: SmsThread[] = [
   {
     id: "tuwaiq",
-    name: "أكاديمية طويق",
+    name: "فريق التنظيم",
     imessage: false,
     messages: [
       { from: "them", t: "أمس 6:00 م", text: "تذكير: فعالية سرب يوم الأحد الساعة 4:05 م في القاعة الرئيسية." },
@@ -385,7 +385,7 @@ export const SAFARI_HISTORY = [
   { query: "كيف أدرب مودل صغير من الصفر", page: "hf-models", when: "أمس" },
   { query: "ollama qwen arabic", page: "ollama", when: "2 ديسمبر" },
   { query: "attention is all you need شرح بسيط", page: "attention", when: "1 ديسمبر" },
-  { query: "قهوة مفتوحة الحين قريب طويق", page: null, when: "3 نوفمبر" },
+  { query: "قهوة مفتوحة الحين قريبة مني", page: null, when: "3 نوفمبر" },
 ];
 
 /* ───────────── Music (synthesised locally with Web Audio) ───────────── */
@@ -408,7 +408,7 @@ export interface Playlist {
 export const PLAYLISTS: Playlist[] = [
   {
     id: "tuwaiq-nights",
-    title: "سهر طويق 🌙",
+    title: "سهرات سرب 🌙",
     subtitle: "قائمة سعود · لليالي الدبلوي",
     tone: "violet",
     tracks: [
@@ -481,7 +481,7 @@ export interface MapPlace {
 }
 export const MAP_ORIGIN = { x: 520, y: 470 };
 export const MAP_PLACES: MapPlace[] = [
-  { id: "tuwaiq", name: "أكاديمية طويق", subtitle: "مقر سرب 🐝 · أنت هنا", x: 520, y: 470, tone: "violet", note: "اللقاءات: الاثنين والثلوث" },
+  { id: "tuwaiq", name: "مقر سرب 🐝", subtitle: "أنت هنا", x: 520, y: 470, tone: "violet", note: "اللقاءات: الاثنين والثلوث" },
   { id: "hall", name: "القاعة الرئيسية", subtitle: "فعالية سرب · ٤:٠٥ م", x: 585, y: 430, tone: "coral", minutes: 3, link: { label: "قروب الفعالية", target: { appId: "whatsapp", whatsappChatId: "group-event8" } } },
   { id: "home", name: "البيت 🏠", subtitle: "أمي تنتظر…", x: 190, y: 760, tone: "green", minutes: 18, note: "«تعال نم بالبيت»", link: { label: "رسالة لأمي", target: { appId: "whatsapp", whatsappChatId: "mom" } } },
   { id: "cafe", name: "كوفي الاسبريسو ☕", subtitle: "محطة معاذ اليومية", x: 690, y: 600, tone: "amber", minutes: 6, link: { label: "محادثة معاذ", target: { appId: "whatsapp", whatsappChatId: "muath" } } },
