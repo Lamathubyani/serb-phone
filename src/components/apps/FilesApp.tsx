@@ -144,7 +144,7 @@ export function FilesApp({
           {image ? (
             <img src={image} alt="" className="w-full rounded-[12px] object-contain" />
           ) : (
-            <p dir="auto" data-testid="file-doc-body" className="whitespace-pre-wrap break-words text-[15px] leading-8">
+            <p dir="rtl" data-testid="file-doc-body" className="whitespace-pre-wrap break-words text-[15px] leading-8 [unicode-bidi:plaintext]">
               {doc.body}
             </p>
           )}
