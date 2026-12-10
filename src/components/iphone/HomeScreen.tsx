@@ -188,6 +188,15 @@ export function HomeScreen({ onOpenApp, onLaunchOrigin, homeData = HOME_DATA }: 
             aria-label="الصفحة ٢"
             inert={page !== 1}
           >
+            {/* Same height as the first page's widget, so this page's icons start on the
+                same row as the first page's icons instead of up against the status bar. */}
+            {homeData.filesWidgetText.length > 0 && (
+              <div
+                aria-hidden="true"
+                data-testid="home-page-2-spacer"
+                className="files-medium-widget invisible mb-5 w-full rounded-[22px] p-4"
+              />
+            )}
             <div className="home-icon-grid grid grid-cols-4 gap-x-3 gap-y-5">
               {secondPageActive.map(renderActiveApp)}
               {secondPageSystem.map(renderSystemApp)}
