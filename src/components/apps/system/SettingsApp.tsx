@@ -39,7 +39,7 @@ import {
 
 type Page = "root" | "wifi" | "bluetooth" | "notifications" | "focus" | "battery" | "display" | "sounds" | "accessibility" | "wallpaper" | "general" | "about";
 
-const NETWORKS = ["فريق التنظيم", "SARAB-Lab 🐝", "Holberton-Guest", "البيت"];
+const NETWORKS = ["Tuwaiq Academy", "SARAB-Lab 🐝", "Holberton-Guest", "البيت"];
 const DEVICES = [
   { name: "AirPods سعود", connected: true },
   { name: "لابتوب Stratum 💻", connected: false },
@@ -141,7 +141,7 @@ export function SettingsApp({ focus }: SystemAppProps) {
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-foreground/15">
             <div className={`h-full w-[19%] rounded-full ${settings.lowPower ? "bg-ios-amber" : "bg-ios-red"}`} />
           </div>
-          <p className="mt-3 text-[12px] leading-5 text-muted-foreground">أكثر استخدام: WhatsApp · Discord · الكاميرا (سهرة الفعالية 🌙)</p>
+          <p className="mt-3 text-[12px] leading-5 text-muted-foreground">أكثر استخدام: WhatsApp · Discord · الكاميرا (سهرة طويق 🌙)</p>
         </div>
         <Group footer="وضع الطاقة المنخفضة يخفّف النشاط بالخلفية، ويتلوّن رمز البطارية بالأصفر.">
           <Row label="وضع الطاقة المنخفضة" chevron={false} trailing={<Toggle testId="toggle-low-power" label="وضع الطاقة المنخفضة" checked={settings.lowPower} onChange={(lowPower) => set({ lowPower })} />} />

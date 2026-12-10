@@ -10,7 +10,7 @@ const MODES: Mode[] = ["فيديو", "صورة", "بورتريه"];
 const W = 390;
 const H = 520;
 
-/** Paint the simulated viewfinder: Saud's desk at the SARAB venue (back) or a sleepy selfie (front). */
+/** Paint the simulated viewfinder: Saud's desk at Tuwaiq (back) or a sleepy selfie (front). */
 export function paintScene(ctx: CanvasRenderingContext2D, t: number, front: boolean, zoom: number, portrait: boolean) {
   const sway = Math.sin(t / 900) * 3;
   ctx.save();

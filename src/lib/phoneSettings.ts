@@ -18,7 +18,7 @@ export interface PhoneSettings {
 export const DEFAULT_SETTINGS: PhoneSettings = {
   airplane: false,
   wifi: true,
-  wifiNetwork: "فريق التنظيم",
+  wifiNetwork: "Tuwaiq Academy",
   bluetooth: true,
   lowPower: false,
   dnd: false,

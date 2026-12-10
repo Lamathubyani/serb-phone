@@ -45,7 +45,7 @@ const APPROVED_EDITS: Record<string, string> = {
   "الدفعة المسائية في أول اجتماع": "المجموعة المسائية في أول اجتماع",
 };
 /**
- * Owner-requested wording pass (Dec 2026): academy name out («فريق التنظيم» / «المقر»),
+ * Owner-requested wording pass (Dec 2026): academy name out of the messages («فريق التنظيم»),
  * Saud and his mother's chat rewritten in natural Saudi dialect with the same turns and times.
  * Keyed by path because the original repeats the same line.
  */
@@ -55,7 +55,7 @@ const APPROVED_PATH_EDITS: Record<string, [string, string]> = {
   "lock/notifications/4/text": ["تعال نم بالبيت", "لا يا ولدي، تعال نم بالبيت"],
   "chats/mom/days/0/messages/0/text": [
     "بنام بطويق",
-    "يمه بنام بالمقر الليلة، باقي ترتيبات للفعالية",
+    "يمه بنام عند فريق التنظيم الليلة، باقي ترتيبات للفعالية",
   ],
   "chats/mom/days/0/messages/1/text": ["تعال نم بالبيت", "لا يا ولدي، تعال نم بالبيت"],
   "chats/mom/days/0/messages/2/text": ["بنام بطويق", "والله يمه ما خلصنا، بنام هنا"],
@@ -65,8 +65,8 @@ const APPROVED_PATH_EDITS: Record<string, [string, string]> = {
     "نامي انتي يمه، بنام هنا وأرجع بكرة بعد الفعالية",
   ],
   "chats/mom/days/0/messages/5/text": ["تعال نم بالبيت", "قلت لك تعال نم بالبيت"],
-  "chats/muath/days/0/messages/0/text": ["توي اطلع من ذويق6", "توي اطلع من المقر"],
-  "files/0/hint/text": ["متى طلعت من طويق؟ معاذ يعرف 😏", "متى طلعت من المقر؟ معاذ يعرف 😏"],
+  "chats/muath/days/0/messages/0/text": ["توي اطلع من ذويق6", "توي اطلع من عند فريق التنظيم"],
+  "files/0/hint/text": ["متى طلعت من طويق؟ معاذ يعرف 😏", "متى طلعت من عند فريق التنظيم؟ معاذ يعرف 😏"],
 };
 /** Apply the approved edits and drop provenance notes (never shown) before comparing. */
 function approved(value: unknown, path = ""): unknown {
