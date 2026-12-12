@@ -15,6 +15,13 @@
       "when": 1796431051874,
       "tag": "0001_grant_gallery_owner_role_on_verify",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797108875134,
+      "tag": "0002_restrict_sarab_photos_select",
+      "breakpoints": true
     }
   ]
 }

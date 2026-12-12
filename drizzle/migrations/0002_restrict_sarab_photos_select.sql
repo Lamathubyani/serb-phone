@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Anyone can view SARAB gallery photos" ON public.sarab_photos;
+CREATE POLICY "Admins can view SARAB gallery photos" ON public.sarab_photos FOR SELECT TO authenticated USING ((select public.has_role((select auth.uid()), 'admin'::app_role)));
